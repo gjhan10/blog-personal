@@ -479,7 +479,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm6q17',false)"><div class="quiz-letter">D</div> El número de fallos consecutivos antes de considerar el pod como no saludable</div>
       </div>
       <div class="quiz-feedback ok" id="msm6q17-ok">✓ Spring Boot puede tardar 30-60s en iniciar (conectar DB, cargar contexto). Sin initialDelaySeconds suficiente, Kubernetes verá que el endpoint no responde y reiniciará el pod antes de que pueda arrancar.</div>
-      <div class="quiz-feedback fail" id="msm6q01-fail">✗ initialDelaySeconds: wait before first probe. Sin esto: K8s hace probe al segundo 1, la app tarda 30s en arrancar → probe falla → pod reiniciado → crashloop. Mejor alternativa: Startup Probe (K8s 1.18+) para bootstrapping largo.</div>
+      <div class="quiz-feedback fail" id="msm6q17-fail">✗ initialDelaySeconds: wait before first probe. Sin esto: K8s hace probe al segundo 1, la app tarda 30s en arrancar → probe falla → pod reiniciado → crashloop. Mejor alternativa: Startup Probe (K8s 1.18+) para bootstrapping largo.</div>
     </div>
 
     <div class="quiz-box">
