@@ -16,6 +16,7 @@ export class Header {
   protected readonly menuOpen = signal(false);
 
   protected readonly links = [
+    { path: '/java-backend', label: 'Cursos' },
     { path: '/proyectos', label: 'Proyectos' },
     { path: '/aprendizaje', label: 'Aprendizaje' },
     { path: '/notas', label: 'Notas' },

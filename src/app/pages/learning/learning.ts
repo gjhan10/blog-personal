@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Seo } from '../../core/seo.service';
-import { COURSES, COURSE_TOTALS } from '../../data/courses.data';
+import { COURSE_TOTALS } from '../../data/courses.data';
 import { PROJECTS } from '../../data/projects.data';
 import { Flow, FlowStep } from '../../shared/flow/flow';
 
@@ -19,7 +19,7 @@ import { Flow, FlowStep } from '../../shared/flow/flow';
             <div><dt>Lecciones</dt><dd>{{ totals.lessons }}</dd></div>
             <div><dt>Cada módulo incluye</dt><dd>Lecciones con ejemplos de código y una evaluación</dd></div>
           </dl>
-          <div class="actions"><a class="pf-btn pf-btn--solid" routerLink="/java-backend">Abrir los apuntes</a></div>
+          <div class="actions"><a class="pf-btn pf-btn--solid" routerLink="/java-backend">Ver los cursos</a></div>
         </aside>
 
         <div>
@@ -27,9 +27,8 @@ import { Flow, FlowStep } from '../../shared/flow/flow';
           <p class="pf-lead intro">No hay certificaciones ni porcentajes de dominio: solo material publicado y proyectos con su estado real.</p>
 
           <section class="pf-section" aria-labelledby="h-ruta">
-            <h2 id="h-ruta" class="pf-h">Ruta de estudio</h2>
-            <p class="pf-lead">Ordenadas del lenguaje al framework y de ahí a la arquitectura.</p>
-            <app-flow [steps]="route" label="Ruta de estudio, en orden" />
+            <h2 id="h-ruta" class="pf-h">Lo estudiado, publicado</h2>
+            <p class="pf-lead">Todo lo que estudio termina en un curso gratuito: {{ totals.courses }} rutas del lenguaje a la arquitectura, con {{ totals.lessons }} lecciones y una evaluación por módulo.</p>
           </section>
 
           <section class="pf-section" aria-labelledby="h-aplicado">
@@ -54,13 +53,6 @@ import { Flow, FlowStep } from '../../shared/flow/flow';
 })
 export class Learning {
   protected readonly totals = COURSE_TOTALS;
-
-  protected readonly route: FlowStep[] = COURSES.map((c) => ({
-    name: c.title,
-    body: c.desc,
-    meta: `${c.modules} módulos, ${c.lessons} lecciones. ${c.level}`,
-    href: c.route,
-  }));
 
   protected readonly applied: FlowStep[] = PROJECTS.map((p) => ({
     name: p.title,

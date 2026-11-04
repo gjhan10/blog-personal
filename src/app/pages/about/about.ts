@@ -13,11 +13,13 @@ import { AboutProfile } from '../../shared/about-profile/about-profile';
 })
 export class About {
   constructor() {
-    inject(Seo).set({
+    const seo = inject(Seo);
+    seo.set({
       title: 'Sobre mí',
       description:
         'Jhan Gutierrez, desarrollador backend especializado en Java y Spring Boot en Trujillo, Perú. También desarrolla interfaces con Angular y comparte lo que aprende sobre microservicios y arquitectura limpia.',
       path: 'sobre-mi',
+      jsonLd: [{ '@type': 'ProfilePage', url: seo.url('sobre-mi'), mainEntity: seo.person() }, seo.breadcrumbs([{ name: 'Sobre mí', path: 'sobre-mi' }])],
     });
   }
 }

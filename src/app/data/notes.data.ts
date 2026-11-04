@@ -14,6 +14,8 @@ export interface Note {
   tags: string[];
   summary: string;
   body: Block[];
+  /** Curso y módulo (índice) donde se profundiza en el tema de la nota. */
+  course?: { id: string; module: number };
 }
 
 export interface Segment {
@@ -97,6 +99,7 @@ export const NOTES: Note[] = [
     date: '2026-10-19',
     category: 'Spring Boot',
     tags: ['Spring Boot', 'Java', 'Testing'],
+    course: { id: 'springboot', module: 1 },
     summary:
       'Notas sobre las diferencias prácticas entre inyección por campo y por constructor, y qué cambia al escribir pruebas.',
     body: [
@@ -145,6 +148,7 @@ export const NOTES: Note[] = [
     date: '2026-10-19',
     category: 'WebFlux',
     tags: ['WebFlux', 'Reactor', 'Java'],
+    course: { id: 'webflux', module: 1 },
     summary:
       'Un resumen de lo que aclaré al estudiar Project Reactor: qué representan Mono y Flux y por qué nada ocurre hasta suscribirse.',
     body: [
@@ -182,3 +186,6 @@ export const NOTES: Note[] = [
 ].sort((a, b) => b.date.localeCompare(a.date)) as Note[];
 
 export const findNote = (slug: string) => NOTES.find((n) => n.slug === slug);
+
+export const notesForCourse = (courseId: string, module: number): Note[] =>
+  NOTES.filter((n) => n.course?.id === courseId && n.course.module === module);

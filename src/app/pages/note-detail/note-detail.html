@@ -58,6 +58,41 @@
           }
         </div>
 
+        @if (course(); as c) {
+          <aside class="course-cta" aria-labelledby="h-curso">
+            <p class="kicker">Para profundizar</p>
+            <h2 id="h-curso">{{ c.title }}: módulo {{ c.module }}</h2>
+            <p>Este tema se desarrolla con más ejemplos y una evaluación en el curso gratuito. Nivel: {{ c.level }}.</p>
+            <a class="pf-btn pf-btn--solid" [routerLink]="c.href">Ir al módulo <app-icon name="arrow-right" /></a>
+          </aside>
+        }
+
+        @if (share(); as s) {
+          <section class="share" aria-labelledby="h-share">
+            <h2 id="h-share">Compartir la nota</h2>
+            <div class="share-links">
+              <a class="pf-btn pf-btn--quiet" [href]="s.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn<span class="pf-sr"> (se abre en una pestaña nueva)</span></a>
+              <a class="pf-btn pf-btn--quiet" [href]="s.x" target="_blank" rel="noopener noreferrer">X<span class="pf-sr"> (se abre en una pestaña nueva)</span></a>
+              <a class="pf-btn pf-btn--quiet" [href]="s.whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp<span class="pf-sr"> (se abre en una pestaña nueva)</span></a>
+              <button type="button" class="pf-btn pf-btn--quiet" (click)="copyLink()">
+                <app-icon [name]="copied() ? 'check' : 'copy'" /> {{ copied() ? 'Enlace copiado' : 'Copiar enlace' }}
+              </button>
+              <span class="pf-sr" role="status" aria-live="polite">{{ copied() ? 'Enlace copiado al portapapeles' : '' }}</span>
+            </div>
+          </section>
+        }
+
+        <aside class="author" aria-label="Autor">
+          <img src="assets/avatar.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" />
+          <div>
+            <p class="author-name">{{ site.name }}</p>
+            <p class="author-bio">Desarrollador backend con Java y Spring Boot en {{ site.location }}. Escribo estas notas mientras preparo los cursos.</p>
+            <a routerLink="/sobre-mi">Más sobre mí</a>
+          </div>
+        </aside>
+
+        <app-follow class="follow" />
+
         <nav class="pager" aria-label="Más notas">
           @if (neighbours().newer; as p) {
             <a [routerLink]="['/notas', p.slug]"><small>Más reciente</small><span>{{ p.title }}</span></a>

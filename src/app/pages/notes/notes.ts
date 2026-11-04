@@ -2,11 +2,12 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { formatDate } from '../../core/format';
 import { Seo } from '../../core/seo.service';
 import { NOTES } from '../../data/notes.data';
+import { Follow } from '../../shared/follow/follow';
 import { NoteList } from '../../shared/note-list/note-list';
 
 @Component({
   selector: 'app-notes',
-  imports: [NoteList],
+  imports: [NoteList, Follow],
   template: `
     <div class="pf-container pf-page">
       <div class="pf-split">
@@ -25,6 +26,7 @@ import { NoteList } from '../../shared/note-list/note-list';
               </li>
             }
           </ul>
+          <app-follow class="follow" />
         </aside>
 
         <div>
@@ -34,7 +36,10 @@ import { NoteList } from '../../shared/note-list/note-list';
       </div>
     </div>
   `,
-  styles: `.list { margin-top: clamp(32px, 4vw, 48px); }`,
+  styles: `
+    .list { margin-top: clamp(32px, 4vw, 48px); }
+    .follow { margin-top: 32px; color: var(--ink-dim); }
+  `,
 })
 export class Notes {
   protected readonly total = NOTES.length;

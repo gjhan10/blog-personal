@@ -1,26 +1,17 @@
 import { afterNextRender, ChangeDetectorRef, DestroyRef, Directive, HostListener, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { loadProgress, saveProgress } from '../core/course-progress';
+import { combineLatest } from 'rxjs';
+import { CourseProgress, loadProgress, saveProgress, QuizScore } from '../core/course-progress';
 import { Seo } from '../core/seo.service';
+import { SITE } from '../core/site.config';
+import { Course, CourseModule, courseRoute, findLesson, isEvalTitle, LessonRef, lessonPath } from '../data/courses.data';
 
-export interface CourseModule {
-  badge: string;
-  title: string;
-  desc: string;
-  cert: string;
-  offset: number;
-  lessons: string[];
-}
+export type { CourseModule } from '../data/courses.data';
 
 @Directive({ host: { ngSkipHydration: 'true' } })
 export abstract class CourseBase implements OnInit {
-  abstract readonly courseId: string;
-  abstract readonly route: string;
-  abstract readonly title: string;
-  abstract readonly intro: string;
-  abstract readonly completeText: string;
-  abstract modules: CourseModule[];
+  abstract readonly data: Course;
 
   view: 'home' | 'lesson' = 'home';
   activeModule = 0;
@@ -28,7 +19,15 @@ export abstract class CourseBase implements OnInit {
   expandedModule = 0;
   menuOpen = false;
   visited = new Set<string>();
-  last: { m: number; l: number } | null = null;
+  last: LessonRef | null = null;
+  scores: Record<string, QuizScore> = {};
+
+  /** Estado de la evaluación abierta. Se reinicia al cambiar de lección o al repetirla. */
+  quiz = { answered: 0, correct: 0, total: 0 };
+  /** Texto para el anuncio accesible tras responder una pregunta. */
+  quizStatus = '';
+  /** Al incrementarlo, las plantillas vuelven a crear la lección (sirve para repetir la evaluación). */
+  quizRun = 0;
 
   readonly boundAnswer = (el: EventTarget | null, qId: string, correct: boolean) => this.answer(el, qId, correct);
 
@@ -45,21 +44,52 @@ export abstract class CourseBase implements OnInit {
       const saved = loadProgress(this.courseId);
       this.visited = new Set(saved.visited);
       this.last = saved.last ?? null;
+      this.scores = saved.scores ?? {};
       this.track();
       this.cdr.markForCheck();
     });
   }
 
+  get courseId(): string {
+    return this.data.id;
+  }
+
+  get route(): string {
+    return courseRoute(this.data);
+  }
+
+  get title(): string {
+    return this.data.title;
+  }
+
+  get intro(): string {
+    return this.data.intro;
+  }
+
+  get completeText(): string {
+    return this.data.completeText;
+  }
+
+  get modules(): CourseModule[] {
+    return this.data.modules;
+  }
+
   ngOnInit(): void {
-    this.activatedRoute.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => this.applyParams(params));
+    combineLatest([this.activatedRoute.paramMap, this.activatedRoute.queryParamMap])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([params, query]) => this.applyParams(params, query));
   }
 
   isEvalTitle(lesson: string): boolean {
-    return /Evaluaci[oó]n/.test(lesson);
+    return isEvalTitle(lesson);
   }
 
   labelFor(_mi: number, lesson: string): string {
     return lesson;
+  }
+
+  lessonLink(mi: number, li: number): string {
+    return lessonPath(this.data, mi, li);
   }
 
   get isCurrentEval(): boolean {
@@ -99,19 +129,19 @@ export abstract class CourseBase implements OnInit {
     return this.activeModule === this.modules.length - 1 && this.activeLessonInModule === this.modules[this.activeModule].lessons.length - 1;
   }
 
-  get prevTarget(): { m: number; l: number } | null {
+  get prevTarget(): LessonRef | null {
     if (this.activeLessonInModule > 0) return { m: this.activeModule, l: this.activeLessonInModule - 1 };
     if (this.activeModule > 0) return { m: this.activeModule - 1, l: this.modules[this.activeModule - 1].lessons.length - 1 };
     return null;
   }
 
-  get nextTarget(): { m: number; l: number } | null {
+  get nextTarget(): LessonRef | null {
     if (this.activeLessonInModule < this.modules[this.activeModule].lessons.length - 1) return { m: this.activeModule, l: this.activeLessonInModule + 1 };
     if (this.activeModule < this.modules.length - 1) return { m: this.activeModule + 1, l: 0 };
     return null;
   }
 
-  titleAt(target: { m: number; l: number } | null): string {
+  titleAt(target: LessonRef | null): string {
     return target ? this.modules[target.m].lessons[target.l] : '';
   }
 
@@ -128,7 +158,7 @@ export abstract class CourseBase implements OnInit {
   }
 
   goHome(): void {
-    this.router.navigate([], { relativeTo: this.activatedRoute, queryParams: {} });
+    this.router.navigateByUrl(this.route);
   }
 
   goBack(): void {
@@ -144,8 +174,8 @@ export abstract class CourseBase implements OnInit {
     this.goToLesson(t.m, t.l);
   }
 
-  goToLesson(mi: number, li: number): void {
-    this.router.navigate([], { relativeTo: this.activatedRoute, queryParams: { m: mi, l: li } });
+  goToLesson(mi: number, li: number, replaceUrl = false): void {
+    this.router.navigateByUrl(this.lessonLink(mi, li), { replaceUrl });
   }
 
   toggleModule(mi: number): void {
@@ -166,47 +196,146 @@ export abstract class CourseBase implements OnInit {
     if (t) this.goToLesson(t.m, t.l);
   }
 
+  retryQuiz(): void {
+    this.resetQuiz();
+    this.quizRun++;
+    this.onLessonChange();
+  }
+
   protected onLessonChange(): void {
     return;
   }
 
-  private applyParams(params: ParamMap): void {
-    const m = Number(params.get('m'));
-    const l = Number(params.get('l'));
-    const valid =
-      params.has('m') && params.has('l') && Number.isInteger(m) && Number.isInteger(l) && m >= 0 && m < this.modules.length && l >= 0 && l < this.modules[m].lessons.length;
+  private applyParams(params: ParamMap, query: ParamMap): void {
     this.menuOpen = false;
-    if (valid) {
-      this.activeModule = m;
-      this.activeLessonInModule = l;
-      this.expandedModule = m;
-      this.view = 'lesson';
-      this.track();
-      this.onLessonChange();
-    } else {
-      this.view = 'home';
-      if (params.has('m') || params.has('l')) {
-        this.router.navigate([], { relativeTo: this.activatedRoute, queryParams: {}, replaceUrl: true });
+
+    if (params.has('modulo')) {
+      const ref = findLesson(this.data, params.get('modulo') ?? '', params.get('leccion') ?? '');
+      if (!ref) {
+        this.router.navigateByUrl(this.route, { replaceUrl: true });
+        return;
       }
+      this.openLesson(ref);
+    } else {
+      // Enlaces antiguos con ?m=1&l=2: se redirigen a la URL de la lección.
+      const legacy = this.legacyRef(query);
+      if (legacy) {
+        this.goToLesson(legacy.m, legacy.l, true);
+        return;
+      }
+      if (query.has('m') || query.has('l')) {
+        this.router.navigateByUrl(this.route, { replaceUrl: true });
+      }
+      this.view = 'home';
     }
-    this.seo.set({
-      title: this.view === 'lesson' ? `${this.currentTitle} · ${this.title}` : this.title,
-      description: this.intro,
-      path: this.route.replace(/^\//, ''),
-      type: this.view === 'lesson' ? 'article' : 'website',
-    });
+
+    this.updateSeo();
     this.cdr.markForCheck();
+  }
+
+  private legacyRef(query: ParamMap): LessonRef | null {
+    if (!query.has('m') || !query.has('l')) return null;
+    const m = Number(query.get('m'));
+    const l = Number(query.get('l'));
+    const valid = Number.isInteger(m) && Number.isInteger(l) && m >= 0 && m < this.modules.length && l >= 0 && l < this.modules[m].lessons.length;
+    return valid ? { m, l } : null;
+  }
+
+  private openLesson({ m, l }: LessonRef): void {
+    const changed = this.view !== 'lesson' || this.activeModule !== m || this.activeLessonInModule !== l;
+    this.activeModule = m;
+    this.activeLessonInModule = l;
+    this.expandedModule = m;
+    this.view = 'lesson';
+    if (changed) this.resetQuiz();
+    this.track();
+    this.onLessonChange();
+  }
+
+  private updateSeo(): void {
+    const crumbs = [
+      { name: 'Cursos', path: 'java-backend' },
+      { name: this.title, path: this.courseId },
+    ];
+    if (this.view === 'home') {
+      const path = this.courseId;
+      this.seo.set({
+        title: this.title,
+        description: this.data.intro,
+        path,
+        image: `og/${this.courseId}.png`,
+        jsonLd: [
+          {
+            '@type': 'Course',
+            name: this.title,
+            description: this.data.intro,
+            url: this.seo.url(path),
+            inLanguage: 'es',
+            isAccessibleForFree: true,
+            educationalLevel: this.data.level,
+            coursePrerequisites: this.data.requires,
+            keywords: this.data.tags.join(', '),
+            provider: { '@type': 'Person', name: SITE.name, url: this.seo.url('sobre-mi') },
+            hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: `${this.lessonCount} lecciones` },
+            syllabusSections: this.modules.map((m) => ({ '@type': 'Syllabus', name: m.title, description: m.desc })),
+          },
+          this.seo.breadcrumbs(crumbs),
+        ],
+      });
+      return;
+    }
+
+    const mod = this.modules[this.activeModule];
+    const path = this.lessonLink(this.activeModule, this.activeLessonInModule).slice(1);
+    const lesson = this.currentTitle;
+    const description = this.isCurrentEval
+      ? `Evaluación del módulo ${mod.title} del curso ${this.title}: preguntas con respuesta explicada. ${mod.desc}`
+      : `${lesson}: lección del módulo ${mod.title} del curso ${this.title}. ${mod.desc}`;
+    const name = this.isCurrentEval ? `Evaluación: ${mod.title}` : lesson;
+    this.seo.set({
+      title: `${name} · ${this.title}`,
+      description,
+      path,
+      type: 'article',
+      image: `og/${this.courseId}.png`,
+      jsonLd: [
+        {
+          '@type': 'LearningResource',
+          name,
+          description,
+          url: this.seo.url(path),
+          inLanguage: 'es',
+          isAccessibleForFree: true,
+          learningResourceType: this.isCurrentEval ? 'Quiz' : 'Lesson',
+          author: { '@type': 'Person', name: SITE.name, url: this.seo.url('sobre-mi') },
+          isPartOf: { '@type': 'Course', name: this.title, url: this.seo.url(this.courseId) },
+        },
+        this.seo.breadcrumbs([...crumbs, { name: mod.title, path: this.lessonLink(this.activeModule, 0).slice(1) }, { name, path }]),
+      ],
+    });
   }
 
   private track(): void {
     if (!this.browser || this.view !== 'lesson') return;
     this.visited.add(`${this.activeModule}-${this.activeLessonInModule}`);
     this.last = { m: this.activeModule, l: this.activeLessonInModule };
-    saveProgress(this.courseId, { visited: [...this.visited], last: this.last });
+    this.persist();
+  }
+
+  private persist(): void {
+    const progress: CourseProgress = { visited: [...this.visited], last: this.last ?? undefined, scores: this.scores };
+    saveProgress(this.courseId, progress);
+  }
+
+  private resetQuiz(): void {
+    this.quiz = { answered: 0, correct: 0, total: 0 };
+    this.quizStatus = '';
   }
 
   answer(el: EventTarget | null, qId: string, correct: boolean): void {
-    const container = document.getElementById(qId);
+    const clicked = el as HTMLElement | null;
+    // Algunas evaluaciones no tienen contenedor con id: se usa el grupo de opciones más cercano.
+    const container = document.getElementById(qId) ?? clicked?.closest<HTMLElement>('.quiz-options, .quiz-box') ?? null;
     if (!container || container.dataset['answered']) return;
     container.dataset['answered'] = '1';
     container.classList.add('answered');
@@ -214,7 +343,6 @@ export abstract class CourseBase implements OnInit {
       o.style.pointerEvents = 'none';
       o.setAttribute('aria-disabled', 'true');
     });
-    const clicked = el as HTMLElement | null;
     clicked?.classList.add(correct ? 'correct' : 'wrong');
     if (!correct) container.querySelectorAll<HTMLElement>('.quiz-opt[data-correct="true"]').forEach((o) => o.classList.add('correct', 'revealed'));
     const fb = document.getElementById(qId + (correct ? '-ok' : '-fail'));
@@ -222,6 +350,25 @@ export abstract class CourseBase implements OnInit {
       fb.classList.add('show');
       fb.style.display = 'block';
     }
+    this.score(correct, fb?.textContent?.trim() ?? '');
+  }
+
+  private score(correct: boolean, feedback: string): void {
+    if (!this.isCurrentEval) return;
+    const total = document.querySelectorAll('.quiz-section .quiz-options').length;
+    this.quiz = { answered: this.quiz.answered + 1, correct: this.quiz.correct + (correct ? 1 : 0), total };
+    const head = correct ? 'Respuesta correcta.' : 'Respuesta incorrecta.';
+    const stripped = feedback.replace(/^(Correcto|Incorrecto)\s*[—-]\s*/, '').replace(/^[✓✗]\s*/, '');
+    const body = stripped.charAt(0).toUpperCase() + stripped.slice(1);
+    this.quizStatus = `${head} ${body}`.trim();
+    if (total > 0 && this.quiz.answered === total) {
+      const key = String(this.activeModule);
+      const prev = this.scores[key];
+      if (!prev || this.quiz.correct > prev.correct) this.scores = { ...this.scores, [key]: { correct: this.quiz.correct, total } };
+      this.quizStatus = `Terminaste la evaluación: ${this.quiz.correct} de ${total} correctas.`;
+      if (this.browser) this.persist();
+    }
+    this.cdr.markForCheck();
   }
 
   @HostListener('keydown', ['$event'])

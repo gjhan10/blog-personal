@@ -3,12 +3,13 @@
   <div class="pf-container pf-page">
     <div class="pf-split">
       <aside class="pf-side" aria-label="Resumen del curso">
-        <a class="pf-back" routerLink="/java-backend"><app-icon name="arrow-left" /> Apuntes</a>
+        <a class="pf-back" routerLink="/java-backend"><app-icon name="arrow-left" /> Cursos</a>
         <h1 class="pf-side-title">{{ course.title }}</h1>
         <dl class="pf-facts">
-          <div><dt>Módulos</dt><dd>{{ course.modules.length }}</dd></div>
-          <div><dt>Lecciones</dt><dd>{{ course.lessonCount }}</dd></div>
-          <div><dt>Evaluaciones</dt><dd>{{ course.evalCount }}, una por módulo</dd></div>
+          <div><dt>Nivel</dt><dd>{{ course.data.level }}</dd></div>
+          <div><dt>Requisitos</dt><dd>{{ course.data.requires }}</dd></div>
+          <div><dt>Contenido</dt><dd>{{ course.modules.length }} módulos, {{ course.lessonCount }} lecciones y {{ course.evalCount }} evaluaciones</dd></div>
+          <div><dt>Acceso</dt><dd>Gratis y sin registro</dd></div>
           @if (course.visitedCount) {
             <div><dt>Tu progreso</dt><dd>{{ course.visitedCount }} de {{ course.totalLessons }} vistas en este navegador</dd></div>
           }
@@ -22,9 +23,14 @@
 
       <div>
         <p class="pf-statement">{{ course.intro }}</p>
+        <ul class="cl-tags" aria-label="Temas">
+          @for (t of course.data.tags; track t) {
+            <li>{{ t }}</li>
+          }
+        </ul>
         <section class="pf-section" aria-labelledby="h-modulos">
-          <h2 id="h-modulos" class="pf-h">Módulos</h2>
-          <p class="pf-lead">En orden. Cada módulo termina con una evaluación.</p>
+          <h2 id="h-modulos" class="pf-h">Temario</h2>
+          <p class="pf-lead">En orden. Cada módulo termina con una evaluación con la respuesta explicada.</p>
           <app-flow [steps]="moduleSteps()" label="Módulos del curso, en orden" />
         </section>
       </div>
@@ -56,8 +62,7 @@
                   <li>
                     <a
                       class="cl-l"
-                      [routerLink]="course.route"
-                      [queryParams]="{ m: mi, l: li }"
+                      [routerLink]="course.lessonLink(mi, li)"
                       [class.current]="current"
                       [class.done]="course.isDone(mi, li)"
                       [class.eval]="course.isEvalTitle(l)"
@@ -92,21 +97,64 @@
         </div>
       </div>
 
+      <nav class="cl-crumbs" aria-label="Ruta de navegación">
+        <ol>
+          <li><a routerLink="/java-backend">Cursos</a></li>
+          <li><a [routerLink]="course.route">{{ course.title }}</a></li>
+          <li><a [routerLink]="course.lessonLink(course.activeModule, 0)">{{ mod.title }}</a></li>
+        </ol>
+      </nav>
+      <h1 class="pf-sr">{{ course.isCurrentEval ? 'Evaluación: ' + mod.title : course.currentTitle }} · {{ course.title }}</h1>
+
       <div class="cl-body">
         <ng-content />
       </div>
+
+      <p class="pf-sr" role="status" aria-live="polite">{{ course.quizStatus }}</p>
+
+      @if (course.isCurrentEval) {
+        @let q = course.quiz;
+        @let best = course.scores[course.activeModule + ''];
+        @let finished = q.total > 0 && q.answered === q.total;
+        <section class="cl-score" [class.done]="finished" aria-labelledby="h-score">
+          <h2 id="h-score">{{ finished ? 'Evaluación terminada' : 'Tu resultado' }}</h2>
+          @if (q.answered === 0) {
+            <p>Responde las preguntas de arriba: cada una muestra la explicación y aquí verás cuántas aciertas.</p>
+          } @else {
+            <p class="cl-score-num"><strong>{{ q.correct }}</strong> correctas de {{ q.answered }} respondidas · {{ q.total }} preguntas</p>
+          }
+          @if (best) {
+            <p class="cl-score-best">Tu mejor resultado en este navegador: {{ best.correct }} de {{ best.total }}.</p>
+          }
+          @if (finished) {
+            <button type="button" class="pf-btn pf-btn--quiet" (click)="course.retryQuiz()">Repetir la evaluación</button>
+          }
+        </section>
+      }
+
+      @if (related().length) {
+        <aside class="cl-related" aria-labelledby="h-rel">
+          <h2 id="h-rel">Notas relacionadas</h2>
+          <ul>
+            @for (n of related(); track n.slug) {
+              <li><a [routerLink]="['/notas', n.slug]">{{ n.title }}</a><span>{{ n.summary }}</span></li>
+            }
+          </ul>
+        </aside>
+      }
 
       @if (course.isLastLesson) {
         <section class="cl-complete" aria-labelledby="h-fin">
           <h2 id="h-fin">Llegaste al final del curso</h2>
           <p>{{ course.completeText }}</p>
           <a class="pf-btn pf-btn--solid" routerLink="/java-backend">Ver las otras rutas</a>
+          <app-follow class="cl-follow" />
         </section>
       }
 
       <nav class="cl-nav" aria-label="Lección anterior y siguiente">
         @if (course.prevTarget; as t) {
-          <a class="cl-nav-btn" [routerLink]="course.route" [queryParams]="{ m: t.m, l: t.l }">
+          <a class="cl-nav-btn" [routerLink]="course.lessonLink(t.m, t.l)">
             <small><app-icon name="arrow-left" /> Anterior</small>
             <span>{{ course.titleAt(t) }}</span>
           </a>
@@ -114,7 +162,7 @@
           <span></span>
         }
         @if (course.nextTarget; as t) {
-          <a class="cl-nav-btn next" [routerLink]="course.route" [queryParams]="{ m: t.m, l: t.l }">
+          <a class="cl-nav-btn next" [routerLink]="course.lessonLink(t.m, t.l)">
             <small>Siguiente <app-icon name="arrow-right" /></small>
             <span>{{ course.titleAt(t) }}</span>
           </a>

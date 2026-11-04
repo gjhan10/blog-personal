@@ -11,4 +11,6 @@ export const SITE = {
   whatsapp: 'https://wa.me/51922402398',
   cvPath: null as string | null,
   softsparkUrl: 'https://gjhan10.github.io/softspark/' as string | null,
+  /** Página de suscripción de un servicio de boletines (Buttondown, MailerLite…). Mientras sea null, no se muestra. */
+  newsletterUrl: null as string | null,
 };

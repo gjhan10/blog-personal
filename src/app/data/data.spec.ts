@@ -1,4 +1,4 @@
-import { COURSES, COURSE_TOTALS } from './courses.data';
+import { allLessons, COURSES, COURSE_TOTALS, courseStats, findLesson, isEvalTitle, lessonPath } from './courses.data';
 import { NOTES } from './notes.data';
 import { PROJECTS } from './projects.data';
 
@@ -33,6 +33,36 @@ describe('contenido', () => {
 
   it('los totales de cursos salen de los datos', () => {
     expect(COURSE_TOTALS.courses).toBe(COURSES.length);
-    expect(COURSE_TOTALS.lessons).toBe(COURSES.reduce((n, c) => n + c.lessons, 0));
+    expect(COURSE_TOTALS.lessons).toBe(COURSES.reduce((n, c) => n + courseStats(c).lessons, 0));
+    expect(COURSE_TOTALS.lessons).toBe(192);
+  });
+
+  it('cada lección tiene una URL única que se puede resolver de vuelta', () => {
+    for (const c of COURSES) {
+      const paths = allLessons(c).map(({ m, l }) => lessonPath(c, m, l));
+      expect(new Set(paths).size).withContext(c.id).toBe(paths.length);
+      for (const [i, ref] of allLessons(c).entries()) {
+        const [, , mod, lesson] = paths[i].split('/');
+        expect(findLesson(c, mod, lesson)).withContext(paths[i]).toEqual(ref);
+      }
+    }
+  });
+
+  it('los rangos de lecciones de cada módulo no se solapan', () => {
+    for (const c of COURSES) {
+      c.modules.slice(1).forEach((m, i) => {
+        const prev = c.modules[i];
+        const prevLessons = prev.lessons.filter((l) => !isEvalTitle(l)).length;
+        expect(m.offset).withContext(`${c.id} ${m.badge}`).toBeGreaterThanOrEqual(prev.offset + prevLessons);
+      });
+    }
+  });
+
+  it('las notas relacionadas apuntan a un curso y módulo existentes', () => {
+    for (const n of NOTES.filter((x) => x.course)) {
+      const c = COURSES.find((x) => x.id === n.course!.id);
+      expect(c).withContext(n.slug).toBeDefined();
+      expect(c!.modules[n.course!.module]).withContext(n.slug).toBeDefined();
+    }
   });
 });

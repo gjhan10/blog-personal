@@ -11,25 +11,49 @@ describe('CourseBase', () => {
   beforeEach(async () => {
     localStorage.removeItem('apuntes:microservices');
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideRouter([{ path: 'microservices', component: Microservices }])],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([
+          { path: 'microservices', component: Microservices },
+          { path: 'microservices/:modulo/:leccion', component: Microservices },
+        ]),
+      ],
     });
     harness = await RouterTestingHarness.create();
   });
 
   afterEach(() => localStorage.removeItem('apuntes:microservices'));
 
-  it('abre la lección indicada en la URL y calcula la posición incluyendo evaluaciones', async () => {
-    const course = await harness.navigateByUrl('/microservices?m=1&l=2', Microservices);
+  it('abre la lección de la URL y calcula la posición incluyendo evaluaciones', async () => {
+    const course = await harness.navigateByUrl('/microservices/comunicacion-entre-servicios/apache-kafka-mensajeria', Microservices);
     expect(course.view).toBe('lesson');
     expect(course.activeModule).toBe(1);
+    expect(course.activeLessonInModule).toBe(2);
     expect(course.position).toBe(course.modules[0].lessons.length + 3);
     expect(course.totalLessons).toBe(course.modules.reduce((n, m) => n + m.lessons.length, 0));
   });
 
-  it('vuelve al inicio del curso ante un enlace con módulo inexistente, sin romperse', async () => {
+  it('genera enlaces de lección legibles', async () => {
+    const course = await harness.navigateByUrl('/microservices', Microservices);
+    expect(course.lessonLink(0, 0)).toBe('/microservices/fundamentos-y-descomposicion/que-son-los-microservicios');
+  });
+
+  it('redirige los enlaces antiguos con ?m y ?l a la URL de la lección', async () => {
+    await harness.navigateByUrl('/microservices?m=1&l=2');
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/microservices/comunicacion-entre-servicios/apache-kafka-mensajeria');
+  });
+
+  it('vuelve al inicio del curso ante un enlace antiguo con módulo inexistente', async () => {
     const course = await harness.navigateByUrl('/microservices?m=99&l=0', Microservices);
     await harness.fixture.whenStable();
     expect(course.view).toBe('home');
+    expect(TestBed.inject(Router).url).toBe('/microservices');
+  });
+
+  it('vuelve al inicio del curso ante una lección inexistente', async () => {
+    await harness.navigateByUrl('/microservices/no-existe/tampoco');
+    await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/microservices');
   });
 
@@ -54,10 +78,42 @@ describe('CourseBase', () => {
     box.remove();
   });
 
+  it('responde aunque la pregunta no tenga un contenedor con id', async () => {
+    const course = await harness.navigateByUrl('/microservices', Microservices);
+    const box = document.createElement('div');
+    box.innerHTML = '<div class="quiz-options"><div class="quiz-opt" id="x"></div><div class="quiz-opt" data-correct="true" id="y"></div></div>';
+    document.body.appendChild(box);
+    course.answer(box.querySelector('#y'), 'sin-contenedor', true);
+    expect(box.querySelector('#y')!.classList.contains('correct')).toBeTrue();
+    expect(box.querySelector('#x')!.getAttribute('aria-disabled')).toBe('true');
+    box.remove();
+  });
+
+  it('cuenta los aciertos de la evaluación y guarda el mejor resultado', async () => {
+    const course = await harness.navigateByUrl('/microservices/fundamentos-y-descomposicion/evaluacion', Microservices);
+    await harness.fixture.whenStable();
+    expect(course.isCurrentEval).toBeTrue();
+    const section = document.createElement('div');
+    section.className = 'quiz-section';
+    section.innerHTML =
+      '<div class="quiz-options" id="q1"><div class="quiz-opt" id="q1a"></div></div>' +
+      '<div class="quiz-options" id="q2"><div class="quiz-opt" id="q2a"></div></div>';
+    document.body.appendChild(section);
+    const existing = document.querySelectorAll('.quiz-section .quiz-options').length;
+    course.answer(section.querySelector('#q1a'), 'q1', true);
+    course.answer(section.querySelector('#q2a'), 'q2', false);
+    expect(course.quiz.correct).toBe(1);
+    expect(course.quiz.answered).toBe(2);
+    expect(course.quiz.total).toBe(existing);
+    section.remove();
+  });
+
   it('guarda y recupera el progreso de forma segura', () => {
-    saveProgress('microservices', { visited: ['0-1', '0-2'], last: { m: 0, l: 2 } });
-    expect(loadProgress('microservices')).toEqual({ visited: ['0-1', '0-2'], last: { m: 0, l: 2 } });
+    saveProgress('microservices', { visited: ['0-1', '0-2'], last: { m: 0, l: 2 }, scores: { '0': { correct: 15, total: 20 } } });
+    expect(loadProgress('microservices')).toEqual({ visited: ['0-1', '0-2'], last: { m: 0, l: 2 }, scores: { '0': { correct: 15, total: 20 } } });
     localStorage.setItem('apuntes:microservices', '{roto');
     expect(loadProgress('microservices')).toEqual({ visited: [] });
+    localStorage.setItem('apuntes:microservices', '{"visited":[],"scores":{"0":"mal"}}');
+    expect(loadProgress('microservices').scores).toBeUndefined();
   });
 });

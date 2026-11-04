@@ -7,10 +7,11 @@
     <div class="hero-foot">
       <p class="pf-lead intro">
         Soy un apasionado del desarrollo backend con Java y Spring Boot, con experiencia en frontend con Angular y microservicios
-        modernos. Me encanta construir soluciones eficientes y elegantes.
+        modernos. Me encanta construir soluciones eficientes y elegantes, y publico lo que aprendo en {{ totals.lessons }} lecciones gratuitas de Java backend.
       </p>
       <div class="actions">
-        <a class="pf-btn pf-btn--solid" routerLink="/proyectos">Ver proyectos</a>
+        <a class="pf-btn pf-btn--solid" routerLink="/java-backend">Ver los cursos</a>
+        <a class="pf-btn pf-btn--quiet" routerLink="/proyectos">Ver proyectos</a>
         <a class="pf-btn pf-btn--quiet" routerLink="/contacto">Contacto</a>
         @if (site.cvPath) {
           <a class="pf-btn pf-btn--quiet" [href]="site.cvPath" target="_blank" rel="noopener noreferrer">Descargar CV</a>

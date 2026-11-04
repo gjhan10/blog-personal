@@ -1,5 +1,11 @@
 import { Routes } from '@angular/router';
 
+const cursoJava = () => import('./components/curso-java/curso-java').then((m) => m.CursoJava);
+const springboot = () => import('./components/springboot/springboot').then((m) => m.SpringBoot);
+const webflux = () => import('./components/webflux/webflux').then((m) => m.WebFlux);
+const designPatterns = () => import('./components/design-patterns/design-patterns').then((m) => m.DesignPatterns);
+const microservices = () => import('./components/microservices/microservices').then((m) => m.Microservices);
+
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home').then((m) => m.Home), title: 'Jhan Gutierrez' },
   { path: 'proyectos', loadComponent: () => import('./pages/projects/projects').then((m) => m.Projects) },
@@ -10,12 +16,18 @@ export const routes: Routes = [
   { path: 'sobre-mi', loadComponent: () => import('./pages/about/about').then((m) => m.About) },
   { path: 'contacto', loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact) },
 
-  { path: 'java-backend', loadComponent: () => import('./components/java-backend/java-backend').then((m) => m.JavaBackend) },
-  { path: 'curso-java', loadComponent: () => import('./components/curso-java/curso-java').then((m) => m.CursoJava) },
-  { path: 'springboot', loadComponent: () => import('./components/springboot/springboot').then((m) => m.SpringBoot) },
-  { path: 'webflux', loadComponent: () => import('./components/webflux/webflux').then((m) => m.WebFlux) },
-  { path: 'design-patterns', loadComponent: () => import('./components/design-patterns/design-patterns').then((m) => m.DesignPatterns) },
-  { path: 'microservices', loadComponent: () => import('./components/microservices/microservices').then((m) => m.Microservices) },
+  { path: 'java-backend', loadComponent: () => import('./pages/courses/courses').then((m) => m.Courses) },
+  // Cada curso tiene su portada y una URL por lección: /curso/modulo/leccion.
+  { path: 'curso-java', loadComponent: cursoJava },
+  { path: 'curso-java/:modulo/:leccion', loadComponent: cursoJava },
+  { path: 'springboot', loadComponent: springboot },
+  { path: 'springboot/:modulo/:leccion', loadComponent: springboot },
+  { path: 'webflux', loadComponent: webflux },
+  { path: 'webflux/:modulo/:leccion', loadComponent: webflux },
+  { path: 'design-patterns', loadComponent: designPatterns },
+  { path: 'design-patterns/:modulo/:leccion', loadComponent: designPatterns },
+  { path: 'microservices', loadComponent: microservices },
+  { path: 'microservices/:modulo/:leccion', loadComponent: microservices },
 
   { path: '**', loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound) },
 ];

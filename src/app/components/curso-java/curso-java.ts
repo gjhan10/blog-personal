@@ -1,5 +1,6 @@
 ﻿import { Component, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
-import { CourseBase, CourseModule } from '../course-base';
+import { CourseBase } from '../course-base';
+import { course } from '../../data/courses.data';
 import { CourseLayout } from '../course-layout/course-layout';
 import { runJava, RunResult } from '../../core/java-runner';
 import { PLAYGROUND_OUTPUTS } from './playground-outputs';
@@ -22,70 +23,9 @@ import { ModuleM9Component } from './modules/module-m9';
   templateUrl: './curso-java.html'
 })
 export class CursoJava extends CourseBase {
-  readonly courseId = 'curso-java';
-  readonly route = '/curso-java';
-  readonly title = 'Java: de cero a experto';
-  readonly intro = 'Java desde los fundamentos hasta las novedades de Java 24: OOP, colecciones, lambdas, concurrencia y Java moderno, con un editor para ejecutar los ejemplos.';
-  readonly completeText = 'Recorriste Java desde «Hola, mundo» hasta las novedades de Java 24: fundamentos, OOP, colecciones, lambdas, concurrencia y Java moderno.';
+  readonly data = course('curso-java');
 
   @ViewChild('playgroundTpl', { static: true }) playgroundTpl!: TemplateRef<unknown>;
-
-  modules: CourseModule[] = [
-    {
-      badge: 'M1', title: 'Fundamentos',
-      desc: 'Variables, tipos primitivos, operadores y control de flujo básico.',
-      cert: 'Java SE Fundamentals', offset: 0,
-      lessons: ['Introducción a Java', 'Instalación & Setup', 'Variables y Tipos', 'Operadores', 'if / else', 'switch', 'Bucles for', 'while / do-while', 'break / continue', 'Evaluación']
-    },
-    {
-      badge: 'M2', title: 'OOP',
-      desc: 'Clases, objetos, herencia, polimorfismo e interfaces.',
-      cert: 'Java SE OCP Core', offset: 9,
-      lessons: ['Introducción a POO', 'Clases & Objetos', 'Métodos', 'Constructores', 'Miembros estáticos', 'Abstracción', 'Encapsulamiento', 'Herencia', 'Clases Abstractas', 'Polimorfismo', 'Interfaces', 'Enumeraciones', 'Evaluación']
-    },
-    {
-      badge: 'M3', title: 'Arrays & Colecciones',
-      desc: 'Arrays 1D/2D, ArrayList, HashMap, HashSet e iteración.',
-      cert: 'Java SE Collections', offset: 21,
-      lessons: ['Arrays 1D', 'Arrays 2D', 'Iteración colecciones', 'ArrayList & LinkedList', 'HashMap & HashSet', 'Evaluación']
-    },
-    {
-      badge: 'M4', title: 'Recursividad',
-      desc: 'Caso base, caso recursivo, recursión directa/indirecta, memoización y trampolín.',
-      cert: 'Java SE Methods', offset: 26,
-      lessons: ['Recursividad', 'Evaluación']
-    },
-    {
-      badge: 'M5', title: 'Excepciones',
-      desc: 'try/catch/finally, jerarquía, excepciones custom y try-with-resources.',
-      cert: 'Java SE Exceptions', offset: 28,
-      lessons: ['try / catch / finally', 'Jerarquía excepciones', 'Excepciones custom', 'try-with-resources', 'Evaluación']
-    },
-    {
-      badge: 'M6', title: 'Genéricos & Lambdas',
-      desc: 'Generics, lambdas, interfaces funcionales, Stream API y Optional.',
-      cert: 'Java SE Functional', offset: 32,
-      lessons: ['Generics', 'Expresiones Lambda', 'Interfaces funcionales', 'Stream API', 'Optional', 'Evaluación']
-    },
-    {
-      badge: 'M7', title: 'E/S & Archivos',
-      desc: 'Lectura/escritura, NIO.2 y serialización de objetos.',
-      cert: 'Java SE I/O', offset: 37,
-      lessons: ['Lectura / Escritura', 'NIO.2 & Paths', 'Serialización', 'Evaluación']
-    },
-    {
-      badge: 'M8', title: 'Concurrencia',
-      desc: 'Threads, sincronización, ExecutorService y CompletableFuture.',
-      cert: 'Java SE Concurrency', offset: 40,
-      lessons: ['Threads & Runnable', 'Sincronización', 'ExecutorService', 'CompletableFuture', 'Evaluación']
-    },
-    {
-      badge: 'M9', title: 'Java 9–24',
-      desc: 'Records, Sealed Classes, Pattern Matching, Virtual Threads y novedades.',
-      cert: 'Java SE Modern', offset: 44,
-      lessons: ['Records (Java 16)', 'Sealed Classes (Java 17)', 'Pattern Matching (Java 21)', 'Virtual Threads (Java 21)', 'Text Blocks & Templates', 'Novedades Java 22–24', 'Evaluación']
-    }
-  ];
 
   private readonly OOP_PILLARS: Record<string, string> = {
     'Abstracción':      '1. Abstracción',
