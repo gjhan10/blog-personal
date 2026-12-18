@@ -4,7 +4,7 @@ export const SITE = {
   location: 'Trujillo, Perú',
   timeZone: 'America/Lima',
   url: 'https://gjhan10.github.io/blog-personal',
-  email: 'gjhan10@gmail.com',
+  email: 'gjhanjeyson@gmail.com',
   github: 'https://github.com/gjhan10',
   repo: 'https://github.com/gjhan10/blog-personal',
   linkedin: 'https://linkedin.com/in/jhan-jeyson-gutierrez-flores-18196a209',
