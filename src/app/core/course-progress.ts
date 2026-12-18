@@ -8,6 +8,8 @@ export interface CourseProgress {
   last?: { m: number; l: number };
   /** Mejor resultado de cada evaluación, por índice de módulo. */
   scores?: Record<string, QuizScore>;
+  /** Preguntas falladas en el último intento de cada evaluación (por índice de módulo), para repasarlas. */
+  missed?: Record<string, string[]>;
 }
 
 const key = (courseId: string) => `apuntes:${courseId}`;
@@ -27,6 +29,15 @@ export function loadProgress(courseId: string): CourseProgress {
     if (parsed.scores && typeof parsed.scores === 'object') {
       const scores = Object.fromEntries(Object.entries(parsed.scores).filter(([, v]) => isScore(v)));
       if (Object.keys(scores).length) progress.scores = scores;
+    }
+    if (parsed.missed && typeof parsed.missed === 'object') {
+      const missed = Object.fromEntries(
+        Object.entries(parsed.missed)
+          .filter(([, v]) => Array.isArray(v))
+          .map(([k, v]) => [k, (v as unknown[]).filter((x): x is string => typeof x === 'string')])
+          .filter(([, v]) => v.length),
+      );
+      if (Object.keys(missed).length) progress.missed = missed;
     }
     return progress;
   } catch {

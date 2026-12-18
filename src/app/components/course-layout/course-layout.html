@@ -33,6 +33,7 @@
           <p class="pf-lead">En orden. Cada módulo termina con una evaluación con la respuesta explicada.</p>
           <app-flow [steps]="moduleSteps()" label="Módulos del curso, en orden" />
         </section>
+        <app-certificate [courseTitle]="course.title" [evalModules]="evalModules()" [scores]="course.scores" />
       </div>
     </div>
   </div>
@@ -42,10 +43,10 @@
     <aside class="cl-index" id="cl-index" [class.open]="course.menuOpen" aria-label="Lecciones del curso">
       <div class="cl-index-head">
         <button type="button" class="cl-home" (click)="course.goHome()"><app-icon name="arrow-left" /> {{ course.title }}</button>
-        <div class="cl-progress" role="progressbar" aria-label="Posición en el curso" aria-valuemin="1" [attr.aria-valuemax]="course.totalLessons" [attr.aria-valuenow]="course.position">
+        <div class="cl-progress" role="progressbar" aria-label="Tu progreso en el curso" aria-valuemin="0" [attr.aria-valuemax]="course.totalLessons" [attr.aria-valuenow]="course.visitedCount">
           <span [style.width.%]="progressPct()"></span>
         </div>
-        <p class="cl-progress-text">{{ course.position }} de {{ course.totalLessons }}</p>
+        <p class="cl-progress-text">Has visto {{ course.visitedCount }} de {{ course.totalLessons }} lecciones</p>
       </div>
       <ol class="cl-mods">
         @for (m of course.modules; track m.badge; let mi = $index) {
@@ -110,6 +111,14 @@
         <ng-content />
       </div>
 
+      @if (course.isCurrentEval && course.quiz.total > 0) {
+        @let qb = course.quiz;
+        <div class="cl-quizbar" [class.done]="qb.answered === qb.total" aria-hidden="true">
+          <span class="cl-quizbar-text"><strong>{{ qb.answered }}</strong> de {{ qb.total }} respondidas · {{ qb.correct }} {{ qb.correct === 1 ? 'correcta' : 'correctas' }}</span>
+          <span class="cl-quizbar-track"><span [style.width.%]="(qb.answered / qb.total) * 100"></span></span>
+        </div>
+      }
+
       <p class="pf-sr" role="status" aria-live="polite">{{ course.quizStatus }}</p>
 
       @if (course.isCurrentEval) {
@@ -119,15 +128,27 @@
         <section class="cl-score" [class.done]="finished" aria-labelledby="h-score">
           <h2 id="h-score">{{ finished ? 'Evaluación terminada' : 'Tu resultado' }}</h2>
           @if (q.answered === 0) {
-            <p>Responde las preguntas de arriba: cada una muestra la explicación y aquí verás cuántas aciertas.</p>
+            <p>Elige una opción y pulsa «Comprobar»: verás la explicación al instante. Las opciones cambian de orden cada vez que repites la evaluación.</p>
           } @else {
             <p class="cl-score-num"><strong>{{ q.correct }}</strong> correctas de {{ q.answered }} respondidas · {{ q.total }} preguntas</p>
           }
           @if (best) {
             <p class="cl-score-best">Tu mejor resultado en este navegador: {{ best.correct }} de {{ best.total }}.</p>
           }
-          @if (finished) {
-            <button type="button" class="pf-btn pf-btn--quiet" (click)="course.retryQuiz()">Repetir la evaluación</button>
+          @if (course.reviewOnly && !finished) {
+            <p class="cl-score-best">Modo repaso: solo ves las preguntas que fallaste la última vez.</p>
+          }
+          @if (finished || (q.answered === 0 && course.missedHere && !course.reviewOnly)) {
+            <div class="cl-score-actions">
+              @if (course.missedHere) {
+                <button type="button" class="pf-btn pf-btn--solid" (click)="course.reviewMissed()">
+                  Repasar {{ course.missedHere === 1 ? 'la que fallé' : 'las ' + course.missedHere + ' que fallé' }}
+                </button>
+              }
+              @if (finished || course.reviewOnly) {
+                <button type="button" class="pf-btn pf-btn--quiet" (click)="course.retryQuiz()">Repetir la evaluación completa</button>
+              }
+            </div>
           }
         </section>
       }

@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Note, notesForCourse } from '../../data/notes.data';
+import { Certificate } from '../../shared/certificate/certificate';
 import { Flow, FlowStep } from '../../shared/flow/flow';
 import { Follow } from '../../shared/follow/follow';
 import { Icon } from '../../shared/icon/icon';
@@ -8,7 +9,7 @@ import { CourseBase } from '../course-base';
 
 @Component({
   selector: 'app-course-layout',
-  imports: [RouterLink, Flow, Follow, Icon],
+  imports: [RouterLink, Certificate, Flow, Follow, Icon],
   templateUrl: './course-layout.html',
   styleUrl: './course-layout.scss',
 })
@@ -33,6 +34,11 @@ export class CourseLayout {
     });
   }
 
+  protected evalModules(): number[] {
+    const c = this.c();
+    return c.modules.map((m, i) => (m.lessons.some((l) => c.isEvalTitle(l)) ? i : -1)).filter((i) => i >= 0);
+  }
+
   protected related(): Note[] {
     const c = this.c();
     return notesForCourse(c.courseId, c.activeModule);
@@ -40,6 +46,6 @@ export class CourseLayout {
 
   protected progressPct(): number {
     const c = this.c();
-    return Math.round((c.position / c.totalLessons) * 100);
+    return Math.round((c.visitedCount / c.totalLessons) * 100);
   }
 }

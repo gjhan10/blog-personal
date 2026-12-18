@@ -89,6 +89,28 @@ describe('CourseBase', () => {
     box.remove();
   });
 
+  it('con el botón «Comprobar», elegir solo marca la opción y corregir llega al comprobar', async () => {
+    const course = await harness.navigateByUrl('/microservices', Microservices);
+    const box = document.createElement('div');
+    box.className = 'quiz-box';
+    box.innerHTML =
+      '<div class="quiz-options" id="qc"><div class="quiz-opt" id="ca"></div><div class="quiz-opt" data-correct="true" id="cb"></div></div>' +
+      '<button type="button" class="quiz-check" disabled>Comprobar</button>';
+    document.body.appendChild(box);
+    const check = box.querySelector<HTMLButtonElement>('.quiz-check')!;
+    check.addEventListener('click', () => (course as unknown as { check(g: HTMLElement): void }).check(box.querySelector('#qc')!));
+    course.answer(box.querySelector('#ca'), 'qc', false);
+    expect(box.querySelector('#ca')!.classList.contains('selected')).toBeTrue();
+    expect(box.querySelector('#ca')!.classList.contains('wrong')).toBeFalse();
+    course.answer(box.querySelector('#cb'), 'qc', true);
+    expect(box.querySelector('#ca')!.classList.contains('selected')).toBeFalse();
+    expect(check.disabled).toBeFalse();
+    check.click();
+    expect(box.querySelector('#cb')!.classList.contains('correct')).toBeTrue();
+    expect(box.querySelector('.quiz-check')).toBeNull();
+    box.remove();
+  });
+
   it('cuenta los aciertos de la evaluación y guarda el mejor resultado', async () => {
     const course = await harness.navigateByUrl('/microservices/fundamentos-y-descomposicion/evaluacion', Microservices);
     await harness.fixture.whenStable();
@@ -98,8 +120,8 @@ describe('CourseBase', () => {
     section.innerHTML =
       '<div class="quiz-options" id="q1"><div class="quiz-opt" id="q1a"></div></div>' +
       '<div class="quiz-options" id="q2"><div class="quiz-opt" id="q2a"></div></div>';
-    document.body.appendChild(section);
-    const existing = document.querySelectorAll('.quiz-section .quiz-options').length;
+    (document.querySelector('.cl-body') ?? document.body).appendChild(section);
+    const existing = document.querySelectorAll('.cl-body .quiz-section .quiz-options').length;
     course.answer(section.querySelector('#q1a'), 'q1', true);
     course.answer(section.querySelector('#q2a'), 'q2', false);
     expect(course.quiz.correct).toBe(1);
