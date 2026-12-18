@@ -41,7 +41,8 @@ export class Seo {
       image: `${SITE.url}/assets/avatar.jpg`,
       address: { '@type': 'PostalAddress', addressLocality: 'Trujillo', addressCountry: 'PE' },
       sameAs: [SITE.github, SITE.linkedin],
-      knowsAbout: ['Java', 'Spring Boot', 'Spring WebFlux', 'Microservicios', 'Patrones de diseño', 'Angular'],
+      knowsAbout: ['Java', 'Spring Boot', 'Spring WebFlux', 'APIs REST', 'Microservicios', 'Microsoft Azure', 'Azure Kubernetes Service', 'Angular'],
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional de Trujillo' },
     };
   }
 

@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'Jhan Gutierrez',
-  role: 'Desarrollador de software',
+  role: 'Desarrollador Java backend',
   location: 'Trujillo, Perú',
   timeZone: 'America/Lima',
   url: 'https://gjhan10.github.io/blog-personal',

@@ -17,7 +17,7 @@ export class About {
     seo.set({
       title: 'Sobre mí',
       description:
-        'Jhan Gutierrez, desarrollador backend especializado en Java y Spring Boot en Trujillo, Perú. También desarrolla interfaces con Angular y comparte lo que aprende sobre microservicios y arquitectura limpia.',
+        'Jhan Gutierrez, desarrollador Java backend en Trujillo, Perú: APIs y microservicios con Spring Boot y WebFlux para banca, desplegados en Azure. Experiencia en Encora y NTT DATA.',
       path: 'sobre-mi',
       jsonLd: [{ '@type': 'ProfilePage', url: seo.url('sobre-mi'), mainEntity: seo.person() }, seo.breadcrumbs([{ name: 'Sobre mí', path: 'sobre-mi' }])],
     });

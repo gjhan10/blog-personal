@@ -2,35 +2,52 @@
   <aside class="id" aria-label="Ficha de perfil">
     <div class="head">
       <span class="disc"><img src="assets/avatar.jpg" alt="Ilustración de Jhan Gutierrez" width="120" height="120" /></span>
-      <p class="who"><strong>{{ site.name }}</strong><span>Desarrollador Backend</span></p>
+      <p class="who"><strong>{{ site.name }}</strong><span>{{ site.role }}</span></p>
     </div>
     <dl class="facts">
-      <div><dt>Especialidad</dt><dd>Java y Spring Boot: APIs REST y soluciones empresariales</dd></div>
-      <div><dt>También</dt><dd>Angular, en aplicaciones full-stack</dd></div>
-      <div><dt>Me interesa</dt><dd>Backend, microservicios, arquitectura limpia y buenas prácticas</dd></div>
-      <div><dt>Ubicación</dt><dd>{{ site.location }}</dd></div>
+      <div><dt>Experiencia</dt><dd>Más de {{ years }} años</dd></div>
+      <div><dt>Hoy</dt><dd>APIs para banca en Azure</dd></div>
+      <div><dt>Desde</dt><dd>{{ site.location }}</dd></div>
       <div><dt>Disponibilidad</dt><dd>Abierto a oportunidades</dd></div>
     </dl>
   </aside>
 
   <div class="main">
-    <h1 class="statement">
-      Soy un Desarrollador Backend especializado en Java y Spring Boot, con experiencia construyendo APIs REST robustas y soluciones
-      empresariales escalables.
-    </h1>
+    <h1 class="statement">Hola, soy Jhan. Construyo el backend que mueve las apps de un banco: APIs en Java que tienen que funcionar siempre.</h1>
 
     <div class="story">
       <p>
-        Estoy abierto a oportunidades donde pueda aportar, seguir aprendiendo y crecer profesionalmente. Si tienes alguna oferta
-        interesante, ¡no dudes en contactarme!
+        Empecé en Trujillo haciendo de todo en una empresa pequeña: un sistema de facturación electrónica conectado a SUNAT y otro para
+        digitalizar una lavandería industrial, desde la base de datos hasta la pantalla en Angular. Ahí aprendí a llevar un sistema completo
+        de principio a fin.
+      </p>
+      <p>
+        Desde 2022 trabajo en el sector bancario, primero en Open Banking y ahora en APIs para clientes finales. Mi día a día es Java 21
+        con Spring WebFlux, contratos que se diseñan antes del código y microservicios que se despliegan y vigilan en Azure. Me importa
+        lo que no se ve: las pruebas, los secretos bien guardados y los datos sensibles cifrados.
+      </p>
+      <p>
+        Lo que aprendo lo escribo. Así nacieron los <a routerLink="/java-backend" class="pf-link">cursos gratuitos de Java backend</a> de
+        este sitio. También tengo SoftSpark, donde hago software a medida para negocios.
       </p>
     </div>
 
-    <section class="stack" aria-labelledby="h-stack">
-      <h2 class="h" id="h-stack">Mis habilidades</h2>
-      <p class="lead">Así se conectan las piezas con las que trabajo. El servicio es el centro.</p>
-      <app-flow [steps]="layers" label="Capas del stack, de la interfaz a la entrega" />
+    <section class="block" aria-labelledby="h-trabajo">
+      <h2 class="h" id="h-trabajo">Dónde he trabajado</h2>
+      <ul class="jobs">
+        @for (j of jobs; track j.company) {
+          <li><span class="co">{{ j.company }}</span><span class="role">{{ j.role }}</span><span class="yrs">{{ j.years }}</span></li>
+        }
+      </ul>
     </section>
 
+    <section class="block" aria-labelledby="h-stack">
+      <h2 class="h" id="h-stack">Con qué trabajo a diario</h2>
+      <ul class="chips">
+        @for (s of stack; track s) {
+          <li>{{ s }}</li>
+        }
+      </ul>
+    </section>
   </div>
 </div>
