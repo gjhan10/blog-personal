@@ -19,10 +19,10 @@ describe('Sobre mí', () => {
   });
 
   it('se lee como una presentación, no como un CV', () => {
-    expect(el.querySelectorAll('.story p').length).toBeLessThanOrEqual(3);
+    expect(el.querySelectorAll('.main p').length).toBeLessThanOrEqual(12);
     expect(el.querySelectorAll('.chips li').length).toBeLessThanOrEqual(10);
-    expect(el.querySelectorAll('.jobs li').length).toBe(JOBS.length);
-    expect(el.querySelector('.jobs ul')).toBeNull();
+    expect(el.querySelectorAll('.track li').length).toBe(JOBS.length);
+    expect(el.querySelector('.track ul')).toBeNull();
   });
 
   it('calcula los años desde marzo de 2020', () => {

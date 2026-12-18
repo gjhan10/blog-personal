@@ -4,41 +4,82 @@
       <span class="disc"><img src="assets/avatar.jpg" alt="Ilustración de Jhan Gutierrez" width="120" height="120" /></span>
       <p class="who"><strong>{{ site.name }}</strong><span>{{ site.role }}</span></p>
     </div>
+    <p class="open"><span class="dot" aria-hidden="true"></span> Abierto a oportunidades</p>
     <dl class="facts">
       <div><dt>Experiencia</dt><dd>Más de {{ years }} años</dd></div>
-      <div><dt>Hoy</dt><dd>APIs para banca en Azure</dd></div>
-      <div><dt>Desde</dt><dd>{{ site.location }}</dd></div>
-      <div><dt>Disponibilidad</dt><dd>Abierto a oportunidades</dd></div>
+      <div><dt>Especialidad</dt><dd>APIs REST y microservicios</dd></div>
+      <div><dt>Stack principal</dt><dd>Java 21 y Spring WebFlux</dd></div>
+      <div><dt>Nube</dt><dd>Microsoft Azure y Kubernetes (AKS)</dd></div>
+      <div><dt>Sector</dt><dd>Banca y Open Banking</dd></div>
+      <div><dt>Formación</dt><dd>Ingeniería de Sistemas, UNT</dd></div>
+      <div><dt>Idiomas</dt><dd>Español, inglés intermedio</dd></div>
+      <div><dt>Ubicación</dt><dd>{{ site.location }}</dd></div>
     </dl>
   </aside>
 
   <div class="main">
-    <h1 class="statement">Hola, soy Jhan. Construyo el backend que mueve las apps de un banco: APIs en Java que tienen que funcionar siempre.</h1>
+    <h1 class="statement">Backend en Java para banca, <span>del contrato a producción en Azure.</span></h1>
 
-    <div class="story">
-      <p>
-        Empecé en Trujillo haciendo de todo en una empresa pequeña: un sistema de facturación electrónica conectado a SUNAT y otro para
-        digitalizar una lavandería industrial, desde la base de datos hasta la pantalla en Angular. Ahí aprendí a llevar un sistema completo
-        de principio a fin.
-      </p>
-      <p>
-        Desde 2022 trabajo en el sector bancario, primero en Open Banking y ahora en APIs para clientes finales. Mi día a día es Java 21
-        con Spring WebFlux, contratos que se diseñan antes del código y microservicios que se despliegan y vigilan en Azure. Me importa
-        lo que no se ve: las pruebas, los secretos bien guardados y los datos sensibles cifrados.
-      </p>
-      <p>
-        Lo que aprendo lo escribo. Así nacieron los <a routerLink="/java-backend" class="pf-link">cursos gratuitos de Java backend</a> de
-        este sitio. También tengo SoftSpark, donde hago software a medida para negocios.
-      </p>
-    </div>
+    <ul class="bento" aria-label="Lo esencial">
+      <li class="card stat">
+        <p class="big">{{ years }}<span>+</span></p>
+        <p class="cap">años construyendo backend que llega a producción</p>
+      </li>
+
+      <li class="card bank">
+        <p class="kicker">Hoy</p>
+        <h2>APIs para banca</h2>
+        <p class="cap">APIs reactivas para los clientes de una entidad bancaria. Antes, APIs de Open Banking.</p>
+        <div class="req" aria-hidden="true">
+          <span class="m">GET</span> /cuentas/&#123;id&#125;/movimientos <span class="ok">200 OK</span>
+        </div>
+      </li>
+
+      <li class="card azure">
+        <p class="kicker">Nube</p>
+        <h2>Desplegado en Azure</h2>
+        <ul class="tags">
+          <li>AKS</li><li>API Management</li><li>Key Vault</li><li>App Configuration</li><li>Azure DevOps</li>
+        </ul>
+      </li>
+
+      <li class="card cover">
+        <p class="big">90<span>%</span></p>
+        <p class="cap">de cobertura de pruebas con JUnit 5, Mockito y StepVerifier</p>
+        <span class="bar" aria-hidden="true"><span></span></span>
+      </li>
+
+      <li class="card contract">
+        <p class="kicker">Contract-First</p>
+        <h2>Primero el contrato, después el código</h2>
+        <pre aria-hidden="true"><code><span class="k">paths</span>:
+  <span class="s">/pagos</span>:
+    <span class="k">post</span>:
+      <span class="k">summary</span>: Crear pago</code></pre>
+      </li>
+
+      <li class="card learn">
+        <a routerLink="/java-backend">
+          <p class="big">{{ lessons }}</p>
+          <p class="cap">lecciones gratuitas de Java backend que escribí mientras aprendía</p>
+          <span class="go">Ver los cursos <span aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    </ul>
 
     <section class="block" aria-labelledby="h-trabajo">
-      <h2 class="h" id="h-trabajo">Dónde he trabajado</h2>
-      <ul class="jobs">
+      <h2 class="h" id="h-trabajo">Trayectoria</h2>
+      <ol class="track">
         @for (j of jobs; track j.company) {
-          <li><span class="co">{{ j.company }}</span><span class="role">{{ j.role }}</span><span class="yrs">{{ j.years }}</span></li>
+          <li [class.now]="$last">
+            <span class="node" aria-hidden="true"></span>
+            <span class="yrs">{{ j.years }}</span>
+            <strong>{{ j.company }}</strong>
+            <span class="role">{{ j.role }}</span>
+            <span class="what">{{ j.what }}</span>
+          </li>
         }
-      </ul>
+      </ol>
     </section>
 
     <section class="block" aria-labelledby="h-stack">
