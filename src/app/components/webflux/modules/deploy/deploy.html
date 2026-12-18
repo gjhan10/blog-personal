@@ -3,14 +3,14 @@
   <div class="lesson-card" *ngIf="globalLesson===41">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">42</span><span class="lesson-mod">Módulo 8 · Deploy</span></div>
-      <h2 class="lesson-title">Modelo de Hilos de Netty</h2>
+      <h2 class="lesson-title">Modelo de hilos de Netty</h2>
       <p class="lesson-sub">Cómo funciona el event loop de Netty — la razón por la que WebFlux necesita menos threads.</p>
     </div>
     <div class="theory-grid">
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
-        <div class="tc-title">Event Loop Groups</div>
-        <div class="tc-body">Netty tiene dos grupos: <strong>Boss group</strong> — acepta conexiones entrantes (1 thread). <strong>Worker group</strong> — procesa I/O y lógica (por defecto: 2×núcleos CPU). Un NioEventLoop por thread.</div>
+        <div class="tc-title">Event loops de Reactor Netty</div>
+        <div class="tc-body">Netty clásico separa un <strong>boss group</strong> (acepta conexiones) y un <strong>worker group</strong> (procesa I/O). Reactor Netty, el servidor de WebFlux, por defecto no crea un boss group aparte: los mismos event loops aceptan y procesan. Un NioEventLoop por thread.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-refresh" aria-hidden="true"></i></div>
@@ -20,12 +20,12 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-bolt" aria-hidden="true"></i></div>
         <div class="tc-title">Thread count por defecto</div>
-        <div class="tc-body"><code>Runtime.getRuntime().availableProcessors() × 2</code>. En una máquina con 4 CPU → 8 worker threads. Mucho menos que el pool de 200 threads de Tomcat.</div>
+        <div class="tc-body">En Reactor Netty: <code>max(availableProcessors(), 4)</code>, ajustable con <code>-Dreactor.netty.ioWorkerCount</code>. Con 4 CPU → 4 worker threads (con 2 CPU, también 4). El famoso 2×núcleos es el valor de Netty sin Reactor. Mucho menos que los 200 threads de Tomcat.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-ban" aria-hidden="true"></i></div>
         <div class="tc-title">No blocking en event loop</div>
-        <div class="tc-body">Regla fundamental: <strong>nunca bloquees en el event loop de Netty</strong>. Thread.sleep(), JDBC, files I/O bloqueante → pausa toda la cadena. Usa Schedulers.boundedElastic() para operaciones bloqueantes.</div>
+        <div class="tc-body">Regla fundamental: <strong>nunca bloquees en el event loop de Netty</strong>. Thread.sleep(), JDBC, I/O de ficheros bloqueante → pausa toda la cadena. Usa Schedulers.boundedElastic() para operaciones bloqueantes.</div>
       </div>
     </div>
     <div class="code-anatomy">
@@ -59,12 +59,12 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
         <div class="tc-title">BlockHound.install()</div>
-        <div class="tc-body">Debe llamarse al inicio de la JVM — antes de que cualquier class loader cargue clases bloqueantes. En Spring Boot: en el main() antes de SpringApplication.run() o en un @BeforeAll de test.</div>
+        <div class="tc-body">Debe llamarse al inicio de la JVM — antes de que cualquier class loader cargue clases bloqueantes. Es una herramienta de test/desarrollo: lo habitual es un &#64;BeforeAll de test, no producción. En JDK 13+ la JVM necesita <code>-XX:+AllowRedefinitionToAddDeleteMethods</code>.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-tag" aria-hidden="true"></i></div>
-        <div class="tc-title">@NonBlocking</div>
-        <div class="tc-body">Anotación de Reactor para marcar threads como non-blocking. Los event loops de Netty ya están marcados. BlockHound lanza BlockingOperationException si detecta código bloqueante en un thread así marcado.</div>
+        <div class="tc-title">NonBlocking (interfaz marcadora)</div>
+        <div class="tc-body"><code>reactor.core.scheduler.NonBlocking</code> no es una anotación: es una interfaz marcadora que implementan los threads de <code>parallel()</code>, <code>single()</code> y los event loops de Reactor Netty. BlockHound lanza BlockingOperationException si detecta código bloqueante en un thread así.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-check" aria-hidden="true"></i></div>
@@ -74,7 +74,8 @@
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-cm"># Dependencia</span></div>
-      <div class="anatomy-line">io.projectreactor.tools:blockhound:1.0.8.RELEASE</div>
+      <div class="anatomy-line">io.projectreactor.tools:blockhound&nbsp;&nbsp;<span class="a-cm">(scope test)</span></div>
+      <div class="anatomy-line"><span class="a-cm"># JDK 13+: -XX:+AllowRedefinitionToAddDeleteMethods</span></div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line"><span class="a-cm">// Instalar en test base</span></div>
       <div class="anatomy-line"><span class="a-kw">@BeforeAll</span></div>
@@ -103,7 +104,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-database" aria-hidden="true"></i></div>
         <div class="tc-title">Memoria reducida</div>
-        <div class="tc-body">WebFlux usa significativamente menos memoria que Spring MVC bajo carga: menos threads = menos stack memory. Typical: 256–512 MB vs 512 MB–1 GB para Spring MVC equivalente.</div>
+        <div class="tc-body">WebFlux usa significativamente menos memoria que Spring MVC bajo carga: menos threads = menos memoria de stack. Orientativo: 256–512 MB frente a 512 MB–1 GB para un Spring MVC equivalente (depende mucho de la app).</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
@@ -118,16 +119,16 @@
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-cm"># Dockerfile multi-stage para WebFlux</span></div>
-      <div class="anatomy-line"><span class="a-kw">FROM</span> eclipse-temurin:21-jdk-alpine AS build</div>
+      <div class="anatomy-line"><span class="a-kw">FROM</span> eclipse-temurin:25-jdk-alpine AS build</div>
       <div class="anatomy-line"><span class="a-kw">WORKDIR</span> /app</div>
       <div class="anatomy-line"><span class="a-kw">COPY</span> . .</div>
       <div class="anatomy-line"><span class="a-kw">RUN</span> ./mvnw package -DskipTests</div>
       <div class="anatomy-line"></div>
-      <div class="anatomy-line"><span class="a-kw">FROM</span> eclipse-temurin:21-jre-alpine</div>
+      <div class="anatomy-line"><span class="a-kw">FROM</span> eclipse-temurin:25-jre-alpine</div>
       <div class="anatomy-line"><span class="a-kw">WORKDIR</span> /app</div>
       <div class="anatomy-line"><span class="a-kw">COPY</span> --from=build /app/target/*.jar app.jar</div>
-      <div class="anatomy-line"><span class="a-cm"># Flags JVM para contenedores</span></div>
-      <div class="anatomy-line"><span class="a-kw">ENV</span> JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"</div>
+      <div class="anatomy-line"><span class="a-cm"># UseContainerSupport ya viene activo desde JDK 10: basta con ajustar el heap</span></div>
+      <div class="anatomy-line"><span class="a-kw">ENV</span> JAVA_OPTS="-XX:MaxRAMPercentage=75.0"</div>
       <div class="anatomy-line"><span class="a-kw">EXPOSE</span> 8080</div>
       <div class="anatomy-line"><span class="a-kw">ENTRYPOINT</span> ["sh","-c","java $JAVA_OPTS -jar app.jar"]</div>
       <div class="anatomy-line"></div>
@@ -138,23 +139,23 @@
   </div>
 
   <div class="quiz-section" *ngIf="isEval">
-    <div class="quiz-title">Evaluación — Módulo 8</div>
+    <div class="quiz-title">Evaluación · Módulo 8</div>
 
     <div class="quiz-box" id="wf8q01">
-      <div class="quiz-label">wf8q01</div>
-      <div class="quiz-q">¿Cuántos worker threads tiene Netty por defecto en una máquina con 4 CPUs?</div>
+      <div class="quiz-label">Pregunta 1 de 20</div>
+      <div class="quiz-q">¿Cuántos worker threads usa Reactor Netty (el servidor de WebFlux) por defecto en una máquina con 4 CPUs?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q01',false)"><span class="quiz-letter">A</span> 4</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q01',true)"><span class="quiz-letter">B</span> 8 (2 × número de CPUs)</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q01',true)"><span class="quiz-letter">A</span> 4</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q01',false)"><span class="quiz-letter">B</span> 8 (2 × número de CPUs)</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q01',false)"><span class="quiz-letter">C</span> 200 (como Tomcat)</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q01',false)"><span class="quiz-letter">D</span> 1 por canal de conexión</div>
       </div>
-      <div class="quiz-feedback ok" id="wf8q01-ok">Correcto — Netty usa 2 × availableProcessors() por defecto. Con 4 CPUs → 8 worker threads para I/O.</div>
-      <div class="quiz-feedback fail" id="wf8q01-fail">Incorrecto — Netty usa 2 × núcleos CPU por defecto. Con 4 CPUs = 8 worker threads, muy diferente a los 200 de Tomcat.</div>
+      <div class="quiz-feedback ok" id="wf8q01-ok">Correcto — Reactor Netty usa max(availableProcessors(), 4) (reactor.netty.ioWorkerCount). Con 4 CPUs → 4 worker threads. El 2 × CPUs es el valor de Netty sin Reactor.</div>
+      <div class="quiz-feedback fail" id="wf8q01-fail">Incorrecto — Reactor Netty usa max(CPUs, 4): con 4 CPUs son 4 worker threads, muy lejos de los 200 de Tomcat. 2 × CPUs es el valor por defecto de Netty sin Reactor.</div>
     </div>
 
     <div class="quiz-box" id="wf8q02">
-      <div class="quiz-label">wf8q02</div>
+      <div class="quiz-label">Pregunta 2 de 20</div>
       <div class="quiz-q">¿Qué es el Boss Group en Netty?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q02',true)"><span class="quiz-letter">A</span> El grupo de event loops que acepta nuevas conexiones TCP (generalmente 1 thread)</div>
@@ -162,12 +163,12 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q02',false)"><span class="quiz-letter">C</span> El thread principal que coordina los workers</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q02',false)"><span class="quiz-letter">D</span> El pool que maneja operaciones de base de datos</div>
       </div>
-      <div class="quiz-feedback ok" id="wf8q02-ok">Correcto — Boss group acepta conexiones TCP entrantes y las delega al Worker group para el procesamiento real.</div>
+      <div class="quiz-feedback ok" id="wf8q02-ok">Correcto — en Netty clásico el boss group acepta conexiones TCP y las delega al worker group. Reactor Netty, por defecto, no separa un boss group.</div>
       <div class="quiz-feedback fail" id="wf8q02-fail">Incorrecto — el Boss group acepta conexiones TCP. El Worker group procesa los canales I/O. Es la arquitectura master-worker de Netty.</div>
     </div>
 
     <div class="quiz-box" id="wf8q03">
-      <div class="quiz-label">wf8q03</div>
+      <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Qué pasa si haces <code>Thread.sleep(1000)</code> en un método de un controller WebFlux sin moverlo a boundedElastic?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q03',false)"><span class="quiz-letter">A</span> Funciona igual que en Spring MVC</div>
@@ -180,7 +181,7 @@
     </div>
 
     <div class="quiz-box" id="wf8q04">
-      <div class="quiz-label">wf8q04</div>
+      <div class="quiz-label">Pregunta 4 de 20</div>
       <div class="quiz-q">¿Cuándo debe llamarse a <code>BlockHound.install()</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q04',true)"><span class="quiz-letter">A</span> Lo antes posible al inicio de la JVM, antes de que Spring cargue cualquier clase</div>
@@ -193,20 +194,20 @@
     </div>
 
     <div class="quiz-box" id="wf8q05">
-      <div class="quiz-label">wf8q05</div>
-      <div class="quiz-q">¿Para qué sirve <code>-XX:+UseContainerSupport</code> en la JVM dentro de Docker?</div>
+      <div class="quiz-label">Pregunta 5 de 20</div>
+      <div class="quiz-q">¿Para qué sirve <code>-XX:+UseContainerSupport</code> (activo por defecto desde JDK 10) en la JVM dentro de Docker?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q05',true)"><span class="quiz-letter">A</span> Hace que la JVM detecte los límites de memoria y CPU del contenedor (cgroups) en lugar de los del host</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q05',false)"><span class="quiz-letter">B</span> Habilita la integración con Docker API</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q05',false)"><span class="quiz-letter">C</span> Reduce el tamaño del heap al 50% automáticamente</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q05',false)"><span class="quiz-letter">D</span> Solo aplica a JVM versiones anteriores a Java 8</div>
       </div>
-      <div class="quiz-feedback ok" id="wf8q05-ok">Correcto — sin UseContainerSupport la JVM lee los recursos del host, no del contenedor. Con límites de 512 MB en K8s, sin este flag la JVM puede excederlos y ser matada.</div>
-      <div class="quiz-feedback fail" id="wf8q05-fail">Incorrecto — UseContainerSupport hace que la JVM lea cgroups del contenedor. Sin él, la JVM ve los recursos del host y puede ser matada por K8s al exceder limits.</div>
+      <div class="quiz-feedback ok" id="wf8q05-ok">Correcto — hace que la JVM lea los límites de cgroups del contenedor. Viene activo por defecto desde JDK 10, así que con JDK modernos no hace falta añadirlo; lo que sí conviene ajustar es MaxRAMPercentage.</div>
+      <div class="quiz-feedback fail" id="wf8q05-fail">Incorrecto — UseContainerSupport hace que la JVM lea los cgroups del contenedor en lugar de los recursos del host. Está activo por defecto desde JDK 10.</div>
     </div>
 
     <div class="quiz-box" id="wf8q06">
-      <div class="quiz-label">wf8q06</div>
+      <div class="quiz-label">Pregunta 6 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre <code>livenessProbe</code> y <code>readinessProbe</code> en Kubernetes?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q06',true)"><span class="quiz-letter">A</span> Liveness: el pod está vivo (si falla, se reinicia). Readiness: el pod puede recibir tráfico (si falla, se retira del load balancer)</div>
@@ -219,7 +220,7 @@
     </div>
 
     <div class="quiz-box" id="wf8q07">
-      <div class="quiz-label">wf8q07</div>
+      <div class="quiz-label">Pregunta 7 de 20</div>
       <div class="quiz-q">¿Qué ventaja tiene WebFlux sobre Spring MVC en términos de recursos del contenedor?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q07',true)"><span class="quiz-letter">A</span> Menos threads necesarios → menos memoria de stack → puede servir el mismo tráfico con menos memoria RAM</div>
@@ -227,12 +228,12 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q07',false)"><span class="quiz-letter">C</span> WebFlux no necesita JVM — compila a nativo</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q07',false)"><span class="quiz-letter">D</span> WebFlux usa menos CPU siempre que Spring MVC</div>
       </div>
-      <div class="quiz-feedback ok" id="wf8q07-ok">Correcto — cada thread Java ocupa ~1 MB de stack. Con 200 threads (Tomcat) vs 8 threads (Netty) bajo la misma carga, la diferencia de memoria es significativa.</div>
+      <div class="quiz-feedback ok" id="wf8q07-ok">Correcto — cada thread de plataforma reserva hasta ~1 MB de stack. Con 200 threads (Tomcat) frente a unos pocos (Netty) bajo la misma carga, la diferencia de memoria es significativa.</div>
       <div class="quiz-feedback fail" id="wf8q07-fail">Incorrecto — la ventaja de WebFlux en contenedores es principalmente memoria: menos threads = menos stack memory = pods más pequeños.</div>
     </div>
 
     <div class="quiz-box" id="wf8q08">
-      <div class="quiz-label">wf8q08</div>
+      <div class="quiz-label">Pregunta 8 de 20</div>
       <div class="quiz-q">¿Qué es un NioEventLoop en Netty?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q08',true)"><span class="quiz-letter">A</span> Un thread que ejecuta un selector NIO monitorizando múltiples canales de red</div>
@@ -245,7 +246,7 @@
     </div>
 
     <div class="quiz-box" id="wf8q09">
-      <div class="quiz-label">wf8q09</div>
+      <div class="quiz-label">Pregunta 9 de 20</div>
       <div class="quiz-q">¿Qué excepción lanza BlockHound cuando detecta código bloqueante?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q09',false)"><span class="quiz-letter">A</span> IllegalStateException</div>
@@ -258,20 +259,20 @@
     </div>
 
     <div class="quiz-box" id="wf8q10">
-      <div class="quiz-label">wf8q10</div>
+      <div class="quiz-label">Pregunta 10 de 20</div>
       <div class="quiz-q">¿Por qué WebFlux no necesita un servlet container como Tomcat?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q10',true)"><span class="quiz-letter">A</span> WebFlux usa Reactive Streams directamente con Netty (o Undertow), sin la capa Servlet API bloqueante</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q10',false)"><span class="quiz-letter">B</span> Tomcat tiene soporte reactivo en versión 10+</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q10',true)"><span class="quiz-letter">A</span> WebFlux tiene su propia abstracción reactiva y por defecto corre en Reactor Netty; aun así puede ejecutarse en Tomcat o Jetty usando la I/O no bloqueante de Servlet</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q10',false)"><span class="quiz-letter">B</span> Porque Tomcat no puede ejecutar aplicaciones WebFlux</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q10',false)"><span class="quiz-letter">C</span> WebFlux solo funciona con servidores HTTP/2</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q10',false)"><span class="quiz-letter">D</span> Tomcat tiene demasiada latencia para aplicaciones reactivas</div>
       </div>
-      <div class="quiz-feedback ok" id="wf8q10-ok">Correcto — la Servlet API está diseñada para el modelo bloqueante. WebFlux usa la ServerHttpRequest/Response reactiva directamente sin Servlet API.</div>
-      <div class="quiz-feedback fail" id="wf8q10-fail">Incorrecto — WebFlux bypasea la Servlet API bloqueante, conectándose directamente a servidores reactivos como Netty o Undertow.</div>
+      <div class="quiz-feedback ok" id="wf8q10-ok">Correcto — WebFlux trabaja con ServerHttpRequest/Response sobre Reactive Streams. Por defecto usa Reactor Netty, pero también funciona en Tomcat o Jetty con la I/O no bloqueante de Servlet. Undertow ya no está soportado en Spring Boot 4.</div>
+      <div class="quiz-feedback fail" id="wf8q10-fail">Incorrecto — WebFlux se salta la Servlet API bloqueante: usa Reactor Netty por defecto y también puede ejecutarse en Tomcat o Jetty con I/O no bloqueante de Servlet.</div>
     </div>
 
     <div class="quiz-box" id="wf8q11">
-      <div class="quiz-label">wf8q11</div>
+      <div class="quiz-label">Pregunta 11 de 20</div>
       <div class="quiz-q">¿Qué es <code>-XX:MaxRAMPercentage=75.0</code> en la JVM?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q11',true)"><span class="quiz-letter">A</span> Limita el heap máximo al 75% de la RAM disponible (del contenedor con UseContainerSupport)</div>
@@ -284,7 +285,7 @@
     </div>
 
     <div class="quiz-box" id="wf8q12">
-      <div class="quiz-label">wf8q12</div>
+      <div class="quiz-label">Pregunta 12 de 20</div>
       <div class="quiz-q">¿Cuál es el Scheduler apropiado para ejecutar operaciones JDBC bloqueantes en WebFlux?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q12',false)"><span class="quiz-letter">A</span> Schedulers.parallel()</div>
@@ -297,7 +298,7 @@
     </div>
 
     <div class="quiz-box" id="wf8q13">
-      <div class="quiz-label">wf8q13</div>
+      <div class="quiz-label">Pregunta 13 de 20</div>
       <div class="quiz-q">¿Qué endpoints de Spring Actuator se usan para los probes de K8s?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q13',false)"><span class="quiz-letter">A</span> /actuator/alive y /actuator/ready</div>
@@ -310,20 +311,20 @@
     </div>
 
     <div class="quiz-box" id="wf8q14">
-      <div class="quiz-label">wf8q14</div>
-      <div class="quiz-q">¿Qué hace <code>@NonBlocking</code> (reactor.core.scheduler.NonBlocking)?</div>
+      <div class="quiz-label">Pregunta 14 de 20</div>
+      <div class="quiz-q">¿Qué es <code>reactor.core.scheduler.NonBlocking</code>?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q14',true)"><span class="quiz-letter">A</span> Marca un thread/scheduler como non-blocking para que BlockHound lo monitorice</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q14',false)"><span class="quiz-letter">B</span> Garantiza que el método anotado no bloquea en tiempo de compilación</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q14',true)"><span class="quiz-letter">A</span> Una interfaz marcadora que implementan los threads no bloqueantes, para que BlockHound los monitorice</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q14',false)"><span class="quiz-letter">B</span> Una anotación que garantiza en compilación que el método no bloquea</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q14',false)"><span class="quiz-letter">C</span> Convierte automáticamente código bloqueante en reactivo</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q14',false)"><span class="quiz-letter">D</span> Solo es una anotación de documentación sin efecto en runtime</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q14',false)"><span class="quiz-letter">D</span> Una anotación de documentación sin efecto en runtime</div>
       </div>
-      <div class="quiz-feedback ok" id="wf8q14-ok">Correcto — NonBlocking es una interfaz marker que implementan los schedulers no-bloqueantes. BlockHound la usa para identificar qué threads monitorizar.</div>
-      <div class="quiz-feedback fail" id="wf8q14-fail">Incorrecto — NonBlocking es una interfaz marker en Reactor. BlockHound detecta threads que implementan esta interfaz y monitoriza las llamadas bloqueantes en ellos.</div>
+      <div class="quiz-feedback ok" id="wf8q14-ok">Correcto — NonBlocking es una interfaz marcadora (no una anotación) que implementan los threads no bloqueantes. BlockHound la usa para identificar qué threads monitorizar.</div>
+      <div class="quiz-feedback fail" id="wf8q14-fail">Incorrecto — NonBlocking es una interfaz marcadora de Reactor, no una anotación. BlockHound detecta threads que implementan esta interfaz y monitoriza las llamadas bloqueantes en ellos.</div>
     </div>
 
     <div class="quiz-box" id="wf8q15">
-      <div class="quiz-label">wf8q15</div>
+      <div class="quiz-label">Pregunta 15 de 20</div>
       <div class="quiz-q">¿Cuál es la ventaja del Dockerfile multi-stage para aplicaciones WebFlux?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q15',true)"><span class="quiz-letter">A</span> La imagen final solo contiene el JRE y el JAR, sin Maven/Gradle ni fuentes — imagen más pequeña</div>
@@ -336,7 +337,7 @@
     </div>
 
     <div class="quiz-box" id="wf8q16">
-      <div class="quiz-label">wf8q16</div>
+      <div class="quiz-label">Pregunta 16 de 20</div>
       <div class="quiz-q">¿Cuándo conviene usar WebFlux en lugar de Spring MVC en producción?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q16',false)"><span class="quiz-letter">A</span> Siempre — WebFlux es siempre superior</div>
@@ -344,12 +345,12 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q16',false)"><span class="quiz-letter">C</span> Solo cuando se usa R2DBC como base de datos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q16',false)"><span class="quiz-letter">D</span> Cuando la latencia debe ser inferior a 1ms</div>
       </div>
-      <div class="quiz-feedback ok" id="wf8q16-ok">Correcto — WebFlux brilla en casos I/O-bound con alta concurrencia: APIs que llaman a microservicios, streaming de datos, websockets, muchas conexiones simultáneas.</div>
-      <div class="quiz-feedback fail" id="wf8q16-fail">Incorrecto — WebFlux es ideal para alta concurrencia I/O-bound. Para CRUD simple con baja concurrencia, Spring MVC puede ser suficiente y más simple.</div>
+      <div class="quiz-feedback ok" id="wf8q16-ok">Correcto — WebFlux brilla en casos I/O-bound con alta concurrencia, streaming y backpressure. Ojo: con Java 21+ y hilos virtuales (spring.threads.virtual.enabled=true), Spring MVC cubre muchos casos I/O-bound con código más simple.</div>
+      <div class="quiz-feedback fail" id="wf8q16-fail">Incorrecto — WebFlux es ideal para alta concurrencia I/O-bound. Para CRUD sin streaming, Spring MVC (con hilos virtuales en Java 21+) suele ser suficiente y más simple.</div>
     </div>
 
     <div class="quiz-box" id="wf8q17">
-      <div class="quiz-label">wf8q17</div>
+      <div class="quiz-label">Pregunta 17 de 20</div>
       <div class="quiz-q">¿Qué significa <code>management.health.probes.enabled=true</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q17',true)"><span class="quiz-letter">A</span> Habilita los endpoints /health/liveness y /health/readiness de Actuator para K8s</div>
@@ -362,7 +363,7 @@
     </div>
 
     <div class="quiz-box" id="wf8q18">
-      <div class="quiz-label">wf8q18</div>
+      <div class="quiz-label">Pregunta 18 de 20</div>
       <div class="quiz-q">¿Qué es un HPA (Horizontal Pod Autoscaler) en Kubernetes?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf8q18',true)"><span class="quiz-letter">A</span> Escala automáticamente el número de pods basándose en métricas (CPU, memoria, custom)</div>
@@ -375,7 +376,7 @@
     </div>
 
     <div class="quiz-box" id="wf8q19">
-      <div class="quiz-label">wf8q19</div>
+      <div class="quiz-label">Pregunta 19 de 20</div>
       <div class="quiz-q">¿Cuál es el scheduler de Reactor equivalente al pool de threads bloqueante de Tomcat?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q19',false)"><span class="quiz-letter">A</span> Schedulers.parallel()</div>
@@ -388,7 +389,7 @@
     </div>
 
     <div class="quiz-box" id="wf8q20">
-      <div class="quiz-label">wf8q20</div>
+      <div class="quiz-label">Pregunta 20 de 20</div>
       <div class="quiz-q">¿Qué herramienta de Spring permite compilar una app WebFlux a código nativo sin JVM?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf8q20',false)"><span class="quiz-letter">A</span> Spring Native con OpenJ9</div>

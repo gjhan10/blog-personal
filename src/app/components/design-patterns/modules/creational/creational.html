@@ -32,7 +32,7 @@
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div>
-        <div class="tc-title">Thread Safety</div>
+        <div class="tc-title">Seguridad entre hilos</div>
         <div class="tc-body">En Java moderno se prefiere el patrón "Initialization-on-demand holder" o un <code>enum</code>. El <code>enum</code> es thread-safe y resiste serialización.</div>
       </div>
       <div class="theory-card">
@@ -314,17 +314,17 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-check" aria-hidden="true"></i></div>
         <div class="tc-title">Cuándo usarlo</div>
-        <div class="tc-body">Cuando crear un objeto desde cero es más caro que copiarlo. Cuando quieres un "snapshot" del estado de un objeto. Frameworks de Spring usan prototipos para bean scopes.</div>
+        <div class="tc-body">Cuando crear un objeto desde cero es más caro que copiarlo. Cuando quieres un "snapshot" del estado de un objeto. Ojo: el scope <code>prototype</code> de Spring solo toma el nombre del patrón — no clona nada, crea una instancia nueva en cada petición.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div>
         <div class="tc-title">Deep vs Shallow Copy</div>
-        <div class="tc-body">La copia superficial (shallow) copia referencias. La copia profunda (deep) copia objetos anidados. Java's <code>Object.clone()</code> hace shallow copy — hay que sobreescribir manualmente.</div>
+        <div class="tc-body">La copia superficial (shallow) copia referencias. La copia profunda (deep) copia objetos anidados. El <code>Object.clone()</code> de Java hace copia superficial — la copia profunda hay que implementarla a mano.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-cup" aria-hidden="true"></i></div>
         <div class="tc-title">Java: Cloneable</div>
-        <div class="tc-body">Java tiene <code>Cloneable</code> + <code>Object.clone()</code>, pero es un diseño defectuoso (lanza checked exception, shallow por defecto). Prefer copy constructor o factory method.</div>
+        <div class="tc-body">Java tiene <code>Cloneable</code> + <code>Object.clone()</code>, pero es un diseño defectuoso (lanza checked exception, shallow por defecto). Es preferible un constructor de copia o un método de fábrica.</div>
       </div>
     </div>
     <div class="code-anatomy">
@@ -347,7 +347,7 @@
     <div class="quiz-title">Evaluación — Módulo 1: Patrones Creacionales</div>
 
     <div class="quiz-box" id="dp1q01">
-      <div class="quiz-label">dp1q01</div>
+      <div class="quiz-label">Pregunta 1 de 20</div>
       <div class="quiz-q">¿Cuál es la mejor forma de implementar un Singleton thread-safe en Java moderno?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q01',false)"><span class="quiz-letter">A</span> synchronized en todo el método getInstance()</div>
@@ -360,7 +360,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q02">
-      <div class="quiz-label">dp1q02</div>
+      <div class="quiz-label">Pregunta 2 de 20</div>
       <div class="quiz-q">¿Cuál es el patrón que "deja a las subclases decidir qué clase instanciar"?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q02',false)"><span class="quiz-letter">A</span> Abstract Factory</div>
@@ -373,7 +373,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q03">
-      <div class="quiz-label">dp1q03</div>
+      <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Cuál es la principal diferencia entre Factory Method y Abstract Factory?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q03',true)"><span class="quiz-letter">A</span> Factory Method crea UN producto via herencia; Abstract Factory crea FAMILIAS de productos via composición</div>
@@ -386,7 +386,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q04">
-      <div class="quiz-label">dp1q04</div>
+      <div class="quiz-label">Pregunta 4 de 20</div>
       <div class="quiz-q">¿Qué problema resuelve el patrón Builder en Java?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q04',false)"><span class="quiz-letter">A</span> Permite crear objetos sin conocer su clase concreta</div>
@@ -399,7 +399,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q05">
-      <div class="quiz-label">dp1q05</div>
+      <div class="quiz-label">Pregunta 5 de 20</div>
       <div class="quiz-q">¿Qué hace <code>@Builder</code> de Lombok?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q05',true)"><span class="quiz-letter">A</span> Genera automáticamente la clase Builder interna estática con métodos fluentes</div>
@@ -412,7 +412,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q06">
-      <div class="quiz-label">dp1q06</div>
+      <div class="quiz-label">Pregunta 6 de 20</div>
       <div class="quiz-q">¿Cuál es el problema de <code>Object.clone()</code> en Java para implementar Prototype?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q06',false)"><span class="quiz-letter">A</span> clone() solo funciona con clases final</div>
@@ -425,7 +425,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q07">
-      <div class="quiz-label">dp1q07</div>
+      <div class="quiz-label">Pregunta 7 de 20</div>
       <div class="quiz-q">¿Qué rol cumple el <strong>Director</strong> en el patrón Builder?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q07',true)"><span class="quiz-letter">A</span> Define el orden de los pasos de construcción y puede reutilizarse para distintos builders</div>
@@ -438,20 +438,20 @@
     </div>
 
     <div class="quiz-box" id="dp1q08">
-      <div class="quiz-label">dp1q08</div>
+      <div class="quiz-label">Pregunta 8 de 20</div>
       <div class="quiz-q">¿Cuándo el patrón Singleton viola el principio Single Responsibility?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q08',true)"><span class="quiz-letter">A</span> Siempre: gestiona tanto su propia creación única como su lógica de negocio</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q08',true)"><span class="quiz-letter">A</span> Suele hacerlo: gestiona tanto su propia creación única como su lógica de negocio</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q08',false)"><span class="quiz-letter">B</span> Solo cuando tiene métodos estáticos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q08',false)"><span class="quiz-letter">C</span> Cuando implementa una interfaz</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q08',false)"><span class="quiz-letter">D</span> No viola SRP si el constructor es private</div>
       </div>
-      <div class="quiz-feedback ok" id="dp1q08-ok">Correcto — el Singleton viola SRP porque tiene dos responsabilidades: controlar su instanciación única Y ejecutar su lógica de negocio.</div>
-      <div class="quiz-feedback fail" id="dp1q08-fail">Incorrecto — el Singleton siempre tiene dos responsabilidades: gestionar su unicidad y la lógica de negocio. Viola SRP por definición.</div>
+      <div class="quiz-feedback ok" id="dp1q08-ok">Correcto — el Singleton clásico suele violar SRP porque mezcla dos responsabilidades: controlar su instanciación única Y ejecutar su lógica de negocio. Delegar el ciclo de vida a un contenedor (Spring) separa ambas.</div>
+      <div class="quiz-feedback fail" id="dp1q08-fail">Incorrecto — el Singleton clásico suele cargar con dos responsabilidades: gestionar su unicidad y la lógica de negocio. Por eso se considera que tiende a violar SRP.</div>
     </div>
 
     <div class="quiz-box" id="dp1q09">
-      <div class="quiz-label">dp1q09</div>
+      <div class="quiz-label">Pregunta 9 de 20</div>
       <div class="quiz-q">¿Qué garantiza Abstract Factory que Factory Method no garantiza?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q09',false)"><span class="quiz-letter">A</span> Que el producto sea inmutable</div>
@@ -464,7 +464,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q10">
-      <div class="quiz-label">dp1q10</div>
+      <div class="quiz-label">Pregunta 10 de 20</div>
       <div class="quiz-q">¿Para qué sirve el "Initialization-on-demand holder" pattern en Singleton?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q10',true)"><span class="quiz-letter">A</span> Lazy initialization thread-safe sin synchronized — la clase interna Holder solo se carga cuando se accede</div>
@@ -477,7 +477,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q11">
-      <div class="quiz-label">dp1q11</div>
+      <div class="quiz-label">Pregunta 11 de 20</div>
       <div class="quiz-q">¿En qué se diferencian deep copy y shallow copy en el patrón Prototype?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q11',true)"><span class="quiz-letter">A</span> Shallow: copia referencias de objetos anidados. Deep: copia recursivamente todos los objetos anidados</div>
@@ -490,33 +490,33 @@
     </div>
 
     <div class="quiz-box" id="dp1q12">
-      <div class="quiz-label">dp1q12</div>
+      <div class="quiz-label">Pregunta 12 de 20</div>
       <div class="quiz-q">¿Cuál de estos es un ejemplo real de Factory Method en Java SE?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q12',false)"><span class="quiz-letter">A</span> new ArrayList&lt;&gt;()</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q12',true)"><span class="quiz-letter">B</span> Calendar.getInstance()</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q12',true)"><span class="quiz-letter">B</span> Collection.iterator() — cada colección concreta decide qué Iterator crear</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q12',false)"><span class="quiz-letter">C</span> String.format()</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q12',false)"><span class="quiz-letter">D</span> System.currentTimeMillis()</div>
       </div>
-      <div class="quiz-feedback ok" id="dp1q12-ok">Correcto — Calendar.getInstance() retorna una subclase concreta de Calendar según la configuración regional — el cliente no sabe qué implementación recibe.</div>
-      <div class="quiz-feedback fail" id="dp1q12-fail">Incorrecto — Calendar.getInstance() es un factory method que retorna una subclase concreta de Calendar (GregorianCalendar, etc.) según el locale.</div>
+      <div class="quiz-feedback ok" id="dp1q12-ok">Correcto — iterator() se declara en la interfaz y cada subclase (ArrayList, HashSet, TreeMap.keySet()…) decide qué Iterator concreto instanciar: es el Factory Method GoF. Calendar.getInstance(), en cambio, es un static factory method.</div>
+      <div class="quiz-feedback fail" id="dp1q12-fail">Incorrecto — Collection.iterator() es el Factory Method GoF: el método está en el supertipo y cada subclase decide qué Iterator concreto crear. Métodos estáticos como Calendar.getInstance() son static factories, no el patrón GoF.</div>
     </div>
 
     <div class="quiz-box" id="dp1q13">
-      <div class="quiz-label">dp1q13</div>
-      <div class="quiz-q">¿Qué hace el scope <code>prototype</code> de Spring en relación con este patrón?</div>
+      <div class="quiz-label">Pregunta 13 de 20</div>
+      <div class="quiz-q">¿En qué se diferencia un bean singleton de Spring de un Singleton GoF?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q13',true)"><span class="quiz-letter">A</span> Spring crea una nueva instancia del bean cada vez que se inyecta o solicita (no hay instancia compartida)</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q13',false)"><span class="quiz-letter">B</span> Spring clona el bean registrado usando clone()</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q13',false)"><span class="quiz-letter">C</span> Solo aplica a beans con la anotación @Cloneable</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q13',false)"><span class="quiz-letter">D</span> Es equivalente al scope singleton</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q13',true)"><span class="quiz-letter">A</span> El bean singleton es único por contenedor y se inyecta como dependencia; la clase no controla su propia instanciación y puede sustituirse por un mock</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q13',false)"><span class="quiz-letter">B</span> Son idénticos: Spring exige constructor privado y un método getInstance()</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q13',false)"><span class="quiz-letter">C</span> El bean singleton de Spring es único por JVM, igual que un enum</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q13',false)"><span class="quiz-letter">D</span> El bean singleton de Spring no es thread-safe y el GoF sí, por definición</div>
       </div>
-      <div class="quiz-feedback ok" id="dp1q13-ok">Correcto — @Scope("prototype") en Spring significa que cada inyección o getBean() crea una nueva instancia, inspirado en el concepto del patrón Prototype (nueva copia por petición).</div>
-      <div class="quiz-feedback fail" id="dp1q13-fail">Incorrecto — el scope prototype de Spring crea una nueva instancia por cada petición/inyección, en contraste con singleton que comparte la misma instancia.</div>
+      <div class="quiz-feedback ok" id="dp1q13-ok">Correcto — en Spring «singleton» significa una instancia por ApplicationContext, gestionada por el contenedor. La clase es un POJO normal que recibe sus dependencias por inyección, así que se testea sin problemas.</div>
+      <div class="quiz-feedback fail" id="dp1q13-fail">Incorrecto — el Singleton GoF controla su propia unicidad (constructor privado, getInstance()) y es único por ClassLoader. El bean singleton de Spring es único por contenedor y se obtiene por inyección de dependencias.</div>
     </div>
 
     <div class="quiz-box" id="dp1q14">
-      <div class="quiz-label">dp1q14</div>
+      <div class="quiz-label">Pregunta 14 de 20</div>
       <div class="quiz-q">¿Por qué es difícil testear código que usa Singleton directamente?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q14',true)"><span class="quiz-letter">A</span> No se puede mockear — la dependencia está hardcodeada dentro del método, no puede inyectarse</div>
@@ -529,12 +529,12 @@
     </div>
 
     <div class="quiz-box" id="dp1q15">
-      <div class="quiz-label">dp1q15</div>
+      <div class="quiz-label">Pregunta 15 de 20</div>
       <div class="quiz-q">¿Qué patrón creacional usarías para generar consultas SQL complejas con múltiples cláusulas opcionales?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q15',false)"><span class="quiz-letter">A</span> Singleton</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q15',false)"><span class="quiz-letter">C</span> Factory Method</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q15',true)"><span class="quiz-letter">B</span> Builder</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q15',false)"><span class="quiz-letter">B</span> Factory Method</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q15',true)"><span class="quiz-letter">C</span> Builder</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q15',false)"><span class="quiz-letter">D</span> Prototype</div>
       </div>
       <div class="quiz-feedback ok" id="dp1q15-ok">Correcto — Builder es ideal para construir objetos paso a paso con partes opcionales. JPA Criteria API, QueryDSL y StringBuilder son ejemplos reales.</div>
@@ -542,7 +542,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q16">
-      <div class="quiz-label">dp1q16</div>
+      <div class="quiz-label">Pregunta 16 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre un static factory method y el patrón Factory Method GoF?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q16',true)"><span class="quiz-letter">A</span> Static factory method es un método estático de conveniencia; Factory Method GoF es un patrón con herencia y polimorfismo</div>
@@ -555,7 +555,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q17">
-      <div class="quiz-label">dp1q17</div>
+      <div class="quiz-label">Pregunta 17 de 20</div>
       <div class="quiz-q">¿Qué ventaja tiene el patrón Abstract Factory para cambiar de "familia" en producción?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q17',true)"><span class="quiz-letter">A</span> Basta con cambiar la implementación concreta de la factory — el código cliente no cambia</div>
@@ -568,7 +568,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q18">
-      <div class="quiz-label">dp1q18</div>
+      <div class="quiz-label">Pregunta 18 de 20</div>
       <div class="quiz-q">¿Para qué se usa el Prototype en el contexto de Spring Framework?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q18',false)"><span class="quiz-letter">A</span> Para clonar beans singleton</div>
@@ -576,12 +576,12 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q18',false)"><span class="quiz-letter">C</span> Para crear prototipos de API antes de implementarlos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q18',false)"><span class="quiz-letter">D</span> Solo en Spring Batch para procesar registros</div>
       </div>
-      <div class="quiz-feedback ok" id="dp1q18-ok">Correcto — @Scope("prototype") significa que Spring crea una nueva instancia cada vez que el bean se solicita, similar al concepto de clonar un prototipo.</div>
-      <div class="quiz-feedback fail" id="dp1q18-fail">Incorrecto — el scope prototype en Spring crea una nueva instancia por cada petición, implementando el concepto del patrón Prototype.</div>
+      <div class="quiz-feedback ok" id="dp1q18-ok">Correcto — &#64;Scope("prototype") hace que Spring cree una instancia nueva cada vez que se solicita el bean. El nombre es homónimo del patrón, pero no lo implementa: Spring no clona ningún prototipo, invoca de nuevo al constructor.</div>
+      <div class="quiz-feedback fail" id="dp1q18-fail">Incorrecto — el scope prototype de Spring crea una instancia nueva por cada petición. Solo está inspirado en el nombre del patrón Prototype: no hay clonación de por medio.</div>
     </div>
 
     <div class="quiz-box" id="dp1q19">
-      <div class="quiz-label">dp1q19</div>
+      <div class="quiz-label">Pregunta 19 de 20</div>
       <div class="quiz-q">¿Cuándo NO usar el patrón Builder?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp1q19',true)"><span class="quiz-letter">A</span> Cuando el objeto tiene pocos parámetros (2-3) todos requeridos — añade complejidad innecesaria</div>
@@ -594,7 +594,7 @@
     </div>
 
     <div class="quiz-box" id="dp1q20">
-      <div class="quiz-label">dp1q20</div>
+      <div class="quiz-label">Pregunta 20 de 20</div>
       <div class="quiz-q">¿Qué patrón creacional se identifica por el uso de un método <code>clone()</code> en la interfaz?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp1q20',false)"><span class="quiz-letter">A</span> Factory Method</div>

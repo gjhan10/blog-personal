@@ -19,7 +19,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-box" aria-hidden="true"></i></div>
         <div class="tc-title">Niveles de Caché</div>
-        <div class="tc-body">1er nivel: per-session (gratis, siempre activo). 2do nivel: cross-session compartida, requiere configuración (EHCache, Caffeine). Reduce queries a BD para datos que no cambian frecuentemente.</div>
+        <div class="tc-body">1.er nivel: por sesión (gratis, siempre activo). 2.º nivel: compartido entre sesiones, requiere configuración (EHCache, Caffeine). Reduce queries a BD para datos que no cambian frecuentemente.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-refresh" aria-hidden="true"></i></div>
@@ -65,7 +65,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-globe" aria-hidden="true"></i></div>
         <div class="tc-title">GenerationType.UUID</div>
-        <div class="tc-body">Java 21+: <code>@GeneratedValue(strategy = GenerationType.UUID)</code>. Genera un UUID v4 sin consultar la BD. Ideal para sistemas distribuidos.</div>
+        <div class="tc-body">Desde JPA 3.1 (Hibernate 6.2+, incluido en Spring Boot 3): <code>@GeneratedValue(strategy = GenerationType.UUID)</code> con un campo <code>UUID</code>. Genera el identificador sin consultar la BD. Ideal para sistemas distribuidos.</div>
       </div>
     </div>
   </div>
@@ -89,6 +89,13 @@
       <div class="anatomy-line">{{ '}' }}</div>
     </div>
     <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> JpaRepository extiende PagingAndSortingRepository que extiende CrudRepository. Añade: flush(), saveAndFlush(), deleteAllInBatch() y soporte para paginación.</div>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-layers" aria-hidden="true"></i></div>
+        <div class="tc-title">Proyecciones</div>
+        <div class="tc-body">Si solo necesitas algunas columnas, no cargues la entidad completa. Declara una interfaz con getters (<code>interface ProductoResumen {{ '{' }} String getNombre(); BigDecimal getPrecio(); {{ '}' }}</code>) o un record DTO y úsala como tipo de retorno: <code>List&lt;ProductoResumen&gt; findByActivoTrue()</code>. Spring Data genera un SELECT solo con esos campos.</div>
+      </div>
+    </div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===22">
@@ -135,13 +142,14 @@
   <div class="lesson-card" *ngIf="globalLesson===24">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">25</span><span class="lesson-mod">Módulo 4</span></div>
-      <h2 class="lesson-title">Pagination & Sorting</h2>
+      <h2 class="lesson-title">Paginación y ordenación</h2>
       <p class="lesson-sub">Spring Data JPA integra paginación y ordenación mediante <code>Pageable</code> y <code>Page&lt;T&gt;</code> sin código adicional.</p>
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-kw">@GetMapping</span></div>
-      <div class="anatomy-line"><span class="a-kw">public</span> <span class="a-type">Page</span>&lt;<span class="a-type">Producto</span>&gt; listar(<span class="a-kw">@PageableDefault</span>(size = <span class="a-num">20</span>, sort = <span class="a-str">"nombre"</span>) <span class="a-type">Pageable</span> pageable) {{ '{' }}</div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">return</span> repo.findAll(pageable);</div>
+      <div class="anatomy-line"><span class="a-kw">public</span> <span class="a-type">PagedModel</span>&lt;<span class="a-type">ProductoDTO</span>&gt; listar(<span class="a-kw">@PageableDefault</span>(size = <span class="a-num">20</span>, sort = <span class="a-str">"nombre"</span>) <span class="a-type">Pageable</span> pageable) {{ '{' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-type">Page</span>&lt;<span class="a-type">ProductoDTO</span>&gt; pagina = repo.findAll(pageable).map(<span class="a-type">ProductoDTO</span>::from);</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">return new</span> <span class="a-type">PagedModel</span>&lt;&gt;(pagina); <span class="a-cm">// JSON estable: content + page</span></div>
       <div class="anatomy-line">{{ '}' }}</div>
       <div class="anatomy-line"><span class="a-cm">// GET /productos?page=0&amp;size=10&amp;sort=precio,desc</span></div>
     </div>
@@ -157,6 +165,7 @@
         <div class="tc-body">Solo sabe si hay una página siguiente. Sin COUNT query. Ideal para scroll infinito cuando no necesitas el total.</div>
       </div>
     </div>
+    <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> No devuelvas <code>Page&lt;Entidad&gt;</code> directamente desde el controlador: expones la entidad y la estructura JSON de <code>PageImpl</code> no es estable (Spring Data avisa de ello desde la 3.3). Convierte a DTO con <code>map()</code> y devuelve <code>PagedModel</code>, o activa <code>@EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)</code>.</div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===25">
@@ -185,6 +194,11 @@
         <div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div>
         <div class="tc-title">Self-invocation Problem</div>
         <div class="tc-body">Llamar un método @Transactional desde el mismo objeto (this.metodo()) no activa la transacción porque Spring no intercepta llamadas internas al proxy.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-lock" aria-hidden="true"></i></div>
+        <div class="tc-title">@Version (bloqueo optimista)</div>
+        <div class="tc-body">Un campo <code>@Version private Long version;</code> hace que Hibernate añada <code>WHERE version = ?</code> a cada UPDATE e incremente el valor. Si otra transacción modificó la fila antes, no se actualiza nada y se lanza <code>OptimisticLockException</code> (en Spring, <code>ObjectOptimisticLockingFailureException</code>). Evita perder cambios concurrentes sin bloquear filas.</div>
       </div>
     </div>
     <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> @Transactional no funciona en métodos privados ni en llamadas directas dentro de la misma clase. Spring AOP solo intercepta llamadas externas al proxy.</div>
@@ -238,7 +252,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q04',false)"><div class="quiz-letter">D</div> Elimina todas las entidades del tipo modificado de la BD</div>
       </div>
       <div class="quiz-feedback ok" id="em4q04-ok">✓ Las bulk updates van directo a BD sin pasar por el contexto. clearAutomatically evita que el contexto tenga datos obsoletos después de la actualización.</div>
-      <div class="quiz-feedback fail" id="em4q04-fail">✗ clearAutomatically=true limpia el primer nivel de caché (persistence context) para evitar datos stale tras una bulk update que bypasea el contexto.</div>
+      <div class="quiz-feedback fail" id="em4q04-fail">✗ clearAutomatically=true limpia el primer nivel de caché (persistence context) para evitar datos desactualizados tras una actualización masiva que no pasa por el contexto de persistencia.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 5 de 20</div>
@@ -262,7 +276,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q06',false)"><div class="quiz-letter">D</div> La transacción se crea solo si el método tiene @Transactional(propagation=REQUIRES_NEW)</div>
       </div>
       <div class="quiz-feedback ok" id="em4q06-ok">✓ Spring AOP usa proxies. Las llamadas internas (this.xxx()) no pasan por el proxy, por lo que @Transactional y otros aspectos son ignorados.</div>
-      <div class="quiz-feedback fail" id="em4q06-fail">✗ Self-invocation bypasea el proxy de Spring AOP. @Transactional en el método llamado es ignorado. Solución: inyectar el propio bean o usar AspectJ.</div>
+      <div class="quiz-feedback fail" id="em4q06-fail">✗ La autoinvocación no pasa por el proxy de Spring AOP. @Transactional en el método llamado es ignorado. Solución: inyectar el propio bean o usar AspectJ.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 7 de 20</div>
@@ -362,39 +376,39 @@
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 15 de 20</div>
-      <div class="quiz-q">¿Qué anotación habilita la auditoría automática (fechas de creación/modificación) en Spring Data JPA?</div>
+      <div class="quiz-q">¿Cuál es el FetchType por defecto de @ManyToOne y qué se recomienda?</div>
       <div class="quiz-options" id="em4q15">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q15',false)"><div class="quiz-letter">A</div> @EnableAuditLog en la clase de configuración</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q15',true)"><div class="quiz-letter">B</div> @EnableJpaAuditing + @EntityListeners(AuditingEntityListener.class) + @CreatedDate / @LastModifiedDate</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q15',false)"><div class="quiz-letter">C</div> @AutoAudit en la entidad</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q15',false)"><div class="quiz-letter">D</div> @AuditTable en la entidad</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q15',false)"><div class="quiz-letter">A</div> LAZY por defecto; no hace falta cambiarlo</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q15',true)"><div class="quiz-letter">B</div> EAGER por defecto; se recomienda declararlo LAZY y cargar la relación con JOIN FETCH o @EntityGraph cuando haga falta</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q15',false)"><div class="quiz-letter">C</div> @ManyToOne no admite FetchType</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q15',false)"><div class="quiz-letter">D</div> EAGER por defecto y es lo recomendado para evitar N+1</div>
       </div>
-      <div class="quiz-feedback ok" id="em4q15-ok">✓ Configuración completa: @EnableJpaAuditing en @Configuration, @EntityListeners(AuditingEntityListener.class) en la entidad, @CreatedDate/@LastModifiedDate en los campos.</div>
-      <div class="quiz-feedback fail" id="em4q15-fail">✗ Pasos: 1) @EnableJpaAuditing en config, 2) @EntityListeners(AuditingEntityListener.class) en entidad, 3) @CreatedDate/@LastModifiedDate/@CreatedBy/@LastModifiedBy en campos.</div>
+      <div class="quiz-feedback ok" id="em4q15-ok">✓ Las relaciones *ToOne son EAGER por defecto y las *ToMany LAZY. Marcar @ManyToOne(fetch = FetchType.LAZY) evita cargas inesperadas; cuando necesites el dato, usa JOIN FETCH o @EntityGraph.</div>
+      <div class="quiz-feedback fail" id="em4q15-fail">✗ @ManyToOne es EAGER por defecto, lo que provoca consultas inesperadas y N+1. Declárala LAZY y carga la relación explícitamente con JOIN FETCH o @EntityGraph.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 16 de 20</div>
-      <div class="quiz-q">¿Qué es una Specification en Spring Data JPA?</div>
+      <div class="quiz-q">¿Qué ocurre si accedes a una colección LAZY de una entidad cuando ya se cerró la transacción (por ejemplo, en el controlador)?</div>
       <div class="quiz-options" id="em4q16">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q16',false)"><div class="quiz-letter">A</div> Un archivo XML que describe el schema de la base de datos</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q16',true)"><div class="quiz-letter">B</div> Una interfaz funcional que construye predicados JPA Criteria API para queries dinámicas combinables</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q16',false)"><div class="quiz-letter">C</div> Una anotación que define el tipo de índice en la base de datos</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q16',false)"><div class="quiz-letter">D</div> Una clase que especifica las validaciones de una entidad</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q16',false)"><div class="quiz-letter">A</div> Hibernate abre una transacción nueva automáticamente y la carga</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q16',true)"><div class="quiz-letter">B</div> Se lanza LazyInitializationException porque ya no hay sesión activa para cargarla</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q16',false)"><div class="quiz-letter">C</div> La colección se devuelve vacía sin error</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q16',false)"><div class="quiz-letter">D</div> Spring la carga en segundo plano y devuelve un Future</div>
       </div>
-      <div class="quiz-feedback ok" id="em4q16-ok">✓ Specification implementa toPredicate(root, query, cb). Se combinan con Specification.where().and().or() para queries dinámicas seguras en tipos.</div>
-      <div class="quiz-feedback fail" id="em4q16-fail">✗ Specification = @FunctionalInterface que genera predicados JPA Criteria. El repositorio extiende JpaSpecificationExecutor. Ideal para búsquedas con filtros opcionales.</div>
+      <div class="quiz-feedback ok" id="em4q16-ok">✓ La carga LAZY necesita una sesión (contexto de persistencia) abierta. Fuera de la transacción se lanza LazyInitializationException. Solución: cargar lo necesario dentro del servicio (JOIN FETCH, @EntityGraph) y devolver DTOs.</div>
+      <div class="quiz-feedback fail" id="em4q16-fail">✗ Sin transacción activa no hay sesión de Hibernate y el acceso a la colección LAZY lanza LazyInitializationException. Carga los datos dentro del servicio y devuelve DTOs.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 17 de 20</div>
-      <div class="quiz-q">¿Qué hace la anotación @BatchSize(size=50) en una relación LAZY?</div>
+      <div class="quiz-q">¿Cuál es la forma recomendada de devolver resultados paginados desde un endpoint REST?</div>
       <div class="quiz-options" id="em4q17">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q17',false)"><div class="quiz-letter">A</div> Limita el número máximo de resultados en queries</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q17',true)"><div class="quiz-letter">B</div> Carga hasta 50 colecciones LAZY en una sola query usando IN, mitigando el N+1</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q17',false)"><div class="quiz-letter">C</div> Activa el procesamiento por lotes de los inserts</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q17',false)"><div class="quiz-letter">D</div> Pagina automáticamente los resultados de la colección</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q17',false)"><div class="quiz-letter">A</div> Devolver Page&lt;Entidad&gt; directamente: es lo más simple</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q17',true)"><div class="quiz-letter">B</div> Convertir la página a DTOs con map() y devolver PagedModel (o activar la serialización VIA_DTO)</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q17',false)"><div class="quiz-letter">C</div> Devolver siempre List&lt;Entidad&gt; con todos los registros</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q17',false)"><div class="quiz-letter">D</div> Devolver el objeto Pageable recibido</div>
       </div>
-      <div class="quiz-feedback ok" id="em4q17-ok">✓ @BatchSize mitiga N+1: en lugar de 1 query por colección, agrupa hasta 50 ids en un WHERE IN (...), reduciendo N queries a ceil(N/50) queries.</div>
-      <div class="quiz-feedback fail" id="em4q17-fail">✗ @BatchSize en relaciones: Hibernate usa WHERE id IN (id1,id2,...,idN) para cargar hasta N colecciones en 1 query. Reduce N+1 pero no lo elimina completamente.</div>
+      <div class="quiz-feedback ok" id="em4q17-ok">✓ Page&lt;Entidad&gt; expone el modelo de persistencia y la estructura JSON de PageImpl no es estable. map() a DTO + PagedModel da un contrato JSON estable (content + page).</div>
+      <div class="quiz-feedback fail" id="em4q17-fail">✗ No devuelvas Page&lt;Entidad&gt;: expone la entidad y su JSON no es estable. Usa page.map(Dto::from) y PagedModel, o @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO).</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 18 de 20</div>
@@ -410,27 +424,27 @@
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 19 de 20</div>
-      <div class="quiz-q">¿Qué es @EmbeddedId y en qué difiere de @IdClass?</div>
+      <div class="quiz-q">¿Qué consulta genera Spring Data para el método derivado <code>findByNombreContainingIgnoreCase(String nombre)</code>?</div>
       <div class="quiz-options" id="em4q19">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q19',true)"><div class="quiz-letter">A</div> @EmbeddedId usa una clase @Embeddable como clave compuesta; @IdClass duplica los campos en la entidad y en una clase separada</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q19',false)"><div class="quiz-letter">B</div> Son equivalentes, solo difiere en la sintaxis</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q19',false)"><div class="quiz-letter">C</div> @IdClass es para Spring Data; @EmbeddedId es para JPA puro</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q19',false)"><div class="quiz-letter">D</div> @EmbeddedId solo soporta dos campos como máximo</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q19',false)"><div class="quiz-letter">A</div> WHERE nombre = ? distinguiendo mayúsculas</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q19',true)"><div class="quiz-letter">B</div> WHERE UPPER(nombre) LIKE UPPER(%?%): busca el texto en cualquier posición sin distinguir mayúsculas</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q19',false)"><div class="quiz-letter">C</div> WHERE nombre LIKE ?% (solo prefijo)</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q19',false)"><div class="quiz-letter">D</div> Ninguna: el método debe implementarse a mano</div>
       </div>
-      <div class="quiz-feedback ok" id="em4q19-ok">✓ @EmbeddedId encapsula la PK en un objeto @Embeddable (entity.id.campo). @IdClass mantiene los campos en la entidad pero usa una clase separada para equals/hashCode.</div>
-      <div class="quiz-feedback fail" id="em4q19-fail">✗ @EmbeddedId = clase @Embeddable dentro de la entidad (entity.pk.campo). @IdClass = campos duplicados en entidad y en clase PK. Ambos para claves compuestas.</div>
+      <div class="quiz-feedback ok" id="em4q19-ok">✓ Containing se traduce a LIKE %valor% e IgnoreCase aplica UPPER (o LOWER) a ambos lados. Spring Data deriva la consulta del nombre del método sin que escribas JPQL.</div>
+      <div class="quiz-feedback fail" id="em4q19-fail">✗ Spring Data interpreta el nombre: Containing = LIKE %valor%, IgnoreCase = comparación sin distinguir mayúsculas. No hace falta implementarlo.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 20 de 20</div>
-      <div class="quiz-q">¿Qué método de JpaRepository ejecuta una query y luego hace flush en la misma operación?</div>
+      <div class="quiz-q">¿Qué método de JpaRepository guarda la entidad y fuerza el flush inmediato al contexto de persistencia?</div>
       <div class="quiz-options" id="em4q20">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q20',false)"><div class="quiz-letter">A</div> saveAll()</div>
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q20',true)"><div class="quiz-letter">B</div> saveAndFlush()</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q20',false)"><div class="quiz-letter">C</div> persistAndCommit()</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q20',false)"><div class="quiz-letter">D</div> save() siempre hace flush automáticamente</div>
       </div>
-      <div class="quiz-feedback ok" id="em4q20-ok">✓ saveAndFlush() persiste la entidad y hace flush inmediato. Útil en tests o cuando necesitas el ID generado antes del commit de la transacción.</div>
-      <div class="quiz-feedback fail" id="em4q20-fail">✗ saveAndFlush() = save() + flush() inmediato. Útil cuando necesitas que los cambios sean visibles para queries dentro de la misma transacción sin esperar al commit.</div>
+      <div class="quiz-feedback ok" id="em4q20-ok">✓ saveAndFlush() guarda la entidad y ejecuta el flush en ese momento (el commit sigue ocurriendo al final de la transacción). Útil en tests o para detectar ya violaciones de restricciones, como un unique.</div>
+      <div class="quiz-feedback fail" id="em4q20-fail">✗ saveAndFlush() = save() + flush() inmediato: envía el SQL a la BD sin esperar al final de la transacción, aunque no hace commit. Útil para que consultas nativas vean ya los cambios o para detectar errores de restricciones en ese punto.</div>
     </div>
   </div>
 </ng-container>

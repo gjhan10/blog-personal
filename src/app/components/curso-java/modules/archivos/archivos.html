@@ -58,7 +58,7 @@
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q02',false)"><div class="quiz-letter">D</div> Para convertir el texto a formato JSON</div>
           </div>
           <div class="quiz-feedback ok" id="em7q02-ok">✓ <code>BufferedReader</code> reduce llamadas al sistema leyendo bloques grandes en memoria. Mejora mucho el rendimiento.</div>
-          <div class="quiz-feedback fail" id="em7q02-fail">✗ <code>Buffered*</code> reducea las operaciones de I/O agrupando lecturas/escrituras en bloques. Siempre úsalo para mejor rendimiento.</div>
+          <div class="quiz-feedback fail" id="em7q02-fail">✗ <code>Buffered*</code> reduce las operaciones de I/O agrupando lecturas/escrituras en bloques. Siempre úsalo para mejor rendimiento.</div>
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 3 de 20</div>
@@ -208,25 +208,25 @@
           <div class="quiz-label">Pregunta 15 de 20</div>
           <div class="quiz-q">¿Qué excepción se lanza al deserializar un objeto cuya clase tiene un <code>serialVersionUID</code> diferente?</div>
           <div class="quiz-options" id="em7q15">
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q15',false)"><div class="quiz-letter">A</div> Se adapta automáticamente</div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q15',false)"><div class="quiz-letter">B</div> Se ignora la diferencia</div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q15',false)"><div class="quiz-letter">C</div> Se convierte el objeto antiguamente serializado</div>
-            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em7q15',true)"><div class="quiz-letter">D</div> Se lanza <code>InvalidClassException</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q15',false)"><div class="quiz-letter">A</div> <code>NotSerializableException</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q15',false)"><div class="quiz-letter">B</div> <code>ClassNotFoundException</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q15',false)"><div class="quiz-letter">C</div> <code>StreamCorruptedException</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em7q15',true)"><div class="quiz-letter">D</div> <code>InvalidClassException</code></div>
           </div>
-          <div class="quiz-feedback ok" id="em7q15-ok">✓ <code>InvalidClassException</code> indica incompatibilidad entre la clase serializada y la actual. Por eso es crítico definir <code>serialVersionUID</code>.</div>
-          <div class="quiz-feedback fail" id="em7q15-fail">✗ Si el <code>serialVersionUID</code> no coincide, Java lanza <code>InvalidClassException</code> al intentar deserializar.</div>
+          <div class="quiz-feedback ok" id="em7q15-ok">✓ <code>InvalidClassException</code> indica incompatibilidad entre la clase serializada y la actual. Por eso conviene definir <code>serialVersionUID</code>.</div>
+          <div class="quiz-feedback fail" id="em7q15-fail">✗ Si el <code>serialVersionUID</code> no coincide, Java lanza <code>InvalidClassException</code>. <code>NotSerializableException</code> aparece al serializar una clase que no implementa <code>Serializable</code>, y <code>ClassNotFoundException</code> cuando la clase no está en el classpath.</div>
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 16 de 20</div>
-          <div class="quiz-q">¿Cuál es el principal beneficio de usar <code>BufferedReader</code> sobre <code>FileReader</code> directamente?</div>
+          <div class="quiz-q">¿Qué ocurre con un <code>BufferedWriter</code> abierto en un <code>try (...)</code> (try-with-resources) cuando termina el bloque?</div>
           <div class="quiz-options" id="em7q16">
-            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em7q16',true)"><div class="quiz-letter">A</div> Almacena datos en buffer interno, reduciendo llamadas al sistema operativo (syscalls)</div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q16',false)"><div class="quiz-letter">B</div> Permite leer archivos binarios en lugar de texto</div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q16',false)"><div class="quiz-letter">C</div> Soporta codificación UTF-16 automáticamente</div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q16',false)"><div class="quiz-letter">D</div> Permite lectura concurrente con múltiples hilos</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em7q16',true)"><div class="quiz-letter">A</div> Se cierra automáticamente (y vacía su buffer), incluso si se lanzó una excepción</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q16',false)"><div class="quiz-letter">B</div> Queda abierto hasta que el recolector de basura lo elimine</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q16',false)"><div class="quiz-letter">C</div> Se cierra solo si no hubo excepciones</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em7q16',false)"><div class="quiz-letter">D</div> Hay que llamar a <code>close()</code> manualmente en un <code>finally</code></div>
           </div>
-          <div class="quiz-feedback ok" id="em7q16-ok">✓ <code>BufferedReader</code> envuelve otro <code>Reader</code> y usa un buffer interno (8KB por defecto). En lugar de acceder al disco en cada <code>read()</code>, lee bloques grandes y los sirve desde memoria, reduciendo syscalls costosas. Mejora dramáticamente el rendimiento en lecturas carácter a carácter.</div>
-          <div class="quiz-feedback fail" id="em7q16-fail">✗ El beneficio de <code>BufferedReader</code> es el <strong>buffering</strong>: acumula datos en memoria y reduce el número de accesos al disco (syscalls). <code>FileReader</code> sin buffer haría un acceso al disco por cada carácter leído.</div>
+          <div class="quiz-feedback ok" id="em7q16-ok">✓ Todo recurso <code>AutoCloseable</code> declarado en el <code>try (...)</code> se cierra al salir del bloque, ocurra o no una excepción. Al cerrarse, el <code>BufferedWriter</code> hace <code>flush()</code> y no se pierde lo escrito.</div>
+          <div class="quiz-feedback fail" id="em7q16-fail">✗ Try-with-resources llama a <code>close()</code> automáticamente al salir del bloque, también cuando hay excepciones. No hace falta un <code>finally</code> ni depender del recolector de basura.</div>
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 17 de 20</div>

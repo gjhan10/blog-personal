@@ -2,7 +2,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===26">
     <div class="lesson-header">
-      <span class="lesson-num">26</span>
+      <span class="lesson-num">27</span>
       <span class="lesson-mod">Módulo 5 · Spring Security</span>
       <span class="lesson-title">Spring Security Intro</span>
     </div>
@@ -29,7 +29,7 @@
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-user" aria-hidden="true"></i></span>
         <div class="tc-title">Principal</div>
-        <div class="tc-body">Representa la identidad autenticada. Normalmente es un objeto <strong>UserDetails</strong>. Se puede obtener via <code>SecurityContextHolder.getContext().getAuthentication().getPrincipal()</code>.</div>
+        <div class="tc-body">Representa la identidad autenticada. Normalmente es un objeto <strong>UserDetails</strong>. Se puede obtener vía <code>SecurityContextHolder.getContext().getAuthentication().getPrincipal()</code>.</div>
       </div>
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-key" aria-hidden="true"></i></span>
@@ -53,7 +53,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===27">
     <div class="lesson-header">
-      <span class="lesson-num">27</span>
+      <span class="lesson-num">28</span>
       <span class="lesson-mod">Módulo 5 · Spring Security</span>
       <span class="lesson-title">Configuración básica</span>
     </div>
@@ -65,7 +65,7 @@
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></span>
         <div class="tc-title">SecurityFilterChain @Bean</div>
-        <div class="tc-body">Desde Spring Security 5.7+ se configura declarando un <strong>@Bean</strong> de tipo <code>SecurityFilterChain</code>. Se reemplaza la extensión de <code>WebSecurityConfigurerAdapter</code> (deprecada). El método recibe un <code>HttpSecurity</code>.</div>
+        <div class="tc-body">Desde Spring Security 5.7 se configura declarando un <strong>@Bean</strong> de tipo <code>SecurityFilterChain</code>. <code>WebSecurityConfigurerAdapter</code> quedó obsoleto en 5.7 y se <strong>eliminó en Spring Security 6</strong>. El método recibe un <code>HttpSecurity</code> y se configura con el DSL de lambdas (sin <code>and()</code> ni <code>antMatchers</code>).</div>
       </div>
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-signal" aria-hidden="true"></i></span>
@@ -81,6 +81,11 @@
         <span class="tc-icon"><i class="ico ico-clipboard" aria-hidden="true"></i></span>
         <div class="tc-title">formLogin vs httpBasic</div>
         <div class="tc-body"><strong>formLogin()</strong>: redirige a una página de login HTML (para aplicaciones web tradicionales). <strong>httpBasic()</strong>: envía credenciales en el header Authorization codificadas en Base64 (para APIs/servicios).</div>
+      </div>
+      <div class="theory-card">
+        <span class="tc-icon"><i class="ico ico-key" aria-hidden="true"></i></span>
+        <div class="tc-title">PasswordEncoder y BCrypt</div>
+        <div class="tc-body">Las contraseñas nunca se guardan en claro: se guarda un hash con salt. Declara un bean <code>PasswordEncoder</code>; lo habitual es <code>PasswordEncoderFactories.createDelegatingPasswordEncoder()</code>, que usa BCrypt y antepone el prefijo <code>{{ '{' }}bcrypt{{ '}' }}</code> para poder migrar de algoritmo. BCrypt es lento a propósito: su factor de coste (10 por defecto) duplica el tiempo con cada punto, lo que frena la fuerza bruta.</div>
       </div>
     </div>
 
@@ -106,7 +111,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===28">
     <div class="lesson-header">
-      <span class="lesson-num">28</span>
+      <span class="lesson-num">29</span>
       <span class="lesson-mod">Módulo 5 · Spring Security</span>
       <span class="lesson-title">JWT Authentication</span>
     </div>
@@ -161,7 +166,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===29">
     <div class="lesson-header">
-      <span class="lesson-num">29</span>
+      <span class="lesson-num">30</span>
       <span class="lesson-mod">Módulo 5 · Spring Security</span>
       <span class="lesson-title">SecurityFilterChain — Filtros personalizados</span>
     </div>
@@ -188,7 +193,12 @@
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></span>
         <div class="tc-title">ExceptionTranslationFilter</div>
-        <div class="tc-body">Captura excepciones de seguridad: <strong>AuthenticationException</strong> → redirige a login (401). <strong>AccessDeniedException</strong> → devuelve 403. Es el puente entre las excepciones de Spring Security y las respuestas HTTP.</div>
+        <div class="tc-body">Captura excepciones de seguridad: <strong>AuthenticationException</strong> → invoca el <code>AuthenticationEntryPoint</code> (redirección al login o 401). <strong>AccessDeniedException</strong> → devuelve 403. Es el puente entre las excepciones de Spring Security y las respuestas HTTP.</div>
+      </div>
+      <div class="theory-card">
+        <span class="tc-icon"><i class="ico ico-ban" aria-hidden="true"></i></span>
+        <div class="tc-title">permitAll() frente a ignorar la ruta</div>
+        <div class="tc-body"><code>requestMatchers("/public/**").permitAll()</code> deja pasar sin autenticación, pero la petición <strong>sigue recorriendo la cadena de filtros</strong>: cabeceras de seguridad, CORS, CSRF y un <code>SecurityContext</code> disponible. Un bean <code>WebSecurityCustomizer</code> con <code>web -&gt; web.ignoring().requestMatchers(...)</code> saca la ruta de Spring Security <strong>por completo</strong>: ningún filtro actúa. Reserva <code>ignoring()</code>, como mucho, para recursos estáticos; para endpoints públicos usa <code>permitAll()</code> (Spring Security avisa en el log si ignoras rutas).</div>
       </div>
     </div>
 
@@ -200,7 +210,7 @@
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">String</span> header = req.getHeader(<span class="a-str">"Authorization"</span>);</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">if</span> (header != <span class="a-kw">null</span> &amp;&amp; header.startsWith(<span class="a-str">"Bearer "</span>)) {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">String</span> token = header.substring(<span class="a-num">7</span>);</div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">// validar y setear SecurityContext</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">// validar y establecer el SecurityContext</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;chain.doFilter(req, res);</div>
       <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
@@ -210,14 +220,18 @@
     <div class="steps-list">
       <div class="step"><span class="step-n">1</span>Crear clase que extiende <code>OncePerRequestFilter</code></div>
       <div class="step"><span class="step-n">2</span>Implementar lógica de extracción y validación del token</div>
-      <div class="step"><span class="step-n">3</span>Setear <code>UsernamePasswordAuthenticationToken</code> en <code>SecurityContextHolder</code></div>
+      <div class="step"><span class="step-n">3</span>Establecer un <code>UsernamePasswordAuthenticationToken</code> en el <code>SecurityContextHolder</code></div>
       <div class="step"><span class="step-n">4</span>Registrar con <code>http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)</code></div>
+    </div>
+
+    <div class="warn-box">
+      Este filtro manual sirve para entender cómo funciona la cadena, pero en producción no reinventes la validación de JWT. Lo recomendado es usar el soporte integrado: <code>http.oauth2ResourceServer(o -&gt; o.jwt(Customizer.withDefaults()))</code> con un bean <code>JwtDecoder</code> (por ejemplo, <code>NimbusJwtDecoder.withPublicKey(clavePublica).build()</code> o el que Boot configura con <code>issuer-uri</code>). Valida firma, <code>exp</code> y <code>nbf</code> por ti. Lo verás en la lección de OAuth2.
     </div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===30">
     <div class="lesson-header">
-      <span class="lesson-num">30</span>
+      <span class="lesson-num">31</span>
       <span class="lesson-mod">Módulo 5 · Spring Security</span>
       <span class="lesson-title">Method Security</span>
     </div>
@@ -229,7 +243,7 @@
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-check" aria-hidden="true"></i></span>
         <div class="tc-title">@EnableMethodSecurity</div>
-        <div class="tc-body">Anotación de clase de configuración que habilita la seguridad a nivel de método. Reemplaza a <code>@EnableGlobalMethodSecurity</code> (deprecada en Spring Security 5.6). Activa <code>prePostEnabled=true</code> por defecto.</div>
+        <div class="tc-body">Anotación de clase de configuración que habilita la seguridad a nivel de método. Reemplaza a <code>@EnableGlobalMethodSecurity</code> (obsoleta desde Spring Security 5.6). Activa <code>prePostEnabled=true</code> por defecto.</div>
       </div>
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-search" aria-hidden="true"></i></span>
@@ -239,7 +253,7 @@
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-upload" aria-hidden="true"></i></span>
         <div class="tc-title">@PostAuthorize</div>
-        <div class="tc-body">Evalúa una expresión SpEL <strong>después</strong> de ejecutar el método, con acceso al valor de retorno via <code>returnObject</code>. Útil para verificar que el recurso pertenece al usuario actual. El método ya se ejecutó.</div>
+        <div class="tc-body">Evalúa una expresión SpEL <strong>después</strong> de ejecutar el método, con acceso al valor de retorno vía <code>returnObject</code>. Útil para verificar que el recurso pertenece al usuario actual. El método ya se ejecutó.</div>
       </div>
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-pencil" aria-hidden="true"></i></span>
@@ -288,7 +302,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===31">
     <div class="lesson-header">
-      <span class="lesson-num">31</span>
+      <span class="lesson-num">32</span>
       <span class="lesson-mod">Módulo 5 · Spring Security</span>
       <span class="lesson-title">OAuth2 Basics</span>
     </div>
@@ -360,7 +374,7 @@
     <div class="quiz-section">
 
       <div class="quiz-box" id="em5q01">
-        <div class="quiz-label">Pregunta 1 / 20</div>
+        <div class="quiz-label">Pregunta 1 de 20</div>
         <div class="quiz-q">¿Dónde almacena Spring Security el objeto Authentication por defecto?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q01',false)"><span class="quiz-letter">A</span>En la sesión HTTP del servidor</div>
@@ -373,7 +387,7 @@
       </div>
 
       <div class="quiz-box" id="em5q02">
-        <div class="quiz-label">Pregunta 2 / 20</div>
+        <div class="quiz-label">Pregunta 2 de 20</div>
         <div class="quiz-q">¿Cuándo es seguro deshabilitar la protección CSRF?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q02',false)"><span class="quiz-letter">A</span>Siempre que la aplicación use HTTPS</div>
@@ -386,7 +400,7 @@
       </div>
 
       <div class="quiz-box" id="em5q03">
-        <div class="quiz-label">Pregunta 3 / 20</div>
+        <div class="quiz-label">Pregunta 3 de 20</div>
         <div class="quiz-q">¿Cuál es la diferencia principal entre CORS y CSRF?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q03',false)"><span class="quiz-letter">A</span>Son el mismo ataque con distinto nombre</div>
@@ -399,7 +413,7 @@
       </div>
 
       <div class="quiz-box" id="em5q04">
-        <div class="quiz-label">Pregunta 4 / 20</div>
+        <div class="quiz-label">Pregunta 4 de 20</div>
         <div class="quiz-q">¿Qué claim de un JWT se valida para verificar que no ha expirado?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q04',false)"><span class="quiz-letter">A</span>iat (issued at)</div>
@@ -412,7 +426,7 @@
       </div>
 
       <div class="quiz-box" id="em5q05">
-        <div class="quiz-label">Pregunta 5 / 20</div>
+        <div class="quiz-label">Pregunta 5 de 20</div>
         <div class="quiz-q">¿Para qué sirve <code>jwtAuthenticationConverter</code>?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q05',false)"><span class="quiz-letter">A</span>Para codificar el JWT en Base64</div>
@@ -425,7 +439,7 @@
       </div>
 
       <div class="quiz-box" id="em5q06">
-        <div class="quiz-label">Pregunta 6 / 20</div>
+        <div class="quiz-label">Pregunta 6 de 20</div>
         <div class="quiz-q">¿Cuál es la diferencia entre <code>GrantedAuthority</code> y un Role en Spring Security?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q06',true)"><span class="quiz-letter">A</span>Un Role es un GrantedAuthority con el prefijo "ROLE_"; hasRole agrega ese prefijo automáticamente</div>
@@ -438,7 +452,7 @@
       </div>
 
       <div class="quiz-box" id="em5q07">
-        <div class="quiz-label">Pregunta 7 / 20</div>
+        <div class="quiz-label">Pregunta 7 de 20</div>
         <div class="quiz-q">¿Qué diferencia hay entre <code>hasAuthority('READ')</code> y <code>hasRole('READ')</code> en SpEL?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q07',false)"><span class="quiz-letter">A</span>No hay diferencia, son equivalentes</div>
@@ -451,7 +465,7 @@
       </div>
 
       <div class="quiz-box" id="em5q08">
-        <div class="quiz-label">Pregunta 8 / 20</div>
+        <div class="quiz-label">Pregunta 8 de 20</div>
         <div class="quiz-q">¿Cuáles son las estrategias disponibles para <code>SecurityContextHolder</code>?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q08',false)"><span class="quiz-letter">A</span>THREAD_LOCAL, GLOBAL y SESSION</div>
@@ -464,46 +478,46 @@
       </div>
 
       <div class="quiz-box" id="em5q09">
-        <div class="quiz-label">Pregunta 9 / 20</div>
-        <div class="quiz-q">¿Qué hace la funcionalidad Remember-Me de Spring Security?</div>
+        <div class="quiz-label">Pregunta 9 de 20</div>
+        <div class="quiz-q">¿Qué hace <code>ExceptionTranslationFilter</code> cuando un usuario ya autenticado provoca una <code>AccessDeniedException</code>?</div>
         <div class="quiz-options">
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q09',false)"><span class="quiz-letter">A</span>Guarda la contraseña del usuario en localStorage</div>
-          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q09',true)"><span class="quiz-letter">B</span>Emite una cookie persistente para re-autenticar al usuario automáticamente entre sesiones</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q09',false)"><span class="quiz-letter">C</span>Recuerda los endpoints visitados por el usuario</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q09',false)"><span class="quiz-letter">D</span>Almacena el token JWT en una cookie HttpOnly</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q09',false)"><span class="quiz-letter">A</span>Redirige siempre a la página de login</div>
+          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q09',true)"><span class="quiz-letter">B</span>Delega en el <code>AccessDeniedHandler</code>, que por defecto responde 403 Forbidden</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q09',false)"><span class="quiz-letter">C</span>Cierra la sesión y devuelve 401</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q09',false)"><span class="quiz-letter">D</span>Ignora la excepción y deja continuar la petición</div>
         </div>
-        <div class="quiz-feedback ok" id="em5q09-ok">Correcto. Remember-Me usa una cookie persistente (hash o token en BD) que permite re-autenticar sin credenciales al vencer la sesión.</div>
-        <div class="quiz-feedback fail" id="em5q09-fail">Incorrecto. Remember-Me emite una cookie persistente para re-autenticar automáticamente al usuario entre sesiones del navegador.</div>
+        <div class="quiz-feedback ok" id="em5q09-ok">Correcto. Si el usuario está autenticado pero no tiene permisos, ExceptionTranslationFilter usa el AccessDeniedHandler (403). Si no está autenticado, usa el AuthenticationEntryPoint (login o 401).</div>
+        <div class="quiz-feedback fail" id="em5q09-fail">Incorrecto. Para un usuario autenticado sin permisos la respuesta es 403 a través del AccessDeniedHandler. El 401 o la redirección al login corresponden al AuthenticationEntryPoint, cuando no hay autenticación.</div>
       </div>
 
       <div class="quiz-box" id="em5q10">
-        <div class="quiz-label">Pregunta 10 / 20</div>
-        <div class="quiz-q">¿Qué es la protección contra "session fixation" y cómo la implementa Spring Security?</div>
+        <div class="quiz-label">Pregunta 10 de 20</div>
+        <div class="quiz-q">¿Por qué se suele extender <code>OncePerRequestFilter</code> para un filtro de autenticación propio?</div>
         <div class="quiz-options">
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q10',false)"><span class="quiz-letter">A</span>Bloquea múltiples sesiones simultáneas del mismo usuario</div>
-          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q10',true)"><span class="quiz-letter">B</span>Crea un nuevo ID de sesión tras la autenticación para invalidar el ID pre-existente</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q10',false)"><span class="quiz-letter">C</span>Fija la sesión a una IP específica</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q10',false)"><span class="quiz-letter">D</span>Invalida la sesión después de 30 minutos de inactividad</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q10',false)"><span class="quiz-letter">A</span>Porque es la única clase que Spring Security permite registrar</div>
+          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q10',true)"><span class="quiz-letter">B</span>Porque garantiza que el filtro se ejecuta una sola vez por petición, incluso con forwards o includes internos</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q10',false)"><span class="quiz-letter">C</span>Porque ejecuta el filtro en un hilo aparte</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q10',false)"><span class="quiz-letter">D</span>Porque desactiva automáticamente CSRF</div>
         </div>
-        <div class="quiz-feedback ok" id="em5q10-ok">Correcto. Session fixation ocurre cuando un atacante inyecta un session ID conocido. Spring Security lo mitiga creando un nuevo session ID en cada login exitoso.</div>
-        <div class="quiz-feedback fail" id="em5q10-fail">Incorrecto. La protección contra session fixation crea un nuevo session ID tras autenticar, evitando que un atacante que inyectó el ID previo tenga acceso.</div>
+        <div class="quiz-feedback ok" id="em5q10-ok">Correcto. OncePerRequestFilter evita que la lógica (por ejemplo, validar el token) se repita si la petición se reenvía internamente. Implementas doFilterInternal().</div>
+        <div class="quiz-feedback fail" id="em5q10-fail">Incorrecto. OncePerRequestFilter asegura una única ejecución por petición aunque haya forwards o includes; por eso es la base habitual de los filtros personalizados.</div>
       </div>
 
       <div class="quiz-box" id="em5q11">
-        <div class="quiz-label">Pregunta 11 / 20</div>
-        <div class="quiz-q">¿Cómo se configura una Content Security Policy (CSP) en Spring Security?</div>
+        <div class="quiz-label">Pregunta 11 de 20</div>
+        <div class="quiz-q">¿Cómo indicas que una API protegida con JWT no debe crear sesiones HTTP?</div>
         <div class="quiz-options">
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q11',false)"><span class="quiz-letter">A</span>Con <code>@ContentSecurityPolicy</code> en el controlador</div>
-          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q11',true)"><span class="quiz-letter">B</span>Con <code>http.headers(h -&gt; h.contentSecurityPolicy(csp -&gt; csp.policyDirectives("...")))</code></div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q11',false)"><span class="quiz-letter">C</span>Añadiendo el header manualmente en cada respuesta del controlador</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q11',false)"><span class="quiz-letter">D</span>Configurándola en el archivo <code>application.properties</code></div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q11',false)"><span class="quiz-letter">A</span>Con <code>csrf(c -&gt; c.disable())</code></div>
+          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q11',true)"><span class="quiz-letter">B</span>Con <code>sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))</code></div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q11',false)"><span class="quiz-letter">C</span>Con <code>httpBasic(Customizer.withDefaults())</code></div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q11',false)"><span class="quiz-letter">D</span>No hace falta: Spring nunca crea sesiones</div>
         </div>
-        <div class="quiz-feedback ok" id="em5q11-ok">Correcto. Spring Security permite configurar CSP via el DSL de headers, añadiendo el header <code>Content-Security-Policy</code> a todas las respuestas.</div>
-        <div class="quiz-feedback fail" id="em5q11-fail">Incorrecto. La CSP se configura con <code>http.headers(h -&gt; h.contentSecurityPolicy(...))</code> en la configuración de Spring Security.</div>
+        <div class="quiz-feedback ok" id="em5q11-ok">Correcto. STATELESS hace que Spring Security no cree ni use HttpSession: cada petición se autentica con su token, lo que facilita escalar horizontalmente.</div>
+        <div class="quiz-feedback fail" id="em5q11-fail">Incorrecto. La política de sesión se configura con sessionManagement(...STATELESS). Desactivar CSRF es una decisión distinta, posible precisamente porque no hay cookies de sesión.</div>
       </div>
 
       <div class="quiz-box" id="em5q12">
-        <div class="quiz-label">Pregunta 12 / 20</div>
+        <div class="quiz-label">Pregunta 12 de 20</div>
         <div class="quiz-q">¿Qué impacto tiene aumentar los rounds de <code>BCryptPasswordEncoder</code>?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q12',false)"><span class="quiz-letter">A</span>Aumenta la longitud del hash resultante</div>
@@ -516,7 +530,7 @@
       </div>
 
       <div class="quiz-box" id="em5q13">
-        <div class="quiz-label">Pregunta 13 / 20</div>
+        <div class="quiz-label">Pregunta 13 de 20</div>
         <div class="quiz-q">¿Cuál es la diferencia entre OAuth2 scopes y Spring Security roles?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q13',true)"><span class="quiz-letter">A</span>Scopes definen qué puede hacer una aplicación cliente; roles definen qué puede hacer un usuario</div>
@@ -529,7 +543,7 @@
       </div>
 
       <div class="quiz-box" id="em5q14">
-        <div class="quiz-label">Pregunta 14 / 20</div>
+        <div class="quiz-label">Pregunta 14 de 20</div>
         <div class="quiz-q">¿Cómo valida un Resource Server un token JWT de entrada?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q14',false)"><span class="quiz-letter">A</span>Preguntando al cliente que envió el token</div>
@@ -542,20 +556,20 @@
       </div>
 
       <div class="quiz-box" id="em5q15">
-        <div class="quiz-label">Pregunta 15 / 20</div>
-        <div class="quiz-q">¿Cuándo usar token introspection en lugar de JWT local validation?</div>
+        <div class="quiz-label">Pregunta 15 de 20</div>
+        <div class="quiz-q">¿Cuál es la forma correcta de guardar las contraseñas de los usuarios con Spring Security?</div>
         <div class="quiz-options">
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q15',false)"><span class="quiz-letter">A</span>Cuando el JWT es muy grande</div>
-          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q15',true)"><span class="quiz-letter">B</span>Cuando se necesita verificar revocación en tiempo real o el token es opaco (no JWT)</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q15',false)"><span class="quiz-letter">C</span>Cuando se usa HMAC en lugar de RSA</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q15',false)"><span class="quiz-letter">D</span>Siempre es mejor que la validación local de JWT</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q15',false)"><span class="quiz-letter">A</span>Cifrarlas con AES para poder recuperarlas si el usuario las olvida</div>
+          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q15',true)"><span class="quiz-letter">B</span>Guardar un hash con un <code>PasswordEncoder</code> adaptativo, por ejemplo el delegating encoder con BCrypt (<code>{{ '{' }}bcrypt{{ '}' }}...</code>)</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q15',false)"><span class="quiz-letter">C</span>Guardar un hash SHA-256 sin salt</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q15',false)"><span class="quiz-letter">D</span>Guardarlas en claro y proteger la base de datos</div>
         </div>
-        <div class="quiz-feedback ok" id="em5q15-ok">Correcto. La introspección consulta al AS en cada request, permitiendo verificar si el token fue revocado. JWT local es más eficiente pero no detecta revocación inmediata.</div>
-        <div class="quiz-feedback fail" id="em5q15-fail">Incorrecto. La introspección es útil para tokens opacos o cuando se necesita detectar revocación en tiempo real. JWT local es más eficiente pero no soporta revocación sin blocklist.</div>
+        <div class="quiz-feedback ok" id="em5q15-ok">Correcto. Un PasswordEncoder como BCrypt genera un salt aleatorio y es lento a propósito. createDelegatingPasswordEncoder() añade el prefijo del algoritmo para poder migrar sin invalidar las contraseñas antiguas.</div>
+        <div class="quiz-feedback fail" id="em5q15-fail">Incorrecto. Las contraseñas no se cifran ni se guardan en claro: se guarda un hash lento con salt (BCrypt, Argon2…) mediante PasswordEncoder. SHA-256 sin salt es vulnerable a tablas precalculadas.</div>
       </div>
 
       <div class="quiz-box" id="em5q16">
-        <div class="quiz-label">Pregunta 16 / 20</div>
+        <div class="quiz-label">Pregunta 16 de 20</div>
         <div class="quiz-q">¿Cómo se determina el orden de ejecución cuando hay múltiples beans <code>SecurityFilterChain</code>?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q16',false)"><span class="quiz-letter">A</span>Por el orden de declaración en la clase de configuración</div>
@@ -568,7 +582,7 @@
       </div>
 
       <div class="quiz-box" id="em5q17">
-        <div class="quiz-label">Pregunta 17 / 20</div>
+        <div class="quiz-label">Pregunta 17 de 20</div>
         <div class="quiz-q">¿Cuál es la diferencia entre <code>permitAll()</code> e ignorar una ruta con <code>WebSecurity</code>?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q17',true)"><span class="quiz-letter">A</span>permitAll() pasa por los filtros de seguridad pero no requiere autenticación; ignorar la ruta omite completamente la cadena de filtros</div>
@@ -581,20 +595,20 @@
       </div>
 
       <div class="quiz-box" id="em5q18">
-        <div class="quiz-label">Pregunta 18 / 20</div>
-        <div class="quiz-q">¿Qué añade PKCE al flujo Authorization Code de OAuth2?</div>
+        <div class="quiz-label">Pregunta 18 de 20</div>
+        <div class="quiz-q">¿Para qué se usa el flujo OAuth2 <em>Client Credentials</em>?</div>
         <div class="quiz-options">
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q18',false)"><span class="quiz-letter">A</span>Cifrado del access token con la clave pública del cliente</div>
-          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q18',true)"><span class="quiz-letter">B</span>Un code_verifier/code_challenge que evita que un atacante intercambie un authorization code robado por un token</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q18',false)"><span class="quiz-letter">C</span>Un segundo factor de autenticación para el usuario</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q18',false)"><span class="quiz-letter">D</span>Firma digital del authorization code por el cliente</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q18',false)"><span class="quiz-letter">A</span>Para que un usuario inicie sesión desde el navegador</div>
+          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em5q18',true)"><span class="quiz-letter">B</span>Para comunicación entre servicios sin usuario: el cliente se autentica con sus propias credenciales y obtiene un token</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q18',false)"><span class="quiz-letter">C</span>Para renovar un access token caducado</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q18',false)"><span class="quiz-letter">D</span>Para validar un JWT en el Resource Server</div>
         </div>
-        <div class="quiz-feedback ok" id="em5q18-ok">Correcto. PKCE (Proof Key for Code Exchange) usa un code_verifier secreto y su hash (code_challenge). Sin el verifier original, el code interceptado es inútil.</div>
-        <div class="quiz-feedback fail" id="em5q18-fail">Incorrecto. PKCE protege el flujo Authorization Code generando un code_verifier aleatorio cuyo hash (code_challenge) se envía con la solicitud de autorización, evitando ataques de interceptación.</div>
+        <div class="quiz-feedback ok" id="em5q18-ok">Correcto. Client Credentials es el flujo machine-to-machine: no hay usuario ni redirecciones. Es típico entre microservicios, jobs programados y demonios.</div>
+        <div class="quiz-feedback fail" id="em5q18-fail">Incorrecto. Client Credentials sirve para que un servicio obtenga un token en su propio nombre. El login de usuarios usa Authorization Code y la renovación usa refresh_token.</div>
       </div>
 
       <div class="quiz-box" id="em5q19">
-        <div class="quiz-label">Pregunta 19 / 20</div>
+        <div class="quiz-label">Pregunta 19 de 20</div>
         <div class="quiz-q">¿Para qué sirve el grant type <code>refresh_token</code> en OAuth2?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q19',false)"><span class="quiz-letter">A</span>Para renovar el client_secret del cliente OAuth2</div>
@@ -607,7 +621,7 @@
       </div>
 
       <div class="quiz-box" id="em5q20">
-        <div class="quiz-label">Pregunta 20 / 20</div>
+        <div class="quiz-label">Pregunta 20 de 20</div>
         <div class="quiz-q">¿Cuál es la diferencia entre <code>@EnableGlobalMethodSecurity</code> y <code>@EnableMethodSecurity</code>?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em5q20',false)"><span class="quiz-letter">A</span>Son idénticas, solo cambia el nombre</div>

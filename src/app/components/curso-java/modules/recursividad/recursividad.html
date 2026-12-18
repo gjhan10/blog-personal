@@ -11,7 +11,7 @@
         <li><strong>Caso recursivo</strong> — reduce el problema y delega en una llamada más pequeña.</li>
         <li>Cada llamada ocupa un <em>frame</em> en la <strong>call stack</strong>. Sin caso base → <code>StackOverflowError</code>.</li>
         <li>La recursión es elegante para problemas de naturaleza recursiva: árboles, grafos, divide y vencerás.</li>
-        <li>Java NO aplica <em>Tail Call Optimization</em> (TCO) — para entradas grandes usa iteración o memoización.</li>
+        <li>Java NO aplica <em>Tail Call Optimization</em> (TCO) — para entradas grandes (recursión muy profunda) convierte el algoritmo en iterativo. La memoización evita recalcular, pero no reduce la profundidad de la pila.</li>
       </ul>
 
       <h3 class="var-h3">Anatomía de una función recursiva</h3>
@@ -434,7 +434,7 @@
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em4q18',true)"><div class="quiz-letter">C</div> Cuando el problema tiene estructura recursiva natural (árboles, grafos, divide y vencerás) y la profundidad es acotada</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em4q18',false)"><div class="quiz-letter">D</div> Solo para cálculos matemáticos simples</div>
         </div>
-        <div class="quiz-feedback ok" id="em4q18-ok">✓ Recursión brilla con estructuras jerárquicas (BST, directorios, JSON) y algoritmos divide-and-conquer. Si la profundidad es ilimitada, convierte a iterativa o aplica memoización.</div>
+        <div class="quiz-feedback ok" id="em4q18-ok">✓ Recursión brilla con estructuras jerárquicas (BST, directorios, JSON) y algoritmos divide-and-conquer. Si la profundidad puede ser muy grande, conviértela en iterativa: la memoización evita recálculos, pero no reduce la profundidad de la pila.</div>
         <div class="quiz-feedback fail" id="em4q18-fail">✗ Recursión es natural para árboles y grafos. Iteración conviene para secuencias largas donde el stack sería riesgo. Elige según la estructura del problema.</div>
       </div>
 

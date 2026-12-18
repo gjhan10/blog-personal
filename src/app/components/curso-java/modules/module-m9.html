@@ -37,7 +37,7 @@
           <div class="tc-body">Records y pattern matching con <code>instanceof</code> (Java 16), <code>Stream.toList()</code> (Java 16) y Sealed Classes (Java 17). Las siguientes lecciones los explican uno por uno.</div>
         </div>
       </div>
-      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Si mantienes un proyecto en Java 8, el salto más rentable es a Java 17 o 21: ganas todo lo de esta lección y el código existente casi siempre compila sin cambios.</div>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Si mantienes un proyecto en Java 8, apunta directamente a una LTS con soporte largo: <strong>Java 21 o 25</strong>. La migración no siempre es gratis: Java 11 eliminó los módulos de Java EE y CORBA (JEP 320: JAXB, JAX-WS…), que ahora se añaden como dependencias, y Java 16/17 encapsularon fuertemente las APIs internas del JDK (JEP 396 y 403), lo que rompe librerías antiguas que usaban <code>sun.*</code>. Si además pasas a Spring Boot 3 o 4, los paquetes <code>javax.*</code> de Jakarta EE pasan a llamarse <code>jakarta.*</code>.</div>
       <ng-container *ngTemplateOutlet="playground; context:{id:44, file:'Java8a17Demo.java', hint:'Cambia las fechas o el filtro de precios'}"></ng-container>
     </div>
 
@@ -96,7 +96,7 @@
       <div class="compare-grid">
         <div class="compare-col">
           <div class="compare-label bad">Hilo de plataforma</div>
-          <div class="compare-code">~1 MB de stack por hilo<br>Límite: ~thousands<br>Gestionado por el OS</div>
+          <div class="compare-code">~1 MB de stack por hilo<br>Límite: miles<br>Gestionado por el OS</div>
         </div>
         <div class="compare-col">
           <div class="compare-label good">Virtual Thread</div>
@@ -108,8 +108,8 @@
 
     <div class="lesson-card" *ngIf="globalLesson===49">
       <div class="lesson-header">
-        <div class="lesson-meta"><span class="lesson-num">50</span><span class="lesson-mod">Java 21</span></div>
-        <h2 class="lesson-title">Text Blocks &amp; String Templates</h2>
+        <div class="lesson-meta"><span class="lesson-num">50</span><span class="lesson-mod">Java 15</span></div>
+        <h2 class="lesson-title">Text Blocks y formatted() (Java 15)</h2>
         <p class="lesson-sub">Los <strong>Text Blocks</strong> (Java 15+) permiten strings multilínea con sangría automática usando <code>""" ... """</code>. <code>.formatted()</code> es el mecanismo de interpolación moderno.</p>
       </div>
       <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Los <strong>String Templates</strong> (<code>STR."..."</code>) fueron preview en Java 21 y 22 y se retiraron en Java 23: hoy no forman parte del lenguaje. Para interpolar, usa <code>.formatted()</code> o <code>String.format()</code>.</div>
@@ -120,7 +120,7 @@
       <div class="lesson-header">
         <div class="lesson-meta"><span class="lesson-num">51</span><span class="lesson-mod">Java 22–24</span></div>
         <h2 class="lesson-title">Novedades Java 22, 23 y 24</h2>
-        <p class="lesson-sub">Java publica una versión en marzo y otra en septiembre. Estas son las novedades de 22, 23 y 24 que más vas a usar; todas llegan estables a Java 25.</p>
+        <p class="lesson-sub">Java publica una versión en marzo y otra en septiembre. Estas son las novedades de 22, 23 y 24 que más vas a usar. Las que se marcan como finales ya son estables; otras, como los primitivos en patrones, siguieron en preview más allá de Java 25.</p>
       </div>
       <div class="theory-grid">
         <div class="theory-card">
@@ -147,7 +147,7 @@
       <div class="lesson-header">
         <div class="lesson-meta"><span class="lesson-num">52</span><span class="lesson-mod">Java 25 LTS</span></div>
         <h2 class="lesson-title">Java 25: la nueva versión LTS</h2>
-        <p class="lesson-sub">Java 25 salió en septiembre de 2025 y es la versión de soporte extendido (LTS) que sucede a Java 21. Es la que las empresas adoptan para los próximos años, y trae estable todo lo que fue preview en 22, 23 y 24.</p>
+        <p class="lesson-sub">Java 25 salió en septiembre de 2025 y es la versión de soporte extendido (LTS) que sucede a Java 21. Es la que las empresas adoptan para los próximos años. Consolida como estables varias funciones que fueron preview en 22, 23 y 24 (main de instancia, <code>import module</code>, código antes de <code>super(...)</code>, Scoped Values), aunque otras —primitivos en patrones, Structured Concurrency, Stable Values, PEM o la Vector API— siguen en preview o incubadora.</p>
       </div>
       <div class="compare-grid">
         <div class="compare-col">
@@ -345,27 +345,27 @@
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 11 de 26</div>
-          <div class="quiz-q">Dado <code>record Persona(String nombre, int edad)</code>, ¿cómo se accede al campo <code>nombre</code>?</div>
+          <div class="quiz-q">Con <code>var nums = List.of(1, 2, 3);</code> (Java 9+), ¿qué pasa al ejecutar <code>nums.add(4)</code>?</div>
           <div class="quiz-options" id="em9q11">
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><div class="quiz-letter">A</div> <code>persona.nombre</code></div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><div class="quiz-letter">B</div> <code>persona.getNombre()</code></div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><div class="quiz-letter">C</div> <code>persona.get("nombre")</code></div>
-            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q11',true)"><div class="quiz-letter">D</div> <code>persona.nombre()</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><div class="quiz-letter">A</div> Se añade el 4 y la lista queda <code>[1, 2, 3, 4]</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><div class="quiz-letter">B</div> Error de compilación porque <code>var</code> no admite listas</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q11',true)"><div class="quiz-letter">C</div> Lanza <code>UnsupportedOperationException</code>: la lista es inmutable</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><div class="quiz-letter">D</div> Devuelve <code>false</code> sin modificar la lista</div>
           </div>
-          <div class="quiz-feedback ok" id="em9q11-ok">✓ Los records generan accessors con el mismo nombre del campo como método: <code>persona.nombre()</code>, no <code>getNombre()</code>.</div>
-          <div class="quiz-feedback fail" id="em9q11-fail">✗ Los accessors de records son métodos sin prefijo: <code>persona.nombre()</code>. Diferente a los JavaBeans que usan <code>getNombre()</code>.</div>
+          <div class="quiz-feedback ok" id="em9q11-ok">✓ <code>List.of</code>, <code>Set.of</code> y <code>Map.of</code> crean colecciones inmutables: cualquier intento de modificarlas lanza <code>UnsupportedOperationException</code> en tiempo de ejecución.</div>
+          <div class="quiz-feedback fail" id="em9q11-fail">✗ Compila sin problemas, pero <code>List.of</code> devuelve una lista inmutable: <code>add</code> lanza <code>UnsupportedOperationException</code>. Si necesitas modificarla, usa <code>new ArrayList&lt;&gt;(List.of(...))</code>.</div>
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 12 de 26</div>
-          <div class="quiz-q">¿Cuál es el ciclo de lanzamiento de versiones GA de Java?</div>
+          <div class="quiz-q">¿Qué hace <code>import module java.base;</code> (JEP 511, estable en Java 25)?</div>
           <div class="quiz-options" id="em9q12">
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><div class="quiz-letter">A</div> Anual</div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><div class="quiz-letter">B</div> Cada dos años</div>
-            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q12',true)"><div class="quiz-letter">C</div> Semestral (marzo y septiembre)</div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><div class="quiz-letter">D</div> Cada tres años</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><div class="quiz-letter">A</div> Convierte el archivo en un módulo JPMS con su propio <code>module-info.java</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q12',true)"><div class="quiz-letter">B</div> Importa de una vez todos los paquetes que exporta el módulo <code>java.base</code>, como <code>java.util</code> o <code>java.nio.file</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><div class="quiz-letter">C</div> Descarga el módulo desde Maven Central al compilar</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><div class="quiz-letter">D</div> Importa solo las clases del paquete <code>java.lang</code></div>
           </div>
-          <div class="quiz-feedback ok" id="em9q12-ok">✓ Desde Java 10, Oracle lanza una nueva versión GA cada 6 meses: marzo (par) y septiembre (impar). Las LTS cada ~3 años.</div>
-          <div class="quiz-feedback fail" id="em9q12-fail">✗ Java tiene un ciclo semestral desde 2018: nueva versión en marzo y en septiembre de cada año.</div>
+          <div class="quiz-feedback ok" id="em9q12-ok">✓ <code>import module</code> equivale a importar con <code>.*</code> cada paquete exportado por el módulo: <code>List</code>, <code>Map</code>, <code>Path</code>… quedan disponibles sin un import por paquete. Tu código no necesita ser un módulo.</div>
+          <div class="quiz-feedback fail" id="em9q12-fail">✗ <code>import module M;</code> importa todos los paquetes que exporta el módulo <code>M</code>. No crea un módulo ni descarga nada; <code>java.lang</code> ya se importa siempre de forma implícita.</div>
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 13 de 26</div>
@@ -417,15 +417,15 @@
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 17 de 26</div>
-          <div class="quiz-q">¿Qué genera automáticamente el compilador para un <code>record</code> en Java 16+?</div>
+          <div class="quiz-q">¿Qué indica el <code>_</code> en <code>catch (NumberFormatException _)</code> desde Java 22 (JEP 456)?</div>
           <div class="quiz-options" id="em9q17">
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><div class="quiz-letter">A</div> Solo getters con prefijo <code>get</code></div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><div class="quiz-letter">B</div> Constructor, getters, <code>toString()</code> pero no <code>equals()</code>/<code>hashCode()</code></div>
-            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q17',true)"><div class="quiz-letter">C</div> Constructor canónico, accessors (nombre del campo sin <code>get</code>), <code>equals()</code>, <code>hashCode()</code> y <code>toString()</code></div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><div class="quiz-letter">D</div> Solo <code>equals()</code> y <code>hashCode()</code> basados en identidad</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><div class="quiz-letter">A</div> Que la excepción se relanza automáticamente</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><div class="quiz-letter">B</div> Que se captura cualquier tipo de excepción</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q17',true)"><div class="quiz-letter">C</div> Que es una variable sin nombre: se declara pero no se va a usar</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><div class="quiz-letter">D</div> Que la excepción se ignora y no se ejecuta el bloque <code>catch</code></div>
           </div>
-          <div class="quiz-feedback ok" id="em9q17-ok">✓ Para <code>record Punto(int x, int y)</code>, Java genera automáticamente: constructor canónico <code>Punto(int x, int y)</code>, accessors <code>x()</code> y <code>y()</code> (sin prefijo <code>get</code>), <code>equals()</code> basado en campos, <code>hashCode()</code> basado en campos, y <code>toString()</code> descriptivo. Los campos son implícitamente <code>final</code>.</div>
-          <div class="quiz-feedback fail" id="em9q17-fail">✗ Los records auto-generan: constructor canónico, accessors <code>campo()</code> (sin <code>get</code>), <code>equals()</code> basado en todos los campos, <code>hashCode()</code> consistente con equals, y <code>toString()</code>. Campos son <code>private final</code> implícitamente.</div>
+          <div class="quiz-feedback ok" id="em9q17-ok">✓ Las variables sin nombre (<code>_</code>) documentan que el valor no se usa. Valen en <code>catch</code>, lambdas, <code>for</code> y patrones como <code>case Punto(var x, _)</code>.</div>
+          <div class="quiz-feedback fail" id="em9q17-fail">✗ <code>_</code> no cambia qué se captura ni cómo: el bloque <code>catch</code> se ejecuta igual. Solo declara una variable sin nombre porque no la vas a usar.</div>
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 18 de 26</div>
@@ -448,8 +448,8 @@
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q19',false)"><div class="quiz-letter">C</div> Sin ciclo fijo, releases cuando hay suficientes features</div>
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q19',false)"><div class="quiz-letter">D</div> Cuatro releases por año, LTS anual</div>
           </div>
-          <div class="quiz-feedback ok" id="em9q19-ok">✓ Desde Java 9 (2017), el modelo es time-based: release cada 6 meses (marzo y septiembre). Las versiones LTS (Long-Term Support) tienen soporte extendido (~8 años con Oracle): Java 11, 17, 21 y 25. Desde Java 17 hay una LTS cada 2 años. Las versiones no-LTS solo tienen 6 meses de soporte.</div>
-          <div class="quiz-feedback fail" id="em9q19-fail">✗ Ciclo de Java: release cada 6 meses (marzo + septiembre). Desde Java 17, una LTS cada 2 años (cada 4 versiones): 17, 21 y 25. Versiones no-LTS tienen soporte de solo 6 meses — en producción usa siempre LTS.</div>
+          <div class="quiz-feedback ok" id="em9q19-ok">✓ Desde Java 10 (marzo de 2018) el modelo es por calendario: una versión cada 6 meses (marzo y septiembre). Las versiones LTS (Long-Term Support) reciben soporte durante años: Java 8, 11, 17, 21 y 25. Desde Java 17 hay una LTS cada 2 años (la próxima, Java 29). Las versiones no-LTS solo tienen 6 meses de soporte.</div>
+          <div class="quiz-feedback fail" id="em9q19-fail">✗ Ciclo de Java: una versión cada 6 meses (marzo y septiembre) desde Java 10. Desde Java 17, una LTS cada 2 años (cada 4 versiones): 17, 21, 25 y, después, 29. Versiones no-LTS tienen soporte de solo 6 meses — en producción usa siempre LTS.</div>
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 20 de 26</div>

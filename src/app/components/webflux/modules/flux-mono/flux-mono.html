@@ -3,7 +3,7 @@
   <div class="lesson-card" *ngIf="globalLesson===7">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">08</span><span class="lesson-mod">Módulo 2 · Flux &amp; Mono</span></div>
-      <h2 class="lesson-title">Creación de Mono</h2>
+      <h2 class="lesson-title">Mono: creación y suscripción</h2>
       <p class="lesson-sub">Todas las formas de instanciar un Mono, desde valores estáticos hasta fuentes asíncronas y lazy.</p>
     </div>
     <div class="theory-grid">
@@ -15,12 +15,12 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
         <div class="tc-title">Mono.fromCallable</div>
-        <div class="tc-body">Wrappea una llamada bloqueante. Se evalúa en la suscripción. Úsalo con <code>subscribeOn(Schedulers.boundedElastic())</code> para no bloquear el event loop.</div>
+        <div class="tc-body">Envuelve una llamada (a menudo bloqueante). Se evalúa en la suscripción. Úsalo con <code>subscribeOn(Schedulers.boundedElastic())</code> para no bloquear el event loop.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-hourglass" aria-hidden="true"></i></div>
         <div class="tc-title">Mono.fromFuture</div>
-        <div class="tc-body">Convierte un <code>CompletableFuture</code> en Mono reactivo. El Future ya debe estar en ejecución. Soporta cancelación mediante la propagación de cancel().</div>
+        <div class="tc-body">Convierte un <code>CompletableFuture</code> en Mono. Con <code>fromFuture(future)</code> la tarea ya está en marcha; con <code>fromFuture(() -&gt; call())</code> se crea al suscribirse (lazy). Al cancelar el Mono se cancela el Future.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-hourglass" aria-hidden="true"></i></div>
@@ -30,7 +30,7 @@
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-type">Mono</span>.just(<span class="a-str">"eager"</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">// valor capturado YA</span></div>
-      <div class="anatomy-line"><span class="a-type">Mono</span>.fromCallable(() -&gt; db.findById(<span class="a-num">1</span>))&nbsp;<span class="a-cm">// lazy, blocking OK</span></div>
+      <div class="anatomy-line"><span class="a-type">Mono</span>.fromCallable(() -&gt; db.findById(<span class="a-num">1</span>))&nbsp;<span class="a-cm">// lazy; si bloquea → boundedElastic</span></div>
       <div class="anatomy-line"><span class="a-type">Mono</span>.fromSupplier(this::calcular)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">// lazy, no checked ex</span></div>
       <div class="anatomy-line"><span class="a-type">Mono</span>.fromFuture(asyncService.call())&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">// CompletableFuture</span></div>
       <div class="anatomy-line"><span class="a-type">Mono</span>.defer(() -&gt; <span class="a-type">Mono</span>.just(ahora()))&nbsp;&nbsp;&nbsp;<span class="a-cm">// tiempo capturado tarde</span></div>
@@ -47,19 +47,19 @@
   <div class="lesson-card" *ngIf="globalLesson===8">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">09</span><span class="lesson-mod">Módulo 2 · Flux &amp; Mono</span></div>
-      <h2 class="lesson-title">Creación de Flux</h2>
+      <h2 class="lesson-title">Flux: creación y suscripción</h2>
       <p class="lesson-sub">Fábricas estáticas y fuentes programáticas para crear streams de múltiples elementos.</p>
     </div>
     <div class="theory-grid">
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-clipboard" aria-hidden="true"></i></div>
         <div class="tc-title">Flux estáticos</div>
-        <div class="tc-body"><code>just(a,b,c)</code>, <code>range(1,10)</code>, <code>fromIterable(list)</code>, <code>fromArray(arr)</code>, <code>fromStream(stream)</code>. Todos cold, evalúan en suscripción.</div>
+        <div class="tc-body"><code>just(a,b,c)</code>, <code>range(1,10)</code>, <code>fromIterable(list)</code>, <code>fromArray(arr)</code>, <code>fromStream(...)</code>. Son cold, pero <code>just</code> evalúa sus argumentos al ensamblar (eager). Un <code>Stream</code> solo se recorre una vez: usa <code>fromStream(() -&gt; list.stream())</code> para admitir varias suscripciones.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-timer" aria-hidden="true"></i></div>
         <div class="tc-title">Flux.interval</div>
-        <div class="tc-body">Emite Long crecientes a intervalos fijos. Hot, emite en <code>Schedulers.parallel()</code>. Requiere backpressure — el consumer debe ser tan rápido como el interval.</div>
+        <div class="tc-body">Emite Long crecientes a intervalos fijos en <code>Schedulers.parallel()</code>. Es cold (cada suscriptor tiene su propio contador) y no admite backpressure: si el consumidor no pide a tiempo, falla con un error de overflow. Añade <code>onBackpressureDrop()</code> si el consumidor puede ir lento.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-building" aria-hidden="true"></i></div>
@@ -69,7 +69,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-wrench" aria-hidden="true"></i></div>
         <div class="tc-title">Flux.create</div>
-        <div class="tc-body">Programático asíncrono. Recibe FluxSink que puede llamarse desde múltiples threads. Permite bridge desde APIs callback/event-listener. Especifica estrategia overflow.</div>
+        <div class="tc-body">Programático asíncrono. Recibe FluxSink que puede llamarse desde múltiples threads. Sirve de puente con APIs de callbacks o listeners. Se indica la estrategia de overflow.</div>
       </div>
     </div>
     <div class="code-anatomy">
@@ -80,7 +80,7 @@
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">return</span> estado + <span class="a-num">1</span>;</div>
       <div class="anatomy-line">{{ '}' }})</div>
       <div class="anatomy-line"></div>
-      <div class="anatomy-line"><span class="a-cm">// create: bridge con listener</span></div>
+      <div class="anatomy-line"><span class="a-cm">// create: puente con un listener</span></div>
       <div class="anatomy-line"><span class="a-type">Flux</span>.create(sink -&gt; {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;eventBus.on(<span class="a-str">"data"</span>, evt -&gt; sink.next(evt));</div>
       <div class="anatomy-line">&nbsp;&nbsp;eventBus.on(<span class="a-str">"done"</span>, () -&gt; sink.complete());</div>
@@ -91,8 +91,8 @@
   <div class="lesson-card" *ngIf="globalLesson===9">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">10</span><span class="lesson-mod">Módulo 2 · Flux &amp; Mono</span></div>
-      <h2 class="lesson-title">map, flatMap, concatMap, switchMap</h2>
-      <p class="lesson-sub">Los operadores de transformación más importantes — cada uno con diferente semántica de concurrencia y orden.</p>
+      <h2 class="lesson-title">map &amp; flatMap</h2>
+      <p class="lesson-sub">map, flatMap y sus variantes concatMap, flatMapSequential y switchMap — cada una con diferente semántica de concurrencia y orden.</p>
     </div>
     <div class="theory-grid">
       <div class="theory-card">
@@ -114,6 +114,11 @@
         <div class="tc-icon"><i class="ico ico-target" aria-hidden="true"></i></div>
         <div class="tc-title">flatMapSequential</div>
         <div class="tc-body">Como flatMap (concurrente) pero los resultados se emiten en el orden original. Internamente usa un buffer. Combina el throughput de flatMap con el orden de concatMap.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-shuffle" aria-hidden="true"></i></div>
+        <div class="tc-title">switchMap</div>
+        <div class="tc-body">Cuando llega un elemento nuevo, <strong>cancela</strong> el inner publisher anterior y se suscribe al nuevo. Solo importa el último. Caso típico: búsqueda mientras se escribe (<code>keyword -&gt; api.search(keyword)</code>).</div>
       </div>
     </div>
     <div class="compare-grid">
@@ -150,7 +155,7 @@ Menor throughput</div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-scissors" aria-hidden="true"></i></div>
         <div class="tc-title">take</div>
-        <div class="tc-body"><code>take(n)</code> — primeros N elementos luego cancela upstream. <code>takeLast(n)</code> — últimos N (requiere buffer). <code>takeUntil(pred)</code> — hasta que se cumple el predicado.</div>
+        <div class="tc-body"><code>take(n)</code> — primeros N elementos luego cancela upstream. <code>takeLast(n)</code> — últimos N (requiere buffer). <code>takeUntil(pred)</code> — hasta que se cumple el predicado (incluye ese elemento). <code>takeWhile(pred)</code> — mientras se cumple (excluye el primero que falla).</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-play" aria-hidden="true"></i></div>
@@ -199,6 +204,16 @@ Menor throughput</div>
         <div class="tc-title">combineLatest</div>
         <div class="tc-body">Emite cada vez que cualquier fuente emite, combinando con el último valor de las demás. Requiere que todas hayan emitido al menos una vez. Útil para formularios reactivos.</div>
       </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-plus" aria-hidden="true"></i></div>
+        <div class="tc-title">reduce / scan</div>
+        <div class="tc-body"><code>reduce((a, b) -&gt; a + b)</code> acumula y emite un <code>Mono</code> con el resultado final al completar. <code>scan</code> emite cada acumulado intermedio como <code>Flux</code> (útil para totales en curso).</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-layers" aria-hidden="true"></i></div>
+        <div class="tc-title">buffer / window</div>
+        <div class="tc-body"><code>buffer(n)</code> agrupa en <code>Flux&lt;List&lt;T&gt;&gt;</code>: emite cada lista llena. <code>window(n)</code> emite <code>Flux&lt;Flux&lt;T&gt;&gt;</code>: cada ventana se procesa mientras llegan sus elementos. Ambos tienen variantes por tiempo (<code>Duration</code>).</div>
+      </div>
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-cm">// zip: peticiones paralelas combinadas</span></div>
@@ -217,7 +232,7 @@ Menor throughput</div>
   <div class="lesson-card" *ngIf="globalLesson===12">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">13</span><span class="lesson-mod">Módulo 2 · Flux &amp; Mono</span></div>
-      <h2 class="lesson-title">Manejo de Errores</h2>
+      <h2 class="lesson-title">onError &amp; retry</h2>
       <p class="lesson-sub">Estrategias para capturar, transformar y recuperarse de errores en pipelines reactivos.</p>
     </div>
     <div class="theory-grid">
@@ -234,24 +249,32 @@ Menor throughput</div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-repeat" aria-hidden="true"></i></div>
         <div class="tc-title">retry / retryWhen</div>
-        <div class="tc-body"><code>retry(n)</code> — re-suscribe N veces. <code>retryWhen(Retry.backoff(3, Duration.ofSeconds(1)))</code> — retry con exponential backoff. Esencial para llamadas a servicios externos.</div>
+        <div class="tc-body"><code>retry(n)</code> — re-suscribe N veces. <code>retryWhen(Retry.backoff(3, Duration.ofSeconds(1)))</code> — reintentos con backoff exponencial. Al agotarse lanza <code>RetryExhaustedException</code>, no el error original (usa <code>onRetryExhaustedThrow</code> para propagarlo).</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-timer" aria-hidden="true"></i></div>
         <div class="tc-title">timeout</div>
         <div class="tc-body">Emite TimeoutException si no hay elementos en la duración especificada. Combina con onErrorResume para fallback en caso de timeout.</div>
       </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-check" aria-hidden="true"></i></div>
+        <div class="tc-title">doFinally</div>
+        <div class="tc-body"><code>doFinally(signal -&gt; cleanup())</code> se ejecuta siempre al terminar: complete, error o cancelación. Recibe el <code>SignalType</code>. Ideal para liberar recursos.</div>
+      </div>
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line">callExternalApi(id)</div>
       <div class="anatomy-line">&nbsp;&nbsp;.timeout(<span class="a-type">Duration</span>.ofSeconds(<span class="a-num">3</span>))</div>
-      <div class="anatomy-line">&nbsp;&nbsp;.retryWhen(<span class="a-type">Retry</span>.backoff(<span class="a-num">3</span>, <span class="a-type">Duration</span>.ofMillis(<span class="a-num">500</span>)))</div>
+      <div class="anatomy-line">&nbsp;&nbsp;.retryWhen(<span class="a-type">Retry</span>.backoff(<span class="a-num">3</span>, <span class="a-type">Duration</span>.ofMillis(<span class="a-num">500</span>))</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;.filter(ex -&gt; !isClientError(ex))&nbsp;&nbsp;<span class="a-cm">// no reintentar 4xx</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;.onRetryExhaustedThrow((spec, rs) -&gt; rs.failure()))&nbsp;&nbsp;<span class="a-cm">// propaga el error original</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;.onErrorResume(<span class="a-type">TimeoutException</span>.class,</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;ex -&gt; getCachedFallback(id))</div>
       <div class="anatomy-line">&nbsp;&nbsp;.onErrorMap(<span class="a-type">WebClientException</span>.class,</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;ex -&gt; <span class="a-kw">new</span> <span class="a-type">ServiceUnavailableException</span>(ex))</div>
       <div class="anatomy-line">&nbsp;&nbsp;.doOnError(e -&gt; metrics.increment(<span class="a-str">"errors"</span>));</div>
     </div>
+    <div class="info-box">Sin <code>onRetryExhaustedThrow</code>, tras agotar los reintentos llegaría una <code>RetryExhaustedException</code> y el <code>onErrorResume(TimeoutException.class, …)</code> nunca se ejecutaría. El <code>filter</code> evita reintentar errores de cliente (4xx), que fallarían igual.</div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===13">
@@ -293,10 +316,10 @@ Menor throughput</div>
   </div>
 
   <div class="quiz-section" *ngIf="isEval">
-    <div class="quiz-title">Evaluación — Módulo 2</div>
+    <div class="quiz-title">Evaluación · Módulo 2</div>
 
     <div class="quiz-box" id="wf2q01">
-      <div class="quiz-label">wf2q01</div>
+      <div class="quiz-label">Pregunta 1 de 20</div>
       <div class="quiz-q">¿En qué thread emite por defecto <code>Flux.interval(Duration.ofSeconds(1))</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q01',false)"><span class="quiz-letter">A</span> Schedulers.single()</div>
@@ -309,7 +332,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q02">
-      <div class="quiz-label">wf2q02</div>
+      <div class="quiz-label">Pregunta 2 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre <code>Mono.fromCallable()</code> y <code>Mono.just()</code> en términos de evaluación?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q02',true)"><span class="quiz-letter">A</span> just() evalúa el valor inmediatamente; fromCallable() evalúa lazy en cada suscripción</div>
@@ -322,7 +345,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q03">
-      <div class="quiz-label">wf2q03</div>
+      <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Qué ocurre si uno de los publishers en <code>Flux.zip()</code> es más corto que los demás?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q03',true)"><span class="quiz-letter">A</span> El zip completa cuando el publisher más corto completa</div>
@@ -330,12 +353,12 @@ Menor throughput</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q03',false)"><span class="quiz-letter">C</span> Espera indefinidamente a que el publisher corto emita más</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q03',false)"><span class="quiz-letter">D</span> Lanza una excepción IndexOutOfBoundsException</div>
       </div>
-      <div class="quiz-feedback ok" id="wf2q03-ok">Correcto — zip se detiene con el publisher más corto. Usa zipDelayError o combineLatest si necesitas otro comportamiento.</div>
+      <div class="quiz-feedback ok" id="wf2q03-ok">Correcto — zip se detiene con el publisher más corto. Usa combineLatest si necesitas otro comportamiento.</div>
       <div class="quiz-feedback fail" id="wf2q03-fail">Incorrecto — zip completa cuando el publisher más corto completa, descartando el resto.</div>
     </div>
 
     <div class="quiz-box" id="wf2q04">
-      <div class="quiz-label">wf2q04</div>
+      <div class="quiz-label">Pregunta 4 de 20</div>
       <div class="quiz-q">¿Cuál es la restricción de <code>Flux.generate()</code> con SynchronousSink?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q04',true)"><span class="quiz-letter">A</span> Solo se puede llamar next() UNA vez por invocación del BiFunction</div>
@@ -348,7 +371,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q05">
-      <div class="quiz-label">wf2q05</div>
+      <div class="quiz-label">Pregunta 5 de 20</div>
       <div class="quiz-q">¿Qué hace <code>retryWhen(Retry.backoff(3, Duration.ofSeconds(1)))</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q05',false)"><span class="quiz-letter">A</span> Reintenta exactamente 3 veces sin espera</div>
@@ -361,7 +384,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q06">
-      <div class="quiz-label">wf2q06</div>
+      <div class="quiz-label">Pregunta 6 de 20</div>
       <div class="quiz-q">¿Cuándo usar <code>StepVerifier.withVirtualTime()</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q06',false)"><span class="quiz-letter">A</span> Para tests que deben ejecutarse en múltiples threads</div>
@@ -374,7 +397,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q07">
-      <div class="quiz-label">wf2q07</div>
+      <div class="quiz-label">Pregunta 7 de 20</div>
       <div class="quiz-q">¿Qué diferencia hay entre <code>doOnError</code> y <code>onErrorResume</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q07',true)"><span class="quiz-letter">A</span> doOnError es un side-effect (el error sigue propagándose); onErrorResume recupera con un fallback Publisher</div>
@@ -387,7 +410,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q08">
-      <div class="quiz-label">wf2q08</div>
+      <div class="quiz-label">Pregunta 8 de 20</div>
       <div class="quiz-q">¿Qué hace <code>Flux.defer()</code> respecto a la evaluación?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q08',false)"><span class="quiz-letter">A</span> Retrasa la primera emisión N milisegundos</div>
@@ -400,7 +423,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q09">
-      <div class="quiz-label">wf2q09</div>
+      <div class="quiz-label">Pregunta 9 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre <code>reduce</code> y <code>scan</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q09',true)"><span class="quiz-letter">A</span> reduce emite un Mono con el resultado final; scan emite cada resultado intermedio como Flux</div>
@@ -413,20 +436,20 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q10">
-      <div class="quiz-label">wf2q10</div>
-      <div class="quiz-q">¿Cuántas veces se llama <code>next()</code> como mínimo en <code>StepVerifier</code> sin una declaración de expectativa?</div>
+      <div class="quiz-label">Pregunta 10 de 20</div>
+      <div class="quiz-q">¿Qué hace <code>switchMap</code> cuando llega un elemento nuevo mientras el inner publisher anterior sigue activo?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q10',false)"><span class="quiz-letter">A</span> 0 — las expectativas son opcionales</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q10',false)"><span class="quiz-letter">B</span> Una vez — para iniciar la verificación</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q10',false)"><span class="quiz-letter">C</span> Igual al número de elementos emitidos</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q10',true)"><span class="quiz-letter">D</span> Sin verify() final, ninguna expectativa se verifica — el test pasaría aunque el Publisher falle</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q10',false)"><span class="quiz-letter">A</span> Espera a que el anterior complete, como concatMap</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q10',false)"><span class="quiz-letter">B</span> Se suscribe a ambos a la vez e intercala los resultados, como flatMap</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q10',false)"><span class="quiz-letter">C</span> Descarta el elemento nuevo hasta que el anterior termine</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q10',true)"><span class="quiz-letter">D</span> Cancela el inner publisher anterior y se suscribe al nuevo</div>
       </div>
-      <div class="quiz-feedback ok" id="wf2q10-ok">Correcto — sin la llamada terminal (verifyComplete/verifyError/verify), el StepVerifier NO ejecuta nada. Es el error más común.</div>
-      <div class="quiz-feedback fail" id="wf2q10-fail">Incorrecto — sin verify() al final, el StepVerifier no ejecuta la verificación y el test pasa sin comprobar nada.</div>
+      <div class="quiz-feedback ok" id="wf2q10-ok">Correcto — switchMap solo mantiene vivo el último inner publisher: cancela el anterior. Ideal para búsquedas mientras el usuario escribe.</div>
+      <div class="quiz-feedback fail" id="wf2q10-fail">Incorrecto — switchMap cancela el inner publisher anterior en cuanto llega un elemento nuevo; solo cuenta el último.</div>
     </div>
 
     <div class="quiz-box" id="wf2q11">
-      <div class="quiz-label">wf2q11</div>
+      <div class="quiz-label">Pregunta 11 de 20</div>
       <div class="quiz-q">¿Qué diferencia hay entre <code>buffer(n)</code> y <code>window(n)</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q11',true)"><span class="quiz-letter">A</span> buffer emite List&lt;T&gt;; window emite Flux&lt;T&gt; (publisher anidado)</div>
@@ -439,7 +462,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q12">
-      <div class="quiz-label">wf2q12</div>
+      <div class="quiz-label">Pregunta 12 de 20</div>
       <div class="quiz-q">¿Qué contrato debe cumplir el tipo T para que <code>distinct()</code> funcione correctamente?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q12',false)"><span class="quiz-letter">A</span> Debe implementar Comparable&lt;T&gt;</div>
@@ -452,7 +475,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q13">
-      <div class="quiz-label">wf2q13</div>
+      <div class="quiz-label">Pregunta 13 de 20</div>
       <div class="quiz-q">¿Qué diferencia hay entre <code>takeUntil(pred)</code> y <code>takeWhile(pred)</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q13',true)"><span class="quiz-letter">A</span> takeUntil incluye el elemento que satisface el predicado; takeWhile lo excluye</div>
@@ -465,20 +488,20 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q14">
-      <div class="quiz-label">wf2q14</div>
-      <div class="quiz-q">¿Puede <code>Flux.create()</code> ser llamado desde múltiples threads simultáneamente?</div>
+      <div class="quiz-label">Pregunta 14 de 20</div>
+      <div class="quiz-q">¿Puede el <code>FluxSink</code> de <code>Flux.create()</code> usarse desde múltiples threads simultáneamente?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q14',true)"><span class="quiz-letter">A</span> Sí — FluxSink es thread-safe por diseño</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q14',false)"><span class="quiz-letter">B</span> No — lanzaría ConcurrentModificationException</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q14',false)"><span class="quiz-letter">C</span> Solo si se usa OverflowStrategy.ERROR</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q14',false)"><span class="quiz-letter">D</span> No — generate() es el apropiado para múltiples threads</div>
       </div>
-      <div class="quiz-feedback ok" id="wf2q14-ok">Correcto — FluxSink (create) es thread-safe. SynchronousSink (generate) NO lo es. Por eso create es mejor para bridge con APIs multi-thread.</div>
+      <div class="quiz-feedback ok" id="wf2q14-ok">Correcto — FluxSink (create) es thread-safe. SynchronousSink (generate) NO lo es. Por eso create es mejor como puente con APIs multi-thread.</div>
       <div class="quiz-feedback fail" id="wf2q14-fail">Incorrecto — FluxSink es thread-safe por diseño, lo que permite llamar next() desde múltiples threads.</div>
     </div>
 
     <div class="quiz-box" id="wf2q15">
-      <div class="quiz-label">wf2q15</div>
+      <div class="quiz-label">Pregunta 15 de 20</div>
       <div class="quiz-q">¿Qué hace <code>doFinally(signal -&gt; cleanup())</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q15',false)"><span class="quiz-letter">A</span> Solo se ejecuta si el stream completa normalmente</div>
@@ -491,7 +514,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q16">
-      <div class="quiz-label">wf2q16</div>
+      <div class="quiz-label">Pregunta 16 de 20</div>
       <div class="quiz-q">¿Qué ocurre con <code>flatMap</code> cuando un inner publisher emite un error?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q16',true)"><span class="quiz-letter">A</span> El error se propaga inmediatamente al Flux principal, cancelando otros inner publishers</div>
@@ -504,7 +527,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q17">
-      <div class="quiz-label">wf2q17</div>
+      <div class="quiz-label">Pregunta 17 de 20</div>
       <div class="quiz-q">¿Qué hace <code>switchIfEmpty(Mono.just("default"))</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q17',false)"><span class="quiz-letter">A</span> Cambia el tipo del Publisher si está vacío</div>
@@ -517,20 +540,20 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q18">
-      <div class="quiz-label">wf2q18</div>
+      <div class="quiz-label">Pregunta 18 de 20</div>
       <div class="quiz-q">¿Para qué sirve <code>Flux.create()</code> vs <code>Flux.generate()</code>?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q18',true)"><span class="quiz-letter">A</span> create: bridge async multi-thread con FluxSink thread-safe; generate: generación síncrona con estado</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf2q18',true)"><span class="quiz-letter">A</span> create: puente asíncrono multi-thread con FluxSink thread-safe; generate: generación síncrona con estado</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q18',false)"><span class="quiz-letter">B</span> Son equivalentes, create tiene mejor rendimiento</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q18',false)"><span class="quiz-letter">C</span> generate es para async; create es para sync</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q18',false)"><span class="quiz-letter">D</span> create requiere backpressure manual; generate no</div>
       </div>
-      <div class="quiz-feedback ok" id="wf2q18-ok">Correcto — create es ideal para bridgear APIs callback/eventos (multi-thread); generate es para generación secuencial con estado.</div>
-      <div class="quiz-feedback fail" id="wf2q18-fail">Incorrecto — create para bridge async/multi-thread; generate para generación síncrona con estado entre iteraciones.</div>
+      <div class="quiz-feedback ok" id="wf2q18-ok">Correcto — create es ideal para hacer de puente con APIs de callbacks o eventos (multi-thread); generate es para generación secuencial con estado.</div>
+      <div class="quiz-feedback fail" id="wf2q18-fail">Incorrecto — create para puentes asíncronos/multi-thread; generate para generación síncrona con estado entre iteraciones.</div>
     </div>
 
     <div class="quiz-box" id="wf2q19">
-      <div class="quiz-label">wf2q19</div>
+      <div class="quiz-label">Pregunta 19 de 20</div>
       <div class="quiz-q">¿Cuándo se suscribe el StepVerifier al Publisher en <code>StepVerifier.create(flux)</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q19',false)"><span class="quiz-letter">A</span> Inmediatamente al llamar create()</div>
@@ -543,7 +566,7 @@ Menor throughput</div>
     </div>
 
     <div class="quiz-box" id="wf2q20">
-      <div class="quiz-label">wf2q20</div>
+      <div class="quiz-label">Pregunta 20 de 20</div>
       <div class="quiz-q">¿Qué hace <code>flatMapSequential</code> a diferencia de <code>flatMap</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf2q20',false)"><span class="quiz-letter">A</span> Procesa los inner publishers secuencialmente, uno a la vez</div>

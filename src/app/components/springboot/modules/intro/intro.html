@@ -24,7 +24,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-building" aria-hidden="true"></i></div>
         <div class="tc-title">Starters</div>
-        <div class="tc-body">Dependencias curadas que agrupan todo lo necesario. <code>spring-boot-starter-web</code> incluye Spring MVC, Jackson, Tomcat embebido y validación.</div>
+        <div class="tc-body">Dependencias curadas que agrupan todo lo necesario. <code>spring-boot-starter-web</code> incluye Spring MVC, Jackson y Tomcat embebido. La validación va aparte, en <code>spring-boot-starter-validation</code>.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-box" aria-hidden="true"></i></div>
@@ -34,10 +34,10 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-wrench" aria-hidden="true"></i></div>
         <div class="tc-title">Opinado</div>
-        <div class="tc-body">Spring Boot toma decisiones por defecto razonables. Siempre puedes sobreescribir cualquier configuración cuando lo necesitas.</div>
+        <div class="tc-body">Spring Boot toma decisiones por defecto razonables. Siempre puedes sobrescribir cualquier configuración cuando lo necesitas.</div>
       </div>
     </div>
-    <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Spring Boot 3.x requiere Java 17+ y Spring Framework 6.x. Usa Jakarta EE 9+ (paquete <code>jakarta.*</code> en lugar de <code>javax.*</code>).</div>
+    <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> La generación actual es <strong>Spring Boot 4</strong> (sobre Spring Framework 7): requiere Java 17 como mínimo, se recomienda Java 25 (la LTS actual) y se alinea con Jakarta EE 11. Spring Boot 3.5 (Framework 6.2) sigue siendo muy común en proyectos existentes. Ambas generaciones usan el paquete <code>jakarta.*</code> en lugar de <code>javax.*</code>.</div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===1">
@@ -48,7 +48,7 @@
     </div>
     <div class="steps-list">
       <div class="step"><span class="step-n">1</span><div>Abre <code>start.spring.io</code> y selecciona <strong>Maven</strong> o <strong>Gradle</strong>.</div></div>
-      <div class="step"><span class="step-n">2</span><div>Elige <strong>Java 21</strong> (LTS) y la última versión estable de Spring Boot 3.x.</div></div>
+      <div class="step"><span class="step-n">2</span><div>Elige <strong>Java 25</strong> (LTS actual) y la última versión estable de Spring Boot 4.x.</div></div>
       <div class="step"><span class="step-n">3</span><div>Completa <strong>Group</strong> (<code>com.empresa</code>) y <strong>Artifact</strong> (<code>mi-api</code>).</div></div>
       <div class="step"><span class="step-n">4</span><div>Añade dependencias: <strong>Spring Web</strong>, <strong>Spring Data JPA</strong>, <strong>H2</strong>, <strong>Lombok</strong>.</div></div>
       <div class="step"><span class="step-n">5</span><div>Descarga el ZIP, descomprímelo y ábrelo en IntelliJ IDEA.</div></div>
@@ -59,7 +59,7 @@
       <div class="anatomy-line"><span class="a-kw">&lt;parent&gt;</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">&lt;groupId&gt;</span>org.springframework.boot<span class="a-kw">&lt;/groupId&gt;</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">&lt;artifactId&gt;</span>spring-boot-starter-parent<span class="a-kw">&lt;/artifactId&gt;</span></div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">&lt;version&gt;</span>3.3.0<span class="a-kw">&lt;/version&gt;</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">&lt;version&gt;</span>4.0.0<span class="a-kw">&lt;/version&gt;</span> <span class="a-cm">&lt;!-- usa la última 4.x que ofrezca start.spring.io --&gt;</span></div>
       <div class="anatomy-line"><span class="a-kw">&lt;/parent&gt;</span></div>
     </div>
     <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> El <code>spring-boot-starter-parent</code> gestiona versiones de todas las dependencias compatibles. Evita conflictos de versión.</div>
@@ -75,7 +75,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-globe" aria-hidden="true"></i></div>
         <div class="tc-title">spring-boot-starter-web</div>
-        <div class="tc-body">Spring MVC + Tomcat embebido + Jackson (JSON) + Bean Validation. Activa <code>DispatcherServlet</code> auto-configurado.</div>
+        <div class="tc-body">Spring MVC + Tomcat embebido + Jackson (JSON). Activa <code>DispatcherServlet</code> auto-configurado. Desde Boot 2.3 no incluye Bean Validation: para <code>@Valid</code> añade <code>spring-boot-starter-validation</code>.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-database" aria-hidden="true"></i></div>
@@ -85,7 +85,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-lock" aria-hidden="true"></i></div>
         <div class="tc-title">spring-boot-starter-security</div>
-        <div class="tc-body">Spring Security con configuración por defecto: HTTP Basic, forma de login, CSRF activo. Todo personalizable.</div>
+        <div class="tc-body">Spring Security con configuración por defecto: HTTP Basic, formulario de login, CSRF activo. Todo personalizable.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-flask" aria-hidden="true"></i></div>
@@ -128,7 +128,7 @@
       <div class="anatomy-line"><span class="a-kw">@Value</span>(<span class="a-str">"${{ '{' }}server.port{{ '}' }}"</span>)</div>
       <div class="anatomy-line"><span class="a-kw">private int</span> port;</div>
     </div>
-    <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Orden de prioridad (mayor a menor): argumentos de línea de comandos → variables de entorno → application-{{ '{' }}profile{{ '}' }}.yml → application.yml.</div>
+    <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Orden de prioridad (mayor a menor): argumentos de línea de comandos → propiedades del sistema Java (<code>-Dclave=valor</code>) → variables de entorno → application-{{ '{' }}profile{{ '}' }}.yml → application.yml.</div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===4">
@@ -225,32 +225,32 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q02',false)"><div class="quiz-letter">C</div> El bean se crea solo si hay una propiedad en application.properties</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q02',false)"><div class="quiz-letter">D</div> El bean se crea solo si el perfil activo no está configurado</div>
       </div>
-      <div class="quiz-feedback ok" id="em1q02-ok">✓ @ConditionalOnMissingBean permite que el usuario sobreescriba la auto-configuración simplemente declarando su propio bean.</div>
-      <div class="quiz-feedback fail" id="em1q02-fail">✗ @ConditionalOnMissingBean verifica que no exista un bean del mismo tipo. Así la auto-config no sobreescribe la del usuario.</div>
+      <div class="quiz-feedback ok" id="em1q02-ok">✓ @ConditionalOnMissingBean permite que el usuario sobrescriba la auto-configuración simplemente declarando su propio bean.</div>
+      <div class="quiz-feedback fail" id="em1q02-fail">✗ @ConditionalOnMissingBean verifica que no exista un bean del mismo tipo. Así la auto-config no sobrescribe la del usuario.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Cuál es el orden de prioridad correcto para la configuración externalizada (de mayor a menor)?</div>
       <div class="quiz-options" id="em1q03">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q03',false)"><div class="quiz-letter">A</div> application.yml → variables de entorno → argumentos de línea de comandos</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em1q03',true)"><div class="quiz-letter">B</div> Argumentos de línea de comandos → variables de entorno → application.yml</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em1q03',true)"><div class="quiz-letter">B</div> Argumentos de línea de comandos → propiedades del sistema Java (-D) → variables de entorno → application.yml</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q03',false)"><div class="quiz-letter">C</div> Variables de entorno → application.yml → argumentos de línea de comandos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q03',false)"><div class="quiz-letter">D</div> application.yml → argumentos de línea de comandos → variables de entorno</div>
       </div>
       <div class="quiz-feedback ok" id="em1q03-ok">✓ Argumentos CLI tienen la prioridad más alta, lo que facilita sobrescribir configuración en CI/CD sin modificar archivos.</div>
-      <div class="quiz-feedback fail" id="em1q03-fail">✗ El orden correcto es: argumentos CLI > variables de entorno > application-{{ '{' }}profile{{ '}' }}.yml > application.yml > @PropertySource > valores por defecto.</div>
+      <div class="quiz-feedback fail" id="em1q03-fail">✗ El orden correcto es: argumentos CLI > propiedades del sistema Java (-D) > variables de entorno del sistema operativo > application-{{ '{' }}profile{{ '}' }}.yml > application.yml > @PropertySource > valores por defecto.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 4 de 20</div>
-      <div class="quiz-q">¿Qué versión mínima de Java requiere Spring Boot 3.x?</div>
+      <div class="quiz-q">¿Qué versión mínima de Java requieren Spring Boot 3.x y 4.x?</div>
       <div class="quiz-options" id="em1q04">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q04',false)"><div class="quiz-letter">A</div> Java 11</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q04',false)"><div class="quiz-letter">B</div> Java 15</div>
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em1q04',true)"><div class="quiz-letter">C</div> Java 17</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q04',false)"><div class="quiz-letter">D</div> Java 21</div>
       </div>
-      <div class="quiz-feedback ok" id="em1q04-ok">✓ Spring Boot 3.x y Spring Framework 6.x requieren Java 17 como mínimo y usan Jakarta EE 9+ (paquetes jakarta.*).</div>
-      <div class="quiz-feedback fail" id="em1q04-fail">✗ Spring Boot 3.x requiere Java 17+. También migró de javax.* a jakarta.* (Jakarta EE 9+).</div>
+      <div class="quiz-feedback ok" id="em1q04-ok">✓ Spring Boot 3.x (Framework 6) y Spring Boot 4.x (Framework 7) requieren Java 17 como mínimo; para proyectos nuevos se recomienda Java 25 LTS. Ambos usan los paquetes jakarta.*.</div>
+      <div class="quiz-feedback fail" id="em1q04-fail">✗ Spring Boot 3.x y 4.x requieren Java 17+. Boot 3 migró de javax.* a jakarta.*; Boot 4 se alinea con Jakarta EE 11.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 5 de 20</div>
@@ -297,7 +297,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q08',false)"><div class="quiz-letter">C</div> Activa la herencia de beans entre contextos padre e hijo</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q08',false)"><div class="quiz-letter">D</div> Permite usar @Primary en múltiples beans del mismo tipo</div>
       </div>
-      <div class="quiz-feedback ok" id="em1q08-ok">✓ Desde Spring Boot 2.1, la sobreescritura de beans está desactivada por defecto. Necesitas esta propiedad si tienes definiciones de bean duplicadas.</div>
+      <div class="quiz-feedback ok" id="em1q08-ok">✓ Desde Spring Boot 2.1, la sobrescritura de beans está desactivada por defecto. Necesitas esta propiedad si tienes definiciones de bean duplicadas.</div>
       <div class="quiz-feedback fail" id="em1q08-fail">✗ spring.main.allow-bean-definition-overriding=true permite redefinir beans con el mismo nombre. Desactivado por defecto desde Spring Boot 2.1 para detectar errores.</div>
     </div>
     <div class="quiz-box">
@@ -366,11 +366,11 @@
       <div class="quiz-options" id="em1q14">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q14',false)"><div class="quiz-letter">A</div> No permite personalizar la configuración por defecto</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q14',false)"><div class="quiz-letter">B</div> Solo soporta MySQL como base de datos</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em1q14',true)"><div class="quiz-letter">C</div> Toma decisiones de configuración sensatas por defecto, pero todas son sobreescribibles</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em1q14',true)"><div class="quiz-letter">C</div> Toma decisiones de configuración sensatas por defecto, pero todas son sobrescribibles</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q14',false)"><div class="quiz-letter">D</div> Solo funciona con Maven y no con Gradle</div>
       </div>
-      <div class="quiz-feedback ok" id="em1q14-ok">✓ "Opinado" significa que Spring Boot elige configuraciones por defecto razonables (p.ej. Jackson para JSON, HikariCP para pool) pero puedes sobreescribir cualquiera.</div>
-      <div class="quiz-feedback fail" id="em1q14-fail">✗ "Opinado" = configuraciones por defecto razonables que funcionan sin configuración manual. Siempre puedes sobreescribir cualquier decisión.</div>
+      <div class="quiz-feedback ok" id="em1q14-ok">✓ "Opinado" significa que Spring Boot elige configuraciones por defecto razonables (p.ej. Jackson para JSON, HikariCP para pool) pero puedes sobrescribir cualquiera.</div>
+      <div class="quiz-feedback fail" id="em1q14-fail">✗ "Opinado" = configuraciones por defecto razonables que funcionan sin configuración manual. Siempre puedes sobrescribir cualquier decisión.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 15 de 20</div>
@@ -381,20 +381,20 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q15',false)"><div class="quiz-letter">C</div> tomcat.port=9090</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q15',false)"><div class="quiz-letter">D</div> http.port=9090</div>
       </div>
-      <div class="quiz-feedback ok" id="em1q15-ok">✓ server.port es la propiedad estándar. Aplica a cualquier servidor embebido (Tomcat, Jetty, Undertow).</div>
+      <div class="quiz-feedback ok" id="em1q15-ok">✓ server.port es la propiedad estándar. Aplica a cualquier servidor embebido (Tomcat o Jetty; Undertow se eliminó en Spring Boot 4).</div>
       <div class="quiz-feedback fail" id="em1q15-fail">✗ La propiedad correcta es server.port=9090. No depende del tipo de servidor embebido que uses.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 16 de 20</div>
-      <div class="quiz-q">¿En qué se diferencia @WebMvcTest de @SpringBootTest?</div>
+      <div class="quiz-q">Desde Spring Boot 2.3, ¿qué dependencia necesitas para usar @Valid y las anotaciones de Jakarta Validation (@NotBlank, @Size…)?</div>
       <div class="quiz-options" id="em1q16">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em1q16',true)"><div class="quiz-letter">A</div> @WebMvcTest carga solo la capa web; @SpringBootTest carga el contexto completo</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q16',false)"><div class="quiz-letter">B</div> @SpringBootTest es más rápido porque usa mocks internamente</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q16',false)"><div class="quiz-letter">C</div> @WebMvcTest lanza un servidor HTTP real; @SpringBootTest no</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q16',false)"><div class="quiz-letter">D</div> Son equivalentes, solo cambia el nombre</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q16',false)"><div class="quiz-letter">A</div> Ninguna: spring-boot-starter-web ya la incluye</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em1q16',true)"><div class="quiz-letter">B</div> spring-boot-starter-validation</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q16',false)"><div class="quiz-letter">C</div> spring-boot-starter-data-jpa</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q16',false)"><div class="quiz-letter">D</div> spring-boot-devtools</div>
       </div>
-      <div class="quiz-feedback ok" id="em1q16-ok">✓ @WebMvcTest es un test slice que carga solo los beans de la capa web (@Controller, filtros, etc.), siendo mucho más rápido que @SpringBootTest.</div>
-      <div class="quiz-feedback fail" id="em1q16-fail">✗ @WebMvcTest carga solo la capa web (controllers, filters). @SpringBootTest carga el contexto completo. Los test slices son más rápidos.</div>
+      <div class="quiz-feedback ok" id="em1q16-ok">✓ Desde Spring Boot 2.3, spring-boot-starter-web ya no incluye Bean Validation. spring-boot-starter-validation añade Hibernate Validator, la implementación de Jakarta Validation.</div>
+      <div class="quiz-feedback fail" id="em1q16-fail">✗ El starter web dejó de incluir la validación en Spring Boot 2.3. Debes añadir spring-boot-starter-validation; sin ella, @Valid no valida nada.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 17 de 20</div>
@@ -427,7 +427,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q19',false)"><div class="quiz-letter">A</div> Spring usa el bean declarado primero</div>
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em1q19',true)"><div class="quiz-letter">B</div> Spring lanza NoUniqueBeanDefinitionException al intentar inyectar ese tipo</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q19',false)"><div class="quiz-letter">C</div> Spring fusiona los dos beans en uno automáticamente</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q19',false)"><div class="quiz-letter">D</div> El segundo bean sobreescribe al primero silenciosamente</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q19',false)"><div class="quiz-letter">D</div> El segundo bean sobrescribe al primero silenciosamente</div>
       </div>
       <div class="quiz-feedback ok" id="em1q19-ok">✓ NoUniqueBeanDefinitionException se lanza cuando Spring no puede determinar cuál bean inyectar. Se resuelve con @Primary o @Qualifier.</div>
       <div class="quiz-feedback fail" id="em1q19-fail">✗ Spring lanza NoUniqueBeanDefinitionException. Soluciones: @Primary en el bean preferido, @Qualifier en el punto de inyección, o usar el nombre del bean como nombre del parámetro.</div>

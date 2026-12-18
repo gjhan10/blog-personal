@@ -4,7 +4,7 @@
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">25</span><span class="lesson-mod">M5 · API Gateway y Seguridad</span></div>
       <h2 class="lesson-title">API Gateway con Spring Cloud Gateway</h2>
-      <p class="lesson-sub">El API Gateway es el punto de entrada único para todos los clientes. Centraliza cross-cutting concerns: autenticación, autorización, rate limiting, routing, load balancing y observabilidad. Spring Cloud Gateway (reactivo, Netty) reemplaza al obsoleto Zuul.</p>
+      <p class="lesson-sub">El API Gateway es el punto de entrada único para todos los clientes. Centraliza cross-cutting concerns: autenticación, autorización, rate limiting, routing, load balancing y observabilidad. Spring Cloud Gateway reemplaza al obsoleto Zuul y ofrece dos variantes: Server WebFlux (reactiva, Netty) y Server MVC (Servlet, compatible con hilos virtuales).</p>
     </div>
     <div class="theory-grid">
       <div class="theory-card">
@@ -19,8 +19,8 @@
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-bolt" aria-hidden="true"></i></div>
-        <div class="tc-title">Reactivo con Netty</div>
-        <div class="tc-body">Spring Cloud Gateway usa Netty (non-blocking). Puede manejar miles de conexiones concurrentes con pocos threads. Ideal para gateway con alta concurrencia.</div>
+        <div class="tc-title">WebFlux o MVC</div>
+        <div class="tc-body">La variante Server WebFlux usa Netty (no bloqueante) y maneja miles de conexiones concurrentes con pocos hilos (starter <code>spring-cloud-starter-gateway-server-webflux</code>). La variante Server MVC corre sobre Servlet y, con hilos virtuales (Java 21+), también escala bien.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-refresh" aria-hidden="true"></i></div>
@@ -29,8 +29,9 @@
       </div>
     </div>
     <div class="code-anatomy">
-      <div class="anatomy-line"><span class="a-cm"># application.yml — rutas con predicates y filters</span></div>
-      <div class="anatomy-line">spring.cloud.gateway.routes:</div>
+      <div class="anatomy-line"><span class="a-cm"># application.yml — rutas con predicates y filters (Spring Cloud 2025.x, variante WebFlux)</span></div>
+      <div class="anatomy-line"><span class="a-cm"># antes de 2025.0 el prefijo era spring.cloud.gateway.routes</span></div>
+      <div class="anatomy-line">spring.cloud.gateway.server.webflux.routes:</div>
       <div class="anatomy-line">&nbsp;&nbsp;- id: order-service</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;uri: lb://order-service</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;predicates:</div>
@@ -48,14 +49,14 @@
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">26</span><span class="lesson-mod">M5 · API Gateway y Seguridad</span></div>
       <h2 class="lesson-title">JWT Centralizado en el Gateway</h2>
-      <p class="lesson-sub">Centralizar la validación JWT en el gateway elimina la necesidad de que cada microservicio valide tokens. El gateway valida el token, extrae claims y los propaga como headers a los servicios downstream.</p>
+      <p class="lesson-sub">El gateway es la primera barrera: rechaza pronto los tokens inválidos y aplica políticas comunes. Pero con Zero Trust no es la única: reenvía el JWT original (TokenRelay) y cada microservicio lo vuelve a validar como resource server.</p>
     </div>
     <div class="steps-list">
       <div class="step"><span class="step-n">1</span><div>Cliente envía request con <code>Authorization: Bearer &lt;JWT&gt;</code> al gateway.</div></div>
       <div class="step"><span class="step-n">2</span><div>Gateway filter intercepta y valida la firma del JWT contra la clave pública del Authorization Server.</div></div>
-      <div class="step"><span class="step-n">3</span><div>Si válido, extrae claims (userId, roles, tenantId) y los añade como headers: <code>X-User-Id</code>, <code>X-Roles</code>.</div></div>
-      <div class="step"><span class="step-n">4</span><div>El request enrutado al servicio downstream incluye estos headers. El servicio confía en ellos (tráfico internal-only).</div></div>
-      <div class="step"><span class="step-n">5</span><div>Los servicios internos NO deben ser accesibles desde internet; solo el gateway puede llamarlos.</div></div>
+      <div class="step"><span class="step-n">3</span><div>Si es válido, reenvía el mismo token al servicio con el filtro <code>TokenRelay</code> (opcionalmente añade headers de conveniencia como <code>X-User-Id</code>, nunca como única prueba de identidad).</div></div>
+      <div class="step"><span class="step-n">4</span><div>El servicio downstream, configurado como resource server, valida de nuevo firma, expiración y audiencia del JWT y autoriza con sus claims (roles, scopes).</div></div>
+      <div class="step"><span class="step-n">5</span><div>Además, los servicios internos NO deben ser accesibles desde internet: defensa en profundidad (red + token + mTLS).</div></div>
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-cm">// Global filter de autenticación JWT</span></div>
@@ -107,7 +108,7 @@
       <div class="anatomy-line">&nbsp;&nbsp;issuer-uri: https://keycloak:8080/realms/myrealm</div>
       <div class="anatomy-line">&nbsp;&nbsp;jwk-set-uri: https://keycloak:8080/realms/myrealm/protocol/openid-connect/certs</div>
       <div class="anatomy-line"></div>
-      <div class="anatomy-line"><span class="a-cm">// Servicio interno — valida rol sin re-validar token</span></div>
+      <div class="anatomy-line"><span class="a-cm">// Servicio interno — también es resource server: valida el JWT y luego el rol</span></div>
       <div class="anatomy-line">@PreAuthorize(<span class="a-str">"hasRole('ADMIN')"</span>)</div>
       <div class="anatomy-line"><span class="a-kw">public</span> <span class="a-type">ResponseEntity</span> adminAction() {{ '{' }} ... {{ '}' }}</div>
     </div>
@@ -138,7 +139,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
         <div class="tc-title">Service Mesh lo gestiona</div>
-        <div class="tc-body">Istio/Linkerd inyectan un sidecar proxy (Envoy) que maneja mTLS transparentemente. El código de la aplicación no necesita gestionar certificados. PeerAuthentication: STRICT activa mTLS obligatorio.</div>
+        <div class="tc-body">Istio (Envoy o, en modo ambient, ztunnel) y Linkerd (su propio linkerd2-proxy, escrito en Rust) manejan mTLS transparentemente. El código de la aplicación no necesita gestionar certificados. PeerAuthentication: STRICT activa mTLS obligatorio.</div>
       </div>
     </div>
     <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Con Istio en modo STRICT, todo el tráfico entre pods usa mTLS automáticamente. Sin certificado válido = conexión rechazada. Auditoría completa de quién llamó a quién.</div>
@@ -187,13 +188,13 @@
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">30</span><span class="lesson-mod">M5 · API Gateway y Seguridad</span></div>
       <h2 class="lesson-title">Service Mesh con Istio</h2>
-      <p class="lesson-sub">Un Service Mesh gestiona la comunicación entre microservicios a nivel de infraestructura: mTLS, observabilidad, traffic management y políticas de seguridad, sin modificar el código de los servicios. Istio usa Envoy como sidecar proxy.</p>
+      <p class="lesson-sub">Un Service Mesh gestiona la comunicación entre microservicios a nivel de infraestructura: mTLS, observabilidad, traffic management y políticas de seguridad, sin modificar el código de los servicios. Istio usa Envoy como sidecar o, en modo ambient (sin sidecars), un ztunnel por nodo más waypoint proxies opcionales para L7.</p>
     </div>
     <div class="theory-grid">
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-puzzle" aria-hidden="true"></i></div>
         <div class="tc-title">Control Plane vs Data Plane</div>
-        <div class="tc-body">Control plane (Istiod): configura y distribuye políticas a todos los proxies. Data plane (Envoy sidecars): intercepta y gestiona todo el tráfico de red del pod.</div>
+        <div class="tc-body">Control plane (Istiod): configura y distribuye políticas a todos los proxies. Data plane (sidecars Envoy, o ztunnel + waypoints en modo ambient): intercepta y gestiona el tráfico de red de los pods.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-signal" aria-hidden="true"></i></div>
@@ -208,10 +209,10 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-trend" aria-hidden="true"></i></div>
         <div class="tc-title">Observabilidad automática</div>
-        <div class="tc-body">Métricas HTTP (latencia, error rate, throughput) automáticas para cada servicio. Trazas distribuidas con Jaeger/Zipkin sin instrumentar el código. Golden signals out of the box.</div>
+        <div class="tc-body">Métricas HTTP (latencia, error rate, throughput) automáticas para cada servicio. Los proxies generan spans de cada salto, pero la aplicación sigue teniendo que propagar los headers de traza (<code>traceparent</code>, b3) para que la traza quede unida. Señales doradas listas de serie.</div>
       </div>
     </div>
-    <div class="info-box"><i class="ico ico-alert" aria-hidden="true"></i> Istio añade latencia (sidecar overhead ~1-3ms por hop) y complejidad operacional. Evalúa si necesitas sus capacidades o si Spring Cloud ya cubre tus necesidades antes de adoptarlo.</div>
+    <div class="info-box"><i class="ico ico-alert" aria-hidden="true"></i> Istio añade latencia (~1-3ms por salto con sidecars) y complejidad operacional; el modo ambient reduce buena parte de ese coste al eliminar los sidecars. Evalúa si necesitas sus capacidades o si Spring Cloud ya cubre tus necesidades antes de adoptarlo.</div>
   </div>
 
   <div class="quiz-section" id="eval-ms-m5" *ngIf="isEval">
@@ -232,28 +233,28 @@
 
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 2 de 20</div>
-      <div class="quiz-q">¿Por qué Spring Cloud Gateway usa Netty en lugar de un servidor Servlet (Tomcat)?</div>
+      <div class="quiz-q">Spring Cloud Gateway tiene una variante Server MVC (Servlet) y otra Server WebFlux (Netty). ¿Por qué elegir la variante WebFlux?</div>
       <div class="quiz-options" id="msm5q02">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q02',false)"><div class="quiz-letter">A</div> Porque Tomcat no soporta HTTPS en un gateway</div>
         <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm5q02',true)"><div class="quiz-letter">B</div> Netty es non-blocking y puede manejar miles de conexiones concurrentes con pocos threads, fundamental para un gateway que actúa como proxy de alto throughput</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q02',false)"><div class="quiz-letter">C</div> Netty tiene mejor soporte para Spring MVC annotations</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q02',false)"><div class="quiz-letter">D</div> Tomcat no permite configurar timeouts de conexión</div>
       </div>
-      <div class="quiz-feedback ok" id="msm5q02-ok">✓ Un gateway es I/O bound: recibe petición, la enruta, espera respuesta. Con Netty non-blocking: 1 thread puede manejar miles de conexiones esperando. Con Tomcat: 1 thread por conexión, se agota pronto.</div>
-      <div class="quiz-feedback fail" id="msm5q02-fail">✗ Gateway pattern: alta concurrencia, mayormente I/O waiting. Netty event loop: N threads manejan miles de conexiones async. Servlet thread-per-request: 200 threads = 200 conexiones máx simultáneas.</div>
+      <div class="quiz-feedback ok" id="msm5q02-ok">✓ Un gateway está limitado por E/S: recibe la petición, la enruta y espera respuesta. Con Netty no bloqueante, pocos hilos atienden miles de conexiones en espera. La variante MVC con hilos virtuales también es válida si tu equipo prefiere código imperativo.</div>
+      <div class="quiz-feedback fail" id="msm5q02-fail">✗ Gateway pattern: alta concurrencia, mayormente I/O waiting. Netty event loop: N hilos manejan miles de conexiones asíncronas. Servlet clásico con hilos de plataforma: 200 hilos = 200 peticiones simultáneas (los hilos virtuales mitigan ese límite en la variante MVC).</div>
     </div>
 
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Cuál es el flujo correcto de validación JWT centralizada en el gateway?</div>
       <div class="quiz-options" id="msm5q03">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q03',false)"><div class="quiz-letter">A</div> El gateway reenvía el JWT a cada servicio para que lo valide individualmente</div>
-        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm5q03',true)"><div class="quiz-letter">B</div> Gateway valida el JWT, extrae claims y los propaga como headers internos. Los servicios downstream confían en los headers X-User-Id y X-Roles sin re-validar el token</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q03',false)"><div class="quiz-letter">A</div> El gateway valida el JWT y propaga X-User-Id y X-Roles; los servicios confían en esos headers sin validar nada más</div>
+        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm5q03',true)"><div class="quiz-letter">B</div> El gateway valida el JWT y lo reenvía con TokenRelay; cada servicio, configurado como resource server, vuelve a validar el token y autoriza con sus claims</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q03',false)"><div class="quiz-letter">C</div> El gateway almacena el JWT en Redis y cada servicio consulta Redis</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q03',false)"><div class="quiz-letter">D</div> El gateway convierte el JWT a una cookie de sesión para los servicios internos</div>
       </div>
-      <div class="quiz-feedback ok" id="msm5q03-ok">✓ Gateway: valida firma JWT → extrae sub, roles → añade X-User-Id, X-Roles headers → enruta al servicio. Servicio: lee X-User-Id del header, confía en él (solo tráfico del gateway llega al servicio).</div>
-      <div class="quiz-feedback fail" id="msm5q03-fail">✗ Flujo: JWT validado en gateway → claims extraídos → propagados como headers confiables. Servicios internos no son accesibles desde internet, solo del gateway. Headers internos = trusted context.</div>
+      <div class="quiz-feedback ok" id="msm5q03-ok">✓ Gateway: rechaza pronto los tokens inválidos y reenvía el JWT (TokenRelay). Servicio: valida de nuevo firma y claims como resource server. Si un atacante llega a la red interna, no le basta con fabricar un header X-User-Id: Zero Trust.</div>
+      <div class="quiz-feedback fail" id="msm5q03-fail">✗ Confiar solo en headers internos contradice Zero Trust: cualquiera dentro de la red podría falsificarlos. Lo correcto: el gateway valida y reenvía el JWT (TokenRelay) y cada servicio lo revalida como resource server.</div>
     </div>
 
     <div class="quiz-box">
@@ -378,12 +379,12 @@
       <div class="quiz-q">¿Qué riesgo existe si los microservicios internos son accesibles directamente desde internet (sin pasar por el gateway)?</div>
       <div class="quiz-options" id="msm5q13">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q13',false)"><div class="quiz-letter">A</div> Que los servicios respondan más lento por la sobrecarga de conexiones</div>
-        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm5q13',true)"><div class="quiz-letter">B</div> Se bypasean todos los controles del gateway (autenticación, rate limiting, WAF) y se exponen servicios que pueden tener vulnerabilidades asumiendo que el tráfico es de confianza</div>
+        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm5q13',true)"><div class="quiz-letter">B</div> Se eluden todos los controles del gateway (autenticación, rate limiting, WAF) y se exponen servicios que pueden tener vulnerabilidades asumiendo que el tráfico es de confianza</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q13',false)"><div class="quiz-letter">C</div> Los servicios consumen más CPU al manejar conexiones directas</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q13',false)"><div class="quiz-letter">D</div> Solo hay riesgo si el servicio maneja datos de tarjetas de crédito</div>
       </div>
-      <div class="quiz-feedback ok" id="msm5q13-ok">✓ Los servicios internos confían en headers como X-User-Id. Si son accesibles directamente, un atacante puede enviar X-User-Id: admin y obtener acceso total. El gateway es la última barrera de control.</div>
-      <div class="quiz-feedback fail" id="msm5q13-fail">✗ Servicios internos asumen tráfico confiable (X-User-Id headers son "verdad"). Expuestos a internet: attacker envía headers fabricados, bypasea auth, explota endpoints no endurecidos. Network policy en K8s para impedirlo.</div>
+      <div class="quiz-feedback ok" id="msm5q13-ok">✓ Si un servicio interno confiara en headers como X-User-Id y fuera accesible directamente, un atacante puede enviar X-User-Id: admin y obtener acceso total. El gateway es la última barrera de control.</div>
+      <div class="quiz-feedback fail" id="msm5q13-fail">✗ Servicios internos asumen tráfico confiable (X-User-Id headers son "verdad"). Expuestos a internet: un atacante envía headers fabricados, elude la autenticación y explota endpoints no endurecidos. Network policy en K8s para impedirlo.</div>
     </div>
 
     <div class="quiz-box">
@@ -447,7 +448,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q18',false)"><div class="quiz-letter">C</div> No puede funcionar con más de 100 microservicios simultáneamente</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm5q18',false)"><div class="quiz-letter">D</div> Solo soporta HTTP/1.1, no HTTP/2 ni gRPC</div>
       </div>
-      <div class="quiz-feedback ok" id="msm5q18-ok">✓ Cada llamada pasa por 2 sidecars (caller + callee). ~1-3ms adicionales. En microservicios con 10 hops, puede ser 20-30ms. Además: ~50-100MB RAM por pod extra. Evaluar si el beneficio justifica el costo.</div>
+      <div class="quiz-feedback ok" id="msm5q18-ok">✓ Cada llamada pasa por 2 sidecars (caller + callee). ~1-3ms adicionales. En microservicios con 10 hops, puede ser 20-30ms. Además: ~50-100MB RAM por pod extra. Evaluar si el beneficio justifica el costo; el modo ambient de Istio (sin sidecars) reduce buena parte de este overhead.</div>
       <div class="quiz-feedback fail" id="msm5q18-fail">✗ Sidecar overhead: latencia adicional por cada hop (ms), CPU/memoria extra por pod, complejidad del control plane (Istiod, cert management). Para servicios con latencia SLA estricto, esto importa.</div>
     </div>
 

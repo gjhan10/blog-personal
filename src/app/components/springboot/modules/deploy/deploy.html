@@ -53,8 +53,8 @@
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-search" aria-hidden="true"></i></div>
-        <div class="tc-title">layertools</div>
-        <div class="tc-body"><code>java -Djarmode=layertools -jar app.jar extract</code> — divide el jar en capas (dependencies, spring-boot-loader, application) para mejor cache de Docker.</div>
+        <div class="tc-title">Capas del jar (jarmode=tools)</div>
+        <div class="tc-body"><code>java -Djarmode=tools -jar app.jar extract --layers --launcher</code> — divide el jar en capas (dependencies, spring-boot-loader, snapshot-dependencies, application) para aprovechar mejor la caché de Docker. Sustituye a <code>-Djarmode=layertools</code>, obsoleto desde Boot 3.3.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-cpu" aria-hidden="true"></i></div>
@@ -64,21 +64,28 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-lock" aria-hidden="true"></i></div>
         <div class="tc-title">Distroless</div>
-        <div class="tc-body">Imagen <code>gcr.io/distroless/java21</code> — sin shell, sin package manager. Mínima superficie de ataque. Alternativa segura a <code>eclipse-temurin:21-jre-alpine</code>.</div>
+        <div class="tc-body">Imágenes <code>gcr.io/distroless/java…</code> (elige la variante de tu versión de Java): sin shell ni gestor de paquetes. Mínima superficie de ataque. Alternativa más segura a <code>eclipse-temurin:25-jre</code>.</div>
       </div>
     </div>
     <div class="code-anatomy">
-      <div class="anatomy-line"><span class="a-cm"># Dockerfile (multi-stage + layertools)</span></div>
-      <div class="anatomy-line"><span class="a-kw">FROM</span> <span class="a-type">eclipse-temurin:21-jdk-alpine</span> <span class="a-kw">AS</span> <span class="a-type">builder</span></div>
-      <div class="anatomy-line"><span class="a-kw">WORKDIR</span> /app</div>
-      <div class="anatomy-line"><span class="a-kw">COPY</span> target/*.jar app.jar</div>
-      <div class="anatomy-line"><span class="a-kw">RUN</span> java -Djarmode=layertools -jar app.jar extract</div>
+      <div class="anatomy-line"><span class="a-cm"># Dockerfile (multi-stage + capas)</span></div>
+      <div class="anatomy-line"><span class="a-cm"># Fase 1: compilar y extraer las capas</span></div>
+      <div class="anatomy-line"><span class="a-kw">FROM</span> <span class="a-type">eclipse-temurin:25-jdk</span> <span class="a-kw">AS</span> <span class="a-type">builder</span></div>
+      <div class="anatomy-line"><span class="a-kw">WORKDIR</span> /build</div>
+      <div class="anatomy-line"><span class="a-kw">COPY</span> mvnw pom.xml ./</div>
+      <div class="anatomy-line"><span class="a-kw">COPY</span> .mvn .mvn</div>
+      <div class="anatomy-line"><span class="a-kw">RUN</span> ./mvnw -q dependency:go-offline <span class="a-cm"># capa cacheada mientras no cambie el pom</span></div>
+      <div class="anatomy-line"><span class="a-kw">COPY</span> src src</div>
+      <div class="anatomy-line"><span class="a-kw">RUN</span> ./mvnw -q package -DskipTests &amp;&amp; cp target/*.jar app.jar</div>
+      <div class="anatomy-line"><span class="a-kw">RUN</span> java -Djarmode=tools -jar app.jar extract --layers --launcher --destination extracted</div>
       <div class="anatomy-line"></div>
-      <div class="anatomy-line"><span class="a-kw">FROM</span> <span class="a-type">eclipse-temurin:21-jre-alpine</span></div>
+      <div class="anatomy-line"><span class="a-cm"># Fase 2: solo el JRE y las capas</span></div>
+      <div class="anatomy-line"><span class="a-kw">FROM</span> <span class="a-type">eclipse-temurin:25-jre</span></div>
       <div class="anatomy-line"><span class="a-kw">WORKDIR</span> /app</div>
-      <div class="anatomy-line"><span class="a-kw">COPY</span> --from=builder /app/dependencies/ ./</div>
-      <div class="anatomy-line"><span class="a-kw">COPY</span> --from=builder /app/spring-boot-loader/ ./</div>
-      <div class="anatomy-line"><span class="a-kw">COPY</span> --from=builder /app/application/ ./</div>
+      <div class="anatomy-line"><span class="a-kw">COPY</span> --from=builder /build/extracted/dependencies/ ./</div>
+      <div class="anatomy-line"><span class="a-kw">COPY</span> --from=builder /build/extracted/spring-boot-loader/ ./</div>
+      <div class="anatomy-line"><span class="a-kw">COPY</span> --from=builder /build/extracted/snapshot-dependencies/ ./</div>
+      <div class="anatomy-line"><span class="a-kw">COPY</span> --from=builder /build/extracted/application/ ./</div>
       <div class="anatomy-line"><span class="a-kw">EXPOSE</span> <span class="a-num">8080</span></div>
       <div class="anatomy-line"><span class="a-kw">ENTRYPOINT</span> [<span class="a-str">"java"</span>, <span class="a-str">"-XX:MaxRAMPercentage=75.0"</span>, <span class="a-str">"org.springframework.boot.loader.launch.JarLauncher"</span>]</div>
     </div>
@@ -99,7 +106,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-hourglass" aria-hidden="true"></i></div>
         <div class="tc-title">depends_on + healthcheck</div>
-        <div class="tc-body"><code>depends_on: db: condition: service_healthy</code> — espera a que el healthcheck del servicio <code>db</code> sea exitoso antes de arrancar el app.</div>
+        <div class="tc-body"><code>depends_on: db: condition: service_healthy</code> — espera a que el healthcheck del servicio <code>db</code> sea exitoso antes de arrancar la app.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-globe" aria-hidden="true"></i></div>
@@ -143,12 +150,12 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-activity" aria-hidden="true"></i></div>
         <div class="tc-title">Probes</div>
-        <div class="tc-body"><code>livenessProbe</code>: <code>/actuator/health/liveness</code>. <code>readinessProbe</code>: <code>/actuator/health/readiness</code>. Configurar <code>initialDelaySeconds</code> apropiado.</div>
+        <div class="tc-body"><code>livenessProbe</code>: <code>/actuator/health/liveness</code>. <code>readinessProbe</code>: <code>/actuator/health/readiness</code>. Para arranques lentos usa una <code>startupProbe</code>: mientras no pase, Kubernetes no evalúa las otras dos, y evitas depender de un <code>initialDelaySeconds</code> adivinado.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-trend" aria-hidden="true"></i></div>
         <div class="tc-title">HPA</div>
-        <div class="tc-body">HorizontalPodAutoscaler escala réplicas según CPU/memoria o métricas custom. Requiere metrics-server instalado en el cluster.</div>
+        <div class="tc-body">HorizontalPodAutoscaler escala réplicas según CPU/memoria o métricas personalizadas. Requiere metrics-server instalado en el clúster. El escalado de varios servicios se trata a fondo en el curso de Microservicios.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-lock" aria-hidden="true"></i></div>
@@ -157,13 +164,16 @@
       </div>
     </div>
     <div class="code-anatomy">
+      <div class="anatomy-line"><span class="a-kw">startupProbe</span><span class="a-cm">:</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">httpGet</span><span class="a-cm">: {{ '{' }}</span><span class="a-kw">path</span><span class="a-cm">: </span><span class="a-str">/actuator/health/liveness</span><span class="a-cm">, </span><span class="a-kw">port</span><span class="a-cm">: </span><span class="a-num">8080</span><span class="a-cm"> {{ '}' }}</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">failureThreshold</span><span class="a-cm">: </span><span class="a-num">30</span> <span class="a-cm"># hasta 30 × 5 s para arrancar</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">periodSeconds</span><span class="a-cm">: </span><span class="a-num">5</span></div>
       <div class="anatomy-line"><span class="a-kw">livenessProbe</span><span class="a-cm">:</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">httpGet</span><span class="a-cm">: {{ '{' }}</span><span class="a-kw">path</span><span class="a-cm">: </span><span class="a-str">/actuator/health/liveness</span><span class="a-cm">, </span><span class="a-kw">port</span><span class="a-cm">: </span><span class="a-num">8080</span><span class="a-cm"> {{ '}' }}</span></div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">initialDelaySeconds</span><span class="a-cm">: </span><span class="a-num">30</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">periodSeconds</span><span class="a-cm">: </span><span class="a-num">10</span></div>
       <div class="anatomy-line"><span class="a-kw">readinessProbe</span><span class="a-cm">:</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">httpGet</span><span class="a-cm">: {{ '{' }}</span><span class="a-kw">path</span><span class="a-cm">: </span><span class="a-str">/actuator/health/readiness</span><span class="a-cm">, </span><span class="a-kw">port</span><span class="a-cm">: </span><span class="a-num">8080</span><span class="a-cm"> {{ '}' }}</span></div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">initialDelaySeconds</span><span class="a-cm">: </span><span class="a-num">15</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">periodSeconds</span><span class="a-cm">: </span><span class="a-num">5</span></div>
     </div>
     <div class="warn-box">Liveness y Readiness son probes distintas — no uses la misma URL. Un fallo en liveness reinicia el pod; en readiness solo lo saca del servicio.</div>
   </div>
@@ -188,7 +198,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-key" aria-hidden="true"></i></div>
         <div class="tc-title">Secrets</div>
-        <div class="tc-body">Guarda credentials en <em>Settings → Secrets</em>. Accede con <code>${{ '{{' }} secrets.DOCKER_PASSWORD {{ '}}' }}</code> — sintaxis de expresión de GitHub Actions. Nunca hardcodees credenciales en el workflow.</div>
+        <div class="tc-body">Guarda las credenciales en <em>Settings → Secrets</em>. Accede con <code>${{ '{{' }} secrets.DOCKER_PASSWORD {{ '}}' }}</code> — sintaxis de expresión de GitHub Actions. Nunca hardcodees credenciales en el workflow.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-refresh" aria-hidden="true"></i></div>
@@ -203,10 +213,12 @@
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">steps</span><span class="a-cm">:</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">- uses: </span><span class="a-str">actions/checkout@v4</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">- uses: </span><span class="a-str">actions/setup-java@v4</span></div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">with</span><span class="a-cm">: {{ '{' }}</span><span class="a-kw">java-version</span><span class="a-cm">: </span><span class="a-str">'21'</span><span class="a-cm">, </span><span class="a-kw">distribution</span><span class="a-cm">: </span><span class="a-str">'temurin'</span><span class="a-cm">, </span><span class="a-kw">cache</span><span class="a-cm">: </span><span class="a-str">'maven'</span><span class="a-cm"> {{ '}' }}</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">with</span><span class="a-cm">: {{ '{' }}</span><span class="a-kw">java-version</span><span class="a-cm">: </span><span class="a-str">'25'</span><span class="a-cm">, </span><span class="a-kw">distribution</span><span class="a-cm">: </span><span class="a-str">'temurin'</span><span class="a-cm">, </span><span class="a-kw">cache</span><span class="a-cm">: </span><span class="a-str">'maven'</span><span class="a-cm"> {{ '}' }}</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">- run: </span><span class="a-str">mvn verify</span></div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">- uses: </span><span class="a-str">docker/build-push-action@v5</span></div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">with</span><span class="a-cm">: {{ '{' }}</span><span class="a-kw">push</span><span class="a-cm">: </span><span class="a-kw">true</span><span class="a-cm">, </span><span class="a-kw">tags</span><span class="a-cm">: </span><span class="a-str">app:{{ '${' + '{' }} github.sha {{ '}' + '}' }}</span><span class="a-cm"> {{ '}' }}</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">- uses: </span><span class="a-str">docker/login-action@v3</span> <span class="a-cm"># sin login, push: true falla</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">with</span><span class="a-cm">: {{ '{' }}</span><span class="a-kw">username</span><span class="a-cm">: </span><span class="a-str">{{ '${' + '{' }} secrets.DOCKER_USERNAME {{ '}' + '}' }}</span><span class="a-cm">, </span><span class="a-kw">password</span><span class="a-cm">: </span><span class="a-str">{{ '${' + '{' }} secrets.DOCKER_PASSWORD {{ '}' + '}' }}</span><span class="a-cm"> {{ '}' }}</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-cm">- uses: </span><span class="a-str">docker/build-push-action@v6</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">with</span><span class="a-cm">: {{ '{' }}</span><span class="a-kw">push</span><span class="a-cm">: </span><span class="a-kw">true</span><span class="a-cm">, </span><span class="a-kw">tags</span><span class="a-cm">: </span><span class="a-str">usuario/app:{{ '${' + '{' }} github.sha {{ '}' + '}' }}</span><span class="a-cm"> {{ '}' }}</span></div>
     </div>
     <div class="info-box">Usa <code>mvn verify</code> en lugar de <code>mvn package</code> para ejecutar los tests de integración también en el pipeline.</div>
   </div>
@@ -215,20 +227,20 @@
     <div class="quiz-title">Evaluación — Módulo 8</div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q01</div>
-      <div class="quiz-q">¿En qué orden Spring Boot resuelve los profiles activos?</div>
+      <div class="quiz-label">Pregunta 1 de 20</div>
+      <div class="quiz-q">Con el perfil <code>prod</code> activo, una propiedad está definida en <code>application.yml</code> y también en <code>application-prod.yml</code>. ¿Qué valor se usa?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q01',false)"><span class="quiz-letter">A</span> properties → variable de entorno → JVM argument</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q01',true)"><span class="quiz-letter">B</span> JVM argument (-D) > variable de entorno > application.properties (mayor precedencia gana)</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q01',false)"><span class="quiz-letter">C</span> Siempre usa el valor en application.properties</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q01',false)"><span class="quiz-letter">D</span> application-{{ '{' }}profile{{ '}' }}.yml tiene máxima precedencia</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q01',false)"><span class="quiz-letter">A</span> El de <code>application.yml</code>, porque es el archivo base</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q01',true)"><span class="quiz-letter">B</span> El de <code>application-prod.yml</code>: las propiedades del perfil activo sobrescriben las del archivo base</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q01',false)"><span class="quiz-letter">C</span> Spring falla al arrancar por propiedad duplicada</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q01',false)"><span class="quiz-letter">D</span> Se concatenan ambos valores</div>
       </div>
-      <div class="quiz-feedback ok" id="em8q01-ok">Correcto — los argumentos JVM y variables de entorno tienen mayor precedencia que application.properties.</div>
-      <div class="quiz-feedback fail" id="em8q01-fail">Incorrecto — los argumentos JVM (-Dspring.profiles.active) tienen mayor precedencia que las variables de entorno y las properties.</div>
+      <div class="quiz-feedback ok" id="em8q01-ok">Correcto — los archivos de perfil se cargan después del base y sus valores ganan. Por eso application.yml guarda lo común y application-prod.yml solo lo que cambia en producción.</div>
+      <div class="quiz-feedback fail" id="em8q01-fail">Incorrecto — application-{{ '{' }}profile{{ '}' }}.yml sobrescribe las propiedades de application.yml cuando ese perfil está activo.</div>
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q02</div>
+      <div class="quiz-label">Pregunta 2 de 20</div>
       <div class="quiz-q">¿Para qué sirve <code>spring.config.import</code> en Spring Boot 2.4+?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q02',true)"><span class="quiz-letter">A</span> Importar configuración adicional desde archivos externos, Config Server o Kubernetes ConfigMap</div>
@@ -241,7 +253,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q03</div>
+      <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Qué ventaja principal ofrece el multi-stage Dockerfile para Spring Boot?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q03',false)"><span class="quiz-letter">A</span> Reduce el tiempo de compilación</div>
@@ -254,7 +266,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q04</div>
+      <div class="quiz-label">Pregunta 4 de 20</div>
       <div class="quiz-q">¿Qué hace <code>-XX:MaxRAMPercentage=75.0</code> en un contenedor Docker?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q04',false)"><span class="quiz-letter">A</span> Limita la CPU del contenedor al 75%</div>
@@ -267,7 +279,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q05</div>
+      <div class="quiz-label">Pregunta 5 de 20</div>
       <div class="quiz-q">¿Qué son las imágenes Distroless y cuál es su principal beneficio?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q05',false)"><span class="quiz-letter">A</span> Imágenes basadas en Alpine con el shell eliminado manualmente</div>
@@ -280,7 +292,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q06</div>
+      <div class="quiz-label">Pregunta 6 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre <code>docker-compose</code> (v1) y <code>docker compose</code> (v2)?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q06',false)"><span class="quiz-letter">A</span> No hay diferencia funcional</div>
@@ -293,7 +305,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q07</div>
+      <div class="quiz-label">Pregunta 7 de 20</div>
       <div class="quiz-q">¿Qué hace <code>depends_on: db: condition: service_healthy</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q07',false)"><span class="quiz-letter">A</span> Solo espera a que el contenedor db esté iniciado (running)</div>
@@ -306,7 +318,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q08</div>
+      <div class="quiz-label">Pregunta 8 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre RollingUpdate y Recreate en un Deployment de Kubernetes?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q08',true)"><span class="quiz-letter">A</span> RollingUpdate reemplaza pods gradualmente sin downtime; Recreate mata todos y luego crea nuevos (downtime)</div>
@@ -319,7 +331,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q09</div>
+      <div class="quiz-label">Pregunta 9 de 20</div>
       <div class="quiz-q">¿Los Kubernetes Secrets están encriptados en etcd por defecto?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q09',false)"><span class="quiz-letter">A</span> Sí, AES-256 por defecto</div>
@@ -332,7 +344,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q10</div>
+      <div class="quiz-label">Pregunta 10 de 20</div>
       <div class="quiz-q">¿Por qué usar <code>livenessProbe</code> y <code>readinessProbe</code> diferentes en Kubernetes?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q10',false)"><span class="quiz-letter">A</span> Es solo una buena práctica pero puede usarse la misma URL</div>
@@ -345,7 +357,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q11</div>
+      <div class="quiz-label">Pregunta 11 de 20</div>
       <div class="quiz-q">¿Qué es el HPA en Kubernetes?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q11',false)"><span class="quiz-letter">A</span> High Performance Application — etiqueta de calidad</div>
@@ -358,20 +370,20 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q12</div>
-      <div class="quiz-q">¿Qué hace <code>server.shutdown=graceful</code> en Spring Boot?</div>
+      <div class="quiz-label">Pregunta 12 de 20</div>
+      <div class="quiz-q">¿Qué hace el apagado ordenado (<code>server.shutdown=graceful</code>) en Spring Boot?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q12',false)"><span class="quiz-letter">A</span> Desactiva el endpoint /actuator/shutdown</div>
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q12',true)"><span class="quiz-letter">B</span> Al recibir SIGTERM, espera a que terminen las requests activas antes de cerrar (configurable con timeout)</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q12',false)"><span class="quiz-letter">C</span> Cierra la app inmediatamente al recibir SIGTERM</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q12',false)"><span class="quiz-letter">D</span> Solo afecta a aplicaciones reactive (WebFlux)</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q12',false)"><span class="quiz-letter">D</span> Solo afecta a aplicaciones reactivas (WebFlux)</div>
       </div>
-      <div class="quiz-feedback ok" id="em8q12-ok">Correcto — el timeout se configura con <code>spring.lifecycle.timeout-per-shutdown-phase</code> (por defecto 30s).</div>
-      <div class="quiz-feedback fail" id="em8q12-fail">Incorrecto — graceful shutdown espera a que las requests en curso finalicen antes de cerrar la app.</div>
+      <div class="quiz-feedback ok" id="em8q12-ok">Correcto — desde Spring Boot 3.4 es el comportamiento por defecto (para desactivarlo: <code>server.shutdown=immediate</code>). El timeout se configura con <code>spring.lifecycle.timeout-per-shutdown-phase</code> (por defecto 30 s).</div>
+      <div class="quiz-feedback fail" id="em8q12-fail">Incorrecto — el apagado ordenado, activo por defecto desde Boot 3.4, deja de aceptar peticiones nuevas y espera a que terminen las que están en curso antes de cerrar la app.</div>
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q13</div>
+      <div class="quiz-label">Pregunta 13 de 20</div>
       <div class="quiz-q">¿Para qué sirve la opción <code>cache: 'maven'</code> en <code>actions/setup-java</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q13',true)"><span class="quiz-letter">A</span> Cachea automáticamente <code>~/.m2/repository</code> entre ejecuciones del workflow para builds más rápidos</div>
@@ -384,7 +396,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q14</div>
+      <div class="quiz-label">Pregunta 14 de 20</div>
       <div class="quiz-q">¿Cuándo usarías la estrategia Recreate en lugar de RollingUpdate en Kubernetes?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q14',false)"><span class="quiz-letter">A</span> Siempre que quieras zero-downtime deployment</div>
@@ -397,7 +409,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q15</div>
+      <div class="quiz-label">Pregunta 15 de 20</div>
       <div class="quiz-q">¿Qué ventaja tiene Spring Boot Buildpacks (<code>./mvnw spring-boot:build-image</code>) vs Dockerfile manual?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q15',false)"><span class="quiz-letter">A</span> Produce imágenes más pequeñas siempre</div>
@@ -410,7 +422,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q16</div>
+      <div class="quiz-label">Pregunta 16 de 20</div>
       <div class="quiz-q">¿Cómo accedes a un secreto de GitHub Actions en un step del workflow?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q16',false)"><span class="quiz-letter">A</span> <code>env.DOCKER_PASSWORD</code></div>
@@ -423,7 +435,7 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q17</div>
+      <div class="quiz-label">Pregunta 17 de 20</div>
       <div class="quiz-q">¿Qué hace GraalVM Native Image para Spring Boot?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q17',false)"><span class="quiz-letter">A</span> Optimiza el bytecode JVM como JIT avanzado</div>
@@ -436,33 +448,33 @@
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q18</div>
-      <div class="quiz-q">¿Qué es <code>layertools</code> en el plugin de Spring Boot Maven?</div>
+      <div class="quiz-label">Pregunta 18 de 20</div>
+      <div class="quiz-q">¿Para qué sirve <code>java -Djarmode=tools -jar app.jar extract --layers --launcher</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q18',false)"><span class="quiz-letter">A</span> Herramienta para analizar vulnerabilidades en dependencias</div>
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q18',true)"><span class="quiz-letter">B</span> Divide el fat jar en capas (dependencies/loader/application) para optimizar capas Docker</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q18',false)"><span class="quiz-letter">C</span> Gestiona perfiles de configuración por capas</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q18',false)"><span class="quiz-letter">D</span> Comprime las clases del artefacto para reducir tamaño</div>
       </div>
-      <div class="quiz-feedback ok" id="em8q18-ok">Correcto — las dependencias (cambian poco) quedan en capas Docker diferentes a la app (cambia frecuente) — mejor cache.</div>
-      <div class="quiz-feedback fail" id="em8q18-fail">Incorrecto — layertools extrae el jar en capas para aprovechar el cache de Docker de forma óptima.</div>
+      <div class="quiz-feedback ok" id="em8q18-ok">Correcto — las dependencias (cambian poco) quedan en capas Docker distintas a la de la app (cambia a menudo), así se reutiliza la caché. Sustituye al antiguo <code>-Djarmode=layertools</code>, obsoleto desde Boot 3.3.</div>
+      <div class="quiz-feedback fail" id="em8q18-fail">Incorrecto — el modo <code>tools</code> extrae el jar en capas para aprovechar la caché de Docker.</div>
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q19</div>
-      <div class="quiz-q">¿Qué es <code>@ConditionalOnProperty(havingValue="true")</code>?</div>
+      <div class="quiz-label">Pregunta 19 de 20</div>
+      <div class="quiz-q">¿Para qué sirve una <code>startupProbe</code> en Kubernetes?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q19',false)"><span class="quiz-letter">A</span> Activa el bean solo si la propiedad tiene cualquier valor</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q19',true)"><span class="quiz-letter">B</span> Activa el bean solo si la propiedad tiene exactamente el valor "true"</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q19',false)"><span class="quiz-letter">C</span> Es equivalente a <code>@Profile</code></div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q19',false)"><span class="quiz-letter">D</span> Activa el bean si la propiedad no existe</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q19',false)"><span class="quiz-letter">A</span> Arranca el pod automáticamente cuando llega tráfico</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q19',true)"><span class="quiz-letter">B</span> Da margen a las aplicaciones de arranque lento: mientras no pasa, Kubernetes no ejecuta las probes de liveness y readiness</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q19',false)"><span class="quiz-letter">C</span> Sustituye a la readinessProbe una vez arrancada la app</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q19',false)"><span class="quiz-letter">D</span> Mide el tiempo de arranque para el HPA</div>
       </div>
-      <div class="quiz-feedback ok" id="em8q19-ok">Correcto — sin <code>matchIfMissing</code>, si la propiedad no existe el bean no se crea.</div>
-      <div class="quiz-feedback fail" id="em8q19-fail">Incorrecto — <code>havingValue="true"</code> requiere que la propiedad tenga exactamente ese valor.</div>
+      <div class="quiz-feedback ok" id="em8q19-ok">Correcto — con failureThreshold × periodSeconds defines el tiempo máximo de arranque. Así la liveness no reinicia un pod que solo está tardando en levantar el contexto de Spring.</div>
+      <div class="quiz-feedback fail" id="em8q19-fail">Incorrecto — la startupProbe protege el arranque: hasta que tiene éxito, liveness y readiness no se evalúan, y evitas reinicios en bucle de apps que tardan en arrancar.</div>
     </div>
 
     <div class="quiz-box">
-      <div class="quiz-label">em8q20</div>
+      <div class="quiz-label">Pregunta 20 de 20</div>
       <div class="quiz-q">¿Cuándo usar <code>mvn verify</code> en lugar de <code>mvn package</code> en CI?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q20',false)"><span class="quiz-letter">A</span> <code>mvn package</code> es siempre preferible en CI por ser más rápido</div>

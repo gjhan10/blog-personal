@@ -3,7 +3,7 @@
   <div class="lesson-card" *ngIf="globalLesson===37">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">38</span><span class="lesson-mod">Módulo 7 · Testing</span></div>
-      <h2 class="lesson-title">StepVerifier Avanzado</h2>
+      <h2 class="lesson-title">StepVerifier avanzado</h2>
       <p class="lesson-sub">Pruebas precisas de pipelines reactivos con tiempo virtual, secuencias y grabación.</p>
     </div>
     <div class="theory-grid">
@@ -20,7 +20,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-clipboard" aria-hidden="true"></i></div>
         <div class="tc-title">recordWith</div>
-        <div class="tc-body"><code>.recordWith(ArrayList::new).thenConsumeWhile(x -&gt; true).consumeRecordedWith(list -&gt; assertThat(list).containsExactly(...))</code>. Acumula elementos para assertions complejas.</div>
+        <div class="tc-body"><code>.recordWith(ArrayList::new).thenConsumeWhile(x -&gt; true).consumeRecordedWith(list -&gt; assertThat(list).containsExactly(...))</code>. Acumula elementos para aserciones complejas.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-hash" aria-hidden="true"></i></div>
@@ -37,7 +37,7 @@
       <div class="anatomy-line">&nbsp;&nbsp;.expectNextCount(3)</div>
       <div class="anatomy-line">&nbsp;&nbsp;.verifyComplete();</div>
       <div class="anatomy-line"></div>
-      <div class="anatomy-line"><span class="a-cm">// recordWith para assertions sobre la colección</span></div>
+      <div class="anatomy-line"><span class="a-cm">// recordWith para aserciones sobre la colección</span></div>
       <div class="anatomy-line"><span class="a-type">StepVerifier</span>.create(service.getAll())</div>
       <div class="anatomy-line">&nbsp;&nbsp;.recordWith(<span class="a-type">ArrayList</span>::<span class="a-kw">new</span>)</div>
       <div class="anatomy-line">&nbsp;&nbsp;.thenConsumeWhile(p -&gt; <span class="a-kw">true</span>)</div>
@@ -92,7 +92,7 @@
   <div class="lesson-card" *ngIf="globalLesson===39">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">40</span><span class="lesson-mod">Módulo 7 · Testing</span></div>
-      <h2 class="lesson-title">@WebFluxTest y Mocking</h2>
+      <h2 class="lesson-title">@WebFluxTest y mocking</h2>
       <p class="lesson-sub">Tests unitarios de controladores WebFlux con contexto reducido y mocks reactivos.</p>
     </div>
     <div class="theory-grid">
@@ -103,8 +103,8 @@
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-users" aria-hidden="true"></i></div>
-        <div class="tc-title">@MockBean</div>
-        <div class="tc-body">Crea un mock de Mockito y lo registra en el contexto de Spring. Los mocks de servicios deben devolver Mono/Flux: <code>when(service.find(1L)).thenReturn(Mono.just(product))</code>.</div>
+        <div class="tc-title">&#64;MockitoBean</div>
+        <div class="tc-body">Crea un mock de Mockito y lo registra en el contexto de Spring (paquete <code>org.springframework.test.context.bean.override.mockito</code>). Sustituye a &#64;MockBean, deprecado en Boot 3.4 y eliminado en Boot 4. Los mocks de servicios deben devolver Mono/Flux: <code>when(service.find(1L)).thenReturn(Mono.just(product))</code>.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-ban" aria-hidden="true"></i></div>
@@ -122,7 +122,7 @@
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">ProductControllerTest</span> {{ '{' }}</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@Autowired</span> <span class="a-type">WebTestClient</span> client;</div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@MockBean</span> <span class="a-type">ProductService</span> service;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">&#64;MockitoBean</span> <span class="a-type">ProductService</span> service;</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@Test</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">void</span> returns404WhenNotFound() {{ '{' }}</div>
@@ -136,10 +136,10 @@
   </div>
 
   <div class="quiz-section" *ngIf="isEval">
-    <div class="quiz-title">Evaluación — Módulo 7</div>
+    <div class="quiz-title">Evaluación · Módulo 7</div>
 
     <div class="quiz-box" id="wf7q01">
-      <div class="quiz-label">wf7q01</div>
+      <div class="quiz-label">Pregunta 1 de 20</div>
       <div class="quiz-q">¿Por qué <code>withVirtualTime()</code> recibe un Supplier y no directamente el Publisher?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q01',true)"><span class="quiz-letter">A</span> Para que la suscripción ocurra después de instalar el VirtualTimeScheduler, interceptando Flux.interval</div>
@@ -152,7 +152,7 @@
     </div>
 
     <div class="quiz-box" id="wf7q02">
-      <div class="quiz-label">wf7q02</div>
+      <div class="quiz-label">Pregunta 2 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre <code>WebTestClient</code> y <code>MockMvc</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q02',true)"><span class="quiz-letter">A</span> WebTestClient es reactivo y soporta Flux streaming; MockMvc es para Spring MVC bloqueante</div>
@@ -165,7 +165,7 @@
     </div>
 
     <div class="quiz-box" id="wf7q03">
-      <div class="quiz-label">wf7q03</div>
+      <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Qué carga @WebFluxTest comparado con @SpringBootTest?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q03',false)"><span class="quiz-letter">A</span> Lo mismo — @WebFluxTest es un alias de @SpringBootTest</div>
@@ -173,12 +173,12 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q03',false)"><span class="quiz-letter">C</span> Solo repositories y la base de datos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q03',false)"><span class="quiz-letter">D</span> El contexto completo pero sin servidor HTTP real</div>
       </div>
-      <div class="quiz-feedback ok" id="wf7q03-ok">Correcto — @WebFluxTest hace slice testing: solo la capa web. Los services y repositories deben mockearse con @MockBean.</div>
+      <div class="quiz-feedback ok" id="wf7q03-ok">Correcto — @WebFluxTest hace slice testing: solo la capa web. Los services y repositories deben mockearse con &#64;MockitoBean.</div>
       <div class="quiz-feedback fail" id="wf7q03-fail">Incorrecto — @WebFluxTest es un test slice que carga solo la capa web. @SpringBootTest carga el contexto completo.</div>
     </div>
 
     <div class="quiz-box" id="wf7q04">
-      <div class="quiz-label">wf7q04</div>
+      <div class="quiz-label">Pregunta 4 de 20</div>
       <div class="quiz-q">¿Cómo simular un Mono que lanza error en un mock de Mockito?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q04',false)"><span class="quiz-letter">A</span> when(service.find(1L)).thenThrow(new RuntimeException())</div>
@@ -191,23 +191,23 @@
     </div>
 
     <div class="quiz-box" id="wf7q05">
-      <div class="quiz-label">wf7q05</div>
+      <div class="quiz-label">Pregunta 5 de 20</div>
       <div class="quiz-q">¿Qué hace <code>.consumeWith()</code> en WebTestClient?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q05',true)"><span class="quiz-letter">A</span> Permite assertions personalizadas sobre el EntityExchangeResult (body, status, headers)</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q05',true)"><span class="quiz-letter">A</span> Permite aserciones personalizadas sobre el EntityExchangeResult (body, status, headers)</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q05',false)"><span class="quiz-letter">B</span> Consume el Flux de respuesta completo en una lista</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q05',false)"><span class="quiz-letter">C</span> Solo verifica que el body no sea null</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q05',false)"><span class="quiz-letter">D</span> Deserializa el body como String</div>
       </div>
-      <div class="quiz-feedback ok" id="wf7q05-ok">Correcto — consumeWith acepta un Consumer&lt;EntityExchangeResult&gt; para assertions complejas sobre la respuesta completa.</div>
-      <div class="quiz-feedback fail" id="wf7q05-fail">Incorrecto — consumeWith permite un Consumer&lt;EntityExchangeResult&lt;T&gt;&gt; para assertions complejas personalizadas.</div>
+      <div class="quiz-feedback ok" id="wf7q05-ok">Correcto — consumeWith acepta un Consumer&lt;EntityExchangeResult&gt; para aserciones complejas sobre la respuesta completa.</div>
+      <div class="quiz-feedback fail" id="wf7q05-fail">Incorrecto — consumeWith permite un Consumer&lt;EntityExchangeResult&lt;T&gt;&gt; para aserciones complejas personalizadas.</div>
     </div>
 
     <div class="quiz-box" id="wf7q06">
-      <div class="quiz-label">wf7q06</div>
+      <div class="quiz-label">Pregunta 6 de 20</div>
       <div class="quiz-q">¿Cómo testear un endpoint SSE (Server-Sent Events) con WebTestClient?</div>
       <div class="quiz-options">
-        <div class="quiz.opt" (click)="answer($event.currentTarget,'wf7q06',false)"><span class="quiz-letter">A</span> No es posible — WebTestClient no soporta SSE</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q06',false)"><span class="quiz-letter">A</span> No es posible — WebTestClient no soporta SSE</div>
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q06',true)"><span class="quiz-letter">B</span> Con .accept(TEXT_EVENT_STREAM) y .returnResult(Type.class).getResponseBody() retornando un Flux</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q06',false)"><span class="quiz-letter">C</span> Solo con bindToServer() apuntando a un servidor real</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q06',false)"><span class="quiz-letter">D</span> Con .expectBodyList() limitado a 100 eventos</div>
@@ -217,23 +217,23 @@
     </div>
 
     <div class="quiz-box" id="wf7q07">
-      <div class="quiz-label">wf7q07</div>
+      <div class="quiz-label">Pregunta 7 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre <code>verifyComplete()</code> y <code>verify()</code> en StepVerifier?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q07',false)"><span class="quiz-letter">A</span> verifyComplete() es para Mono; verify() es para Flux</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q07',true)"><span class="quiz-letter">B</span> verifyComplete() verifica que el stream terminó con onComplete; verify() verifica sin verificar el tipo de terminación</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q07',true)"><span class="quiz-letter">B</span> verifyComplete() es un atajo de expectComplete().verify(); verify() ejecuta el escenario con la señal terminal ya declarada (expectComplete, expectError, thenCancel…)</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q07',false)"><span class="quiz-letter">C</span> verify() bloquea el thread; verifyComplete() no</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q07',false)"><span class="quiz-letter">D</span> Son equivalentes</div>
       </div>
-      <div class="quiz-feedback ok" id="wf7q07-ok">Correcto — verifyComplete() espera señal onComplete; verifyError() espera onError; verify() solo verifica que hay alguna señal de terminación.</div>
-      <div class="quiz-feedback fail" id="wf7q07-fail">Incorrecto — verifyComplete() verifica señal onComplete; verifyError() verifica onError; verify() acepta cualquier señal terminal.</div>
+      <div class="quiz-feedback ok" id="wf7q07-ok">Correcto — verifyComplete() equivale a expectComplete().verify() y verifyError() a expectError().verify(). verify() lanza la verificación de la señal terminal que ya declaraste.</div>
+      <div class="quiz-feedback fail" id="wf7q07-fail">Incorrecto — verifyComplete() es el atajo de expectComplete().verify(); con verify() la señal terminal esperada se declara antes (expectComplete, expectError, thenCancel…).</div>
     </div>
 
     <div class="quiz-box" id="wf7q08">
-      <div class="quiz-label">wf7q08</div>
+      <div class="quiz-label">Pregunta 8 de 20</div>
       <div class="quiz-q">¿Qué hace <code>StepVerifier.setDefaultTimeout(Duration.ofSeconds(5))</code>?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q08',true)"><span class="quiz-letter">A</span> Establece el timeout máximo para todas las verificaciones en la clase de test si el publisher no termina</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q08',true)"><span class="quiz-letter">A</span> Establece un timeout por defecto para todos los StepVerifier de la JVM, por si el publisher no termina (se restablece con resetDefaultTimeout())</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q08',false)"><span class="quiz-letter">B</span> Configura thenAwait(5s) automáticamente</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q08',false)"><span class="quiz-letter">C</span> Solo aplica a withVirtualTime</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q08',false)"><span class="quiz-letter">D</span> Equivale a .verify(Duration.ofSeconds(5))</div>
@@ -243,7 +243,7 @@
     </div>
 
     <div class="quiz-box" id="wf7q09">
-      <div class="quiz-label">wf7q09</div>
+      <div class="quiz-label">Pregunta 9 de 20</div>
       <div class="quiz-q">¿Qué es <code>.expectNextMatches(predicate)</code> en StepVerifier?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q09',true)"><span class="quiz-letter">A</span> Verifica que el siguiente elemento cumple un predicado personalizado</div>
@@ -256,20 +256,20 @@
     </div>
 
     <div class="quiz-box" id="wf7q10">
-      <div class="quiz-label">wf7q10</div>
-      <div class="quiz-q">¿Cuál es la diferencia entre <code>@Mock</code> y <code>@MockBean</code> en tests de Spring?</div>
+      <div class="quiz-label">Pregunta 10 de 20</div>
+      <div class="quiz-q">¿Cuál es la diferencia entre <code>&#64;Mock</code> y <code>&#64;MockitoBean</code> en tests de Spring?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q10',true)"><span class="quiz-letter">A</span> @Mock crea un mock de Mockito puro; @MockBean crea un mock y lo registra en el contexto de Spring</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q10',true)"><span class="quiz-letter">A</span> &#64;Mock crea un mock de Mockito puro; &#64;MockitoBean crea un mock y lo registra en el contexto de Spring</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q10',false)"><span class="quiz-letter">B</span> Son equivalentes con diferente import</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q10',false)"><span class="quiz-letter">C</span> @MockBean es para tests unitarios; @Mock es para integración</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q10',false)"><span class="quiz-letter">D</span> @Mock solo funciona con reactive; @MockBean con bloqueante</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q10',false)"><span class="quiz-letter">C</span> &#64;MockitoBean es para tests unitarios; &#64;Mock es para integración</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q10',false)"><span class="quiz-letter">D</span> &#64;Mock solo funciona con código reactivo; &#64;MockitoBean con bloqueante</div>
       </div>
-      <div class="quiz-feedback ok" id="wf7q10-ok">Correcto — @Mock es solo Mockito. @MockBean es Spring: crea el mock Y lo añade al ApplicationContext, reemplazando el bean existente.</div>
-      <div class="quiz-feedback fail" id="wf7q10-fail">Incorrecto — @Mock es puro Mockito (no Spring). @MockBean es Spring Boot: crea el mock y lo registra en el contexto de Spring.</div>
+      <div class="quiz-feedback ok" id="wf7q10-ok">Correcto — &#64;Mock es solo Mockito. &#64;MockitoBean (Spring Framework 6.2+, sustituye a &#64;MockBean) crea el mock y lo añade al ApplicationContext, reemplazando el bean existente.</div>
+      <div class="quiz-feedback fail" id="wf7q10-fail">Incorrecto — &#64;Mock es puro Mockito (no Spring). &#64;MockitoBean es de Spring: crea el mock y lo registra en el contexto de Spring.</div>
     </div>
 
     <div class="quiz-box" id="wf7q11">
-      <div class="quiz-label">wf7q11</div>
+      <div class="quiz-label">Pregunta 11 de 20</div>
       <div class="quiz-q">¿Cómo verificar que un Flux lanza un error del tipo específico con StepVerifier?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q11',false)"><span class="quiz-letter">A</span> .expectError() sin argumento</div>
@@ -282,7 +282,7 @@
     </div>
 
     <div class="quiz-box" id="wf7q12">
-      <div class="quiz-label">wf7q12</div>
+      <div class="quiz-label">Pregunta 12 de 20</div>
       <div class="quiz-q">¿Qué hace <code>.expectNoEvent(Duration.ofSeconds(1))</code> en StepVerifier?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q12',true)"><span class="quiz-letter">A</span> Verifica que no se emite ningún elemento en ese período (usando tiempo virtual)</div>
@@ -295,7 +295,7 @@
     </div>
 
     <div class="quiz-box" id="wf7q13">
-      <div class="quiz-label">wf7q13</div>
+      <div class="quiz-label">Pregunta 13 de 20</div>
       <div class="quiz-q">¿Qué es <code>bindToWebHandler()</code> en WebTestClient?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q13',false)"><span class="quiz-letter">A</span> Lo mismo que bindToController()</div>
@@ -308,7 +308,7 @@
     </div>
 
     <div class="quiz-box" id="wf7q14">
-      <div class="quiz-label">wf7q14</div>
+      <div class="quiz-label">Pregunta 14 de 20</div>
       <div class="quiz-q">¿Por qué NO se debe hacer <code>flux.subscribe(list::add)</code> en lugar de StepVerifier en tests?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q14',true)"><span class="quiz-letter">A</span> subscribe() es asíncrono — el test puede terminar antes de que el Flux emita, dando falsos positivos</div>
@@ -321,7 +321,7 @@
     </div>
 
     <div class="quiz-box" id="wf7q15">
-      <div class="quiz-label">wf7q15</div>
+      <div class="quiz-label">Pregunta 15 de 20</div>
       <div class="quiz-q">¿Cuál es la alternativa a <code>@WebFluxTest</code> para un test de integración completo?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q15',true)"><span class="quiz-letter">A</span> @SpringBootTest con webEnvironment = RANDOM_PORT o MOCK</div>
@@ -329,12 +329,12 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q15',false)"><span class="quiz-letter">C</span> @WebFluxTest(integration = true)</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q15',false)"><span class="quiz-letter">D</span> @SpringWebFluxTest</div>
       </div>
-      <div class="quiz-feedback ok" id="wf7q15-ok">Correcto — @SpringBootTest(webEnvironment = RANDOM_PORT) levanta el servidor completo. Con MOCK levanta un servidor mock con WebTestClient.</div>
+      <div class="quiz-feedback ok" id="wf7q15-ok">Correcto — @SpringBootTest(webEnvironment = RANDOM_PORT) levanta el servidor completo. Con MOCK no arranca servidor real. En Boot 4 añade &#64;AutoConfigureWebTestClient para inyectar WebTestClient.</div>
       <div class="quiz-feedback fail" id="wf7q15-fail">Incorrecto — la alternativa de integración completa es @SpringBootTest. @WebFluxTest es solo slice testing de la capa web.</div>
     </div>
 
     <div class="quiz-box" id="wf7q16">
-      <div class="quiz-label">wf7q16</div>
+      <div class="quiz-label">Pregunta 16 de 20</div>
       <div class="quiz-q">¿Para qué sirve <code>.expectNextSequence(Iterable)</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q16',true)"><span class="quiz-letter">A</span> Verifica los próximos N elementos del stream comparándolos con los elementos del Iterable en orden</div>
@@ -347,10 +347,10 @@
     </div>
 
     <div class="quiz-box" id="wf7q17">
-      <div class="quiz-label">wf7q17</div>
+      <div class="quiz-label">Pregunta 17 de 20</div>
       <div class="quiz-q">¿Qué retorna <code>WebTestClient.returnResult(Product.class).getResponseBody()</code>?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q17',true)"><span class="quiz-letter">A</span> FluxExchangeResult&lt;Product&gt; — útil para verificar streams con StepVerifier</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q17',true)"><span class="quiz-letter">A</span> Flux&lt;Product&gt; — útil para verificar streams con StepVerifier</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q17',false)"><span class="quiz-letter">B</span> List&lt;Product&gt; con todos los elementos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q17',false)"><span class="quiz-letter">C</span> Mono&lt;Product&gt;</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q17',false)"><span class="quiz-letter">D</span> ResponseEntity&lt;Product&gt;</div>
@@ -360,7 +360,7 @@
     </div>
 
     <div class="quiz-box" id="wf7q18">
-      <div class="quiz-label">wf7q18</div>
+      <div class="quiz-label">Pregunta 18 de 20</div>
       <div class="quiz-q">¿Qué hace <code>.mutateWith(mockJwt())</code> en WebTestClient?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q18',true)"><span class="quiz-letter">A</span> Simula un JWT válido en la petición para tests con seguridad habilitada</div>
@@ -373,7 +373,7 @@
     </div>
 
     <div class="quiz-box" id="wf7q19">
-      <div class="quiz-label">wf7q19</div>
+      <div class="quiz-label">Pregunta 19 de 20</div>
       <div class="quiz-q">¿Qué ocurre si no llamas a <code>.verify()</code> o <code>.verifyComplete()</code> al final de un StepVerifier?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q19',false)"><span class="quiz-letter">A</span> El test falla automáticamente</div>
@@ -386,16 +386,16 @@
     </div>
 
     <div class="quiz-box" id="wf7q20">
-      <div class="quiz-label">wf7q20</div>
+      <div class="quiz-label">Pregunta 20 de 20</div>
       <div class="quiz-q">¿Qué diferencia hay entre <code>expectBody()</code> y <code>expectBody(String.class)</code> en WebTestClient?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q20',true)"><span class="quiz-letter">A</span> expectBody() sin tipo opera sobre bytes (byte[]) y JSON raw; expectBody(Class) deserializa al tipo dado</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf7q20',true)"><span class="quiz-letter">A</span> expectBody() sin tipo opera sobre bytes (byte[]) y JSON en bruto; expectBody(Class) deserializa al tipo dado</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q20',false)"><span class="quiz-letter">B</span> Son equivalentes para respuestas JSON</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q20',false)"><span class="quiz-letter">C</span> expectBody(String.class) verifica Content-Type text/plain</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf7q20',false)"><span class="quiz-letter">D</span> expectBody() solo funciona para respuestas vacías</div>
       </div>
-      <div class="quiz-feedback ok" id="wf7q20-ok">Correcto — expectBody() retorna BodySpec&lt;byte[]&gt; para assertions raw y jsonPath. expectBody(T.class) deserializa y retorna BodySpec&lt;T&gt;.</div>
-      <div class="quiz-feedback fail" id="wf7q20-fail">Incorrecto — expectBody() sin clase trabaja con bytes/JSON raw y soporta jsonPath. expectBody(T.class) deserializa al objeto typed.</div>
+      <div class="quiz-feedback ok" id="wf7q20-ok">Correcto — expectBody() retorna BodySpec&lt;byte[]&gt; para aserciones sobre bytes y jsonPath. expectBody(T.class) deserializa y retorna BodySpec&lt;T&gt;.</div>
+      <div class="quiz-feedback fail" id="wf7q20-fail">Incorrecto — expectBody() sin clase trabaja con bytes/JSON en bruto y soporta jsonPath. expectBody(T.class) deserializa al objeto tipado.</div>
     </div>
 
   </div>

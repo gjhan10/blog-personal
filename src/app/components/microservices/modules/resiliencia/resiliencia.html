@@ -20,7 +20,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-dot" aria-hidden="true"></i></div>
         <div class="tc-title">Estado HALF_OPEN</div>
-        <div class="tc-body">Se permiten N llamadas de prueba. Si tienen éxito, el circuito cierra. Si fallan, vuelve a OPEN. Permite recuperación automática sin intervención manual.</div>
+        <div class="tc-body">Se permiten N llamadas de prueba y se evalúan con el mismo <code>failureRateThreshold</code>: si la tasa de fallos queda por debajo del umbral, el circuito cierra; si lo alcanza, vuelve a OPEN. Permite recuperación automática sin intervención manual.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-bolt" aria-hidden="true"></i></div>
@@ -153,8 +153,8 @@
       </div>
     </div>
     <div class="code-anatomy">
-      <div class="anatomy-line"><span class="a-cm">// Timeout en Feign Client</span></div>
-      <div class="anatomy-line">feign.client.config.inventory-service:</div>
+      <div class="anatomy-line"><span class="a-cm">// Timeout en Feign Client (Spring Cloud OpenFeign 4.x+)</span></div>
+      <div class="anatomy-line">spring.cloud.openfeign.client.config.inventory-service:</div>
       <div class="anatomy-line">&nbsp;&nbsp;connectTimeout: 2000</div>
       <div class="anatomy-line">&nbsp;&nbsp;readTimeout: 5000</div>
       <div class="anatomy-line"></div>
@@ -375,7 +375,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm3q11',false)"><div class="quiz-letter">C</div> El circuito abre si más de 3 llamadas tienen error</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm3q11',false)"><div class="quiz-letter">D</div> El servicio acepta máximo 3 peticiones por segundo en estado HALF_OPEN</div>
       </div>
-      <div class="quiz-feedback ok" id="msm3q11-ok">✓ En HALF_OPEN, se permiten 3 llamadas de prueba. Si las 3 tienen éxito, el circuito cierra. Si alguna falla (según failureRateThreshold), el circuito vuelve a OPEN.</div>
+      <div class="quiz-feedback ok" id="msm3q11-ok">✓ En HALF_OPEN se permiten 3 llamadas de prueba y su resultado se evalúa con failureRateThreshold. Con un umbral del 50%, 1 fallo de 3 (33%) no lo alcanza y el circuito cierra; 2 de 3 (67%) lo supera y vuelve a OPEN.</div>
       <div class="quiz-feedback fail" id="msm3q11-fail">✗ permittedNumberOfCallsInHalfOpenState controla cuántas llamadas de prueba se hacen en estado HALF_OPEN antes de decidir si cerrar o reabrir el circuito.</div>
     </div>
 
@@ -466,21 +466,21 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm3q18',false)"><div class="quiz-letter">C</div> Reducir la capacidad del servicio gradualmente para ahorrar costos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm3q18',false)"><div class="quiz-letter">D</div> Enviar tráfico gradualmente al nuevo servicio durante un despliegue</div>
       </div>
-      <div class="quiz-feedback ok" id="msm3q18-ok">✓ Ejemplo: si el servicio de recomendaciones falla, el checkout sigue funcionando sin sugerencias. La funcionalidad core continúa; las features non-críticas se degradan gracefully.</div>
+      <div class="quiz-feedback ok" id="msm3q18-ok">✓ Ejemplo: si el servicio de recomendaciones falla, el checkout sigue funcionando sin sugerencias. La funcionalidad core continúa; las funciones no críticas se degradan de forma controlada.</div>
       <div class="quiz-feedback fail" id="msm3q18-fail">✗ Graceful degradation: si el servicio de reseñas falla, muestra el producto sin reseñas. Si las recomendaciones fallan, muestra trending products. La funcionalidad esencial (comprar) siempre funciona.</div>
     </div>
 
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 19 de 20</div>
-      <div class="quiz-q">¿Qué diferencia hay entre resilience4j.retry y @Retryable de Spring Retry?</div>
+      <div class="quiz-q">En Spring Boot 4 / Spring Framework 7, ¿qué diferencia hay entre Resilience4j Retry y el &#64;Retryable del núcleo de Spring?</div>
       <div class="quiz-options" id="msm3q19">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm3q19',false)"><div class="quiz-letter">A</div> Son idénticos; uno es de Spring y otro de una librería de terceros</div>
-        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm3q19',true)"><div class="quiz-letter">B</div> Resilience4j integra métricas con Micrometer, es más configurable y se combina con otros patrones (CB, Bulkhead); Spring Retry es más simple pero sin métricas integradas</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm3q19',false)"><div class="quiz-letter">C</div> @Retryable es reactivo; Resilience4j solo es síncrono</div>
+        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm3q19',true)"><div class="quiz-letter">B</div> Resilience4j aporta métricas con Micrometer, configuración externa y composición con otros patrones (CB, Bulkhead); el &#64;Retryable del núcleo (junto a &#64;ConcurrencyLimit) es más simple y no requiere dependencias extra</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm3q19',false)"><div class="quiz-letter">C</div> &#64;Retryable solo funciona con métodos reactivos; Resilience4j solo es síncrono</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm3q19',false)"><div class="quiz-letter">D</div> Solo Resilience4j soporta backoff exponencial</div>
       </div>
-      <div class="quiz-feedback ok" id="msm3q19-ok">✓ Resilience4j ofrece observabilidad integrada con Micrometer, composición de patrones y configuración rica. Spring Retry es más simple y fácil de empezar pero con menos visibilidad.</div>
-      <div class="quiz-feedback fail" id="msm3q19-fail">✗ Resilience4j: métricas en Micrometer, composición con CB+Bulkhead, configuración externa en YAML. Spring Retry: simple, anotación @Retryable, sin métricas nativas. Para sistemas complejos, Resilience4j.</div>
+      <div class="quiz-feedback ok" id="msm3q19-ok">✓ Spring Framework 7 incorpora &#64;Retryable y &#64;ConcurrencyLimit en el núcleo (org.springframework.resilience), y el proyecto Spring Retry queda en mantenimiento. Para reintentos sencillos basta el núcleo; para circuit breaker, bulkhead y métricas ricas, Resilience4j.</div>
+      <div class="quiz-feedback fail" id="msm3q19-fail">✗ Resilience4j: métricas en Micrometer, composición con CB+Bulkhead, configuración externa en YAML. Núcleo de Spring 7: &#64;Retryable/&#64;ConcurrencyLimit, simples y sin dependencias (Spring Retry está en mantenimiento). Para sistemas complejos, Resilience4j.</div>
     </div>
 
     <div class="quiz-box">

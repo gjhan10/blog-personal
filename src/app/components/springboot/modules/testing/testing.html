@@ -2,7 +2,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===32">
     <div class="lesson-header">
-      <span class="lesson-num">32</span>
+      <span class="lesson-num">33</span>
       <span class="lesson-mod">Módulo 6 · Testing</span>
       <span class="lesson-title">JUnit 5 con Spring</span>
     </div>
@@ -14,7 +14,7 @@
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-flask" aria-hidden="true"></i></span>
         <div class="tc-title">@Test</div>
-        <div class="tc-body">Anotación principal de JUnit 5 (Jupiter). Marca un método como caso de prueba. No requiere modificadores de acceso específicos. Puede ser void o retornar cualquier tipo que JUnit ignore.</div>
+        <div class="tc-body">Anotación principal de JUnit 5 (Jupiter). Marca un método como caso de prueba. No necesita ser public (basta con visibilidad de paquete), pero no puede ser private ni static y <strong>debe devolver void</strong>: si un método @Test devuelve un valor, JUnit no lo ejecuta.</div>
       </div>
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></span>
@@ -39,13 +39,16 @@
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-link" aria-hidden="true"></i></span>
         <div class="tc-title">@ExtendWith(SpringExtension.class)</div>
-        <div class="tc-body">Integra JUnit 5 con el ApplicationContext de Spring. Carga el contexto y permite inyección de dependencias en las clases de test. Es equivalente a @RunWith(SpringRunner.class) de JUnit 4. Incluido implícitamente en @SpringBootTest.</div>
+        <div class="tc-body">Integra JUnit 5 con el ApplicationContext de Spring. Carga el contexto y permite inyección de dependencias en las clases de test. Es equivalente a @RunWith(SpringRunner.class) de JUnit 4. Incluido implícitamente en @SpringBootTest y en los slices (@WebMvcTest, @DataJpaTest…). Para un test unitario sin Spring, como el del ejemplo, usa <strong>@ExtendWith(MockitoExtension.class)</strong>.</div>
       </div>
     </div>
 
     <div class="code-anatomy">
-      <div class="anatomy-line"><span class="a-kw">@ExtendWith</span>(<span class="a-type">SpringExtension</span>.class)</div>
+      <div class="anatomy-line"><span class="a-kw">@ExtendWith</span>(<span class="a-type">MockitoExtension</span>.class) <span class="a-cm">// test unitario: sin contexto de Spring</span></div>
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">ProductServiceTest</span> {{ '{' }}</div>
+      <div class="anatomy-line"></div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@Mock</span> <span class="a-type">ProductRepository</span> repo;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@InjectMocks</span> <span class="a-type">ProductService</span> service;</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@BeforeAll</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">static void</span> <span class="a-type">initAll</span>() {{ '{' }} <span class="a-cm">/* una vez */</span> {{ '}' }}</div>
@@ -55,15 +58,17 @@
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@Test</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">void</span> <span class="a-type">shouldThrowWhenNotFound</span>() {{ '{' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;when(repo.findById(<span class="a-num">-1L</span>)).thenReturn(<span class="a-type">Optional</span>.empty());</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">RuntimeException</span> ex = assertThrows(<span class="a-type">RuntimeException</span>.class,</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;() -&gt; service.findById(<span class="a-num">-1L</span>));</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;assertEquals(<span class="a-str">"Not found"</span>, ex.getMessage());</div>
       <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@ParameterizedTest</span></div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@ValueSource</span>(ints = {{ '{' }}<span class="a-num">1</span>, <span class="a-num">2</span>, <span class="a-num">3</span>{{ '}' }})</div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">void</span> <span class="a-type">shouldFindById</span>(<span class="a-type">int</span> id) {{ '{' }}</div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;assertNotNull(service.findById((<span class="a-type">long</span>) id));</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@ValueSource</span>(longs = {{ '{' }}<span class="a-num">1</span>, <span class="a-num">2</span>, <span class="a-num">3</span>{{ '}' }})</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">void</span> <span class="a-type">shouldFindById</span>(<span class="a-type">long</span> id) {{ '{' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;when(repo.findById(id)).thenReturn(<span class="a-type">Optional</span>.of(<span class="a-kw">new</span> <span class="a-type">Product</span>(id, <span class="a-str">"Item"</span>)));</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;assertNotNull(service.findById(id));</div>
       <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
     </div>
@@ -75,19 +80,19 @@
 
   <div class="lesson-card" *ngIf="globalLesson===33">
     <div class="lesson-header">
-      <span class="lesson-num">33</span>
+      <span class="lesson-num">34</span>
       <span class="lesson-mod">Módulo 6 · Testing</span>
       <span class="lesson-title">Mockito</span>
     </div>
     <div class="lesson-meta">
-      <span class="lesson-sub">@Mock vs @MockBean · @InjectMocks · when/thenReturn · verify · ArgumentCaptor · @Spy vs @SpyBean · doThrow</span>
+      <span class="lesson-sub">@Mock vs @MockitoBean · @InjectMocks · when/thenReturn · verify · ArgumentCaptor · @Spy vs @MockitoSpyBean · doThrow</span>
     </div>
 
     <div class="theory-grid">
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-users" aria-hidden="true"></i></span>
-        <div class="tc-title">@Mock vs @MockBean</div>
-        <div class="tc-body"><strong>@Mock</strong> (Mockito puro) crea un mock sin Spring Context. Vive solo en la prueba unitaria. <strong>@MockBean</strong> (Spring Boot Test) crea un mock y lo registra como bean en el ApplicationContext de Spring, reemplazando el bean real. Úsalo cuando necesites el contexto de Spring.</div>
+        <div class="tc-title">@Mock vs @MockitoBean</div>
+        <div class="tc-body"><strong>@Mock</strong> (Mockito puro) crea un mock sin Spring Context. Vive solo en la prueba unitaria. <strong>@MockitoBean</strong> (Spring Framework, paquete <code>org.springframework.test.context.bean.override.mockito</code>) crea un mock y lo registra como bean en el ApplicationContext de Spring, reemplazando el bean real. Úsalo cuando necesites el contexto de Spring. Sustituye a @MockBean, obsoleto desde Boot 3.4 y eliminado en Boot 4.</div>
       </div>
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-plug" aria-hidden="true"></i></span>
@@ -111,8 +116,8 @@
       </div>
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-search" aria-hidden="true"></i></span>
-        <div class="tc-title">@Spy vs @SpyBean</div>
-        <div class="tc-body"><strong>@Spy</strong> (Mockito) envuelve un objeto real y solo intercepta los métodos que se configuran explícitamente; el resto llaman al código real. <strong>@SpyBean</strong> (Spring Boot Test) hace lo mismo pero con un bean del ApplicationContext, combinando comportamiento real con stubbing selectivo.</div>
+        <div class="tc-title">@Spy vs @MockitoSpyBean</div>
+        <div class="tc-body"><strong>@Spy</strong> (Mockito) envuelve un objeto real y solo intercepta los métodos que se configuran explícitamente; el resto llama al código real. <strong>@MockitoSpyBean</strong> (sucesor de @SpyBean, mismo paquete que @MockitoBean) hace lo mismo pero con un bean del ApplicationContext, combinando comportamiento real con stubbing selectivo.</div>
       </div>
     </div>
 
@@ -147,9 +152,9 @@
 // Mock vive solo en esta clase</div>
       </div>
       <div class="compare-col">
-        <div class="compare-label good">@MockBean — reemplaza bean Spring</div>
+        <div class="compare-label good">@MockitoBean — reemplaza bean Spring</div>
         <div class="compare-code">@SpringBootTest
-@MockBean UserRepository repo;
+@MockitoBean UserRepository repo;
 // Bean del contexto reemplazado</div>
       </div>
     </div>
@@ -157,11 +162,15 @@
     <div class="warn-box">
       doThrow() es necesario en lugar de when().thenThrow() cuando el método que lanza la excepción es void. Para métodos con retorno, ambas formas funcionan.
     </div>
+
+    <div class="info-box">
+      Migración: @MockBean y @SpyBean (org.springframework.boot.test.mock.mockito) quedaron obsoletos en Spring Boot 3.4 y se eliminaron en Spring Boot 4. Usa @MockitoBean y @MockitoSpyBean del paquete org.springframework.test.context.bean.override.mockito; se declaran en campos de la clase de test.
+    </div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===34">
     <div class="lesson-header">
-      <span class="lesson-num">34</span>
+      <span class="lesson-num">35</span>
       <span class="lesson-mod">Módulo 6 · Testing</span>
       <span class="lesson-title">MockMvc</span>
     </div>
@@ -208,7 +217,7 @@
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">ProductControllerTest</span> {{ '{' }}</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@Autowired</span> <span class="a-type">MockMvc</span> mockMvc;</div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@MockBean</span> <span class="a-type">ProductService</span> service;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@MockitoBean</span> <span class="a-type">ProductService</span> service;</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@Test</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">void</span> <span class="a-type">getProductReturns200</span>() <span class="a-kw">throws</span> <span class="a-type">Exception</span> {{ '{' }}</div>
@@ -225,18 +234,18 @@
     </div>
 
     <div class="info-box">
-      Para tests más rápidos usa @WebMvcTest(ProductController.class): carga solo la capa web (controladores, filtros, convertidores) sin JPA ni servicios completos. Los beans de servicio deben mockearse con @MockBean.
+      Para tests más rápidos usa @WebMvcTest(ProductController.class): carga solo la capa web (controladores, filtros, convertidores) sin JPA ni servicios completos. Los beans de servicio deben simularse con @MockitoBean.
     </div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===35">
     <div class="lesson-header">
-      <span class="lesson-num">35</span>
+      <span class="lesson-num">36</span>
       <span class="lesson-mod">Módulo 6 · Testing</span>
       <span class="lesson-title">@SpringBootTest</span>
     </div>
     <div class="lesson-meta">
-      <span class="lesson-sub">webEnvironment · TestRestTemplate · @MockBean en contexto · @TestConfiguration · Slices</span>
+      <span class="lesson-sub">webEnvironment · TestRestTemplate · @MockitoBean en contexto · @TestConfiguration · Slices</span>
     </div>
 
     <div class="theory-grid">
@@ -257,8 +266,8 @@
       </div>
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-refresh" aria-hidden="true"></i></span>
-        <div class="tc-title">@MockBean en contexto</div>
-        <div class="tc-body">Con @SpringBootTest, @MockBean reemplaza el bean real en el ApplicationContext por un mock de Mockito. Esto <strong>invalida el caché del contexto</strong>, forzando la recarga del contexto en los tests que lo usan. Úsalo con moderación para preservar el rendimiento.</div>
+        <div class="tc-title">@MockitoBean en contexto</div>
+        <div class="tc-body">Con @SpringBootTest, @MockitoBean reemplaza el bean real en el ApplicationContext por un mock de Mockito. Cada conjunto distinto de beans simulados forma parte de la clave de la <strong>caché de contextos</strong>, así que obliga a crear un contexto nuevo para esa configuración. Úsalo con moderación para preservar el rendimiento.</div>
       </div>
       <div class="theory-card">
         <span class="tc-icon"><i class="ico ico-wrench" aria-hidden="true"></i></span>
@@ -294,7 +303,7 @@
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">OrderIntegrationTest</span> {{ '{' }}</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@Autowired</span> <span class="a-type">TestRestTemplate</span> restTemplate;</div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@MockBean</span> <span class="a-type">EmailService</span> emailService; <span class="a-cm">// reemplaza bean real</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@MockitoBean</span> <span class="a-type">EmailService</span> emailService; <span class="a-cm">// reemplaza bean real</span></div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@TestConfiguration</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">static class</span> <span class="a-type">TestConfig</span> {{ '{' }}</div>
@@ -311,13 +320,13 @@
     </div>
 
     <div class="warn-box">
-      Cada combinación única de configuración del contexto (diferente @MockBean, @TestPropertySource, etc.) genera un nuevo ApplicationContext. Minimiza variaciones para aprovechar el caché de contexto y acelerar la suite de tests.
+      Cada combinación única de configuración del contexto (diferente @MockitoBean, @TestPropertySource, etc.) genera un nuevo ApplicationContext. Minimiza variaciones para aprovechar el caché de contexto y acelerar la suite de tests.
     </div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===36">
     <div class="lesson-header">
-      <span class="lesson-num">36</span>
+      <span class="lesson-num">37</span>
       <span class="lesson-mod">Módulo 6 · Testing</span>
       <span class="lesson-title">@DataJpaTest</span>
     </div>
@@ -390,7 +399,7 @@
     </div>
 
     <div class="info-box">
-      @DataJpaTest no carga @Service ni @Controller. Si tu repositorio tiene dependencias en otros beans, inyéctalos manualmente con @Import o usa @SpringBootTest con el slice adecuado.
+      @DataJpaTest no carga @Service ni @Controller. Si tu repositorio depende de otros beans, impórtalos con @Import o simúlalos con @MockitoBean. Si el test necesita varias capas a la vez, pasa a @SpringBootTest (contexto completo) en lugar de un slice.
     </div>
   </div>
 
@@ -404,37 +413,37 @@
     <div class="quiz-section">
 
       <div class="quiz-box" id="em6q01">
-        <div class="quiz-label">Pregunta 1 / 20</div>
-        <div class="quiz-q">¿Cuál es la diferencia de ciclo de vida entre @Mock y @MockBean?</div>
+        <div class="quiz-label">Pregunta 1 de 20</div>
+        <div class="quiz-q">¿Cuál es la diferencia de ciclo de vida entre @Mock y @MockitoBean?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q01',false)"><span class="quiz-letter">A</span>@Mock usa reflexión; @MockBean usa proxies JDK</div>
-          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q01',true)"><span class="quiz-letter">B</span>@Mock existe solo en el test sin Spring; @MockBean reemplaza un bean en el ApplicationContext y lo destruye al cerrar el contexto</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q01',false)"><span class="quiz-letter">C</span>@MockBean es más rápido porque no carga Spring</div>
+          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q01',true)"><span class="quiz-letter">B</span>@Mock existe solo en el test sin Spring; @MockitoBean reemplaza un bean en el ApplicationContext y lo destruye al cerrar el contexto</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q01',false)"><span class="quiz-letter">C</span>@MockitoBean es más rápido porque no carga Spring</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q01',false)"><span class="quiz-letter">D</span>Ambos son equivalentes; la diferencia es solo de anotación</div>
         </div>
-        <div class="quiz-feedback ok" id="em6q01-ok">Correcto. @Mock es un mock puro de Mockito sin contexto Spring. @MockBean registra el mock en el ApplicationContext como bean, reemplazando el bean real, y su ciclo de vida está ligado al contexto.</div>
-        <div class="quiz-feedback fail" id="em6q01-fail">Incorrecto. @Mock vive solo en la clase de test (sin Spring). @MockBean integra el mock en el ApplicationContext de Spring Boot, reemplazando el bean real para toda la prueba de integración.</div>
+        <div class="quiz-feedback ok" id="em6q01-ok">Correcto. @Mock es un mock puro de Mockito sin contexto Spring. @MockitoBean registra el mock en el ApplicationContext como bean, reemplazando el bean real, y su ciclo de vida está ligado al contexto.</div>
+        <div class="quiz-feedback fail" id="em6q01-fail">Incorrecto. @Mock vive solo en la clase de test (sin Spring). @MockitoBean integra el mock en el ApplicationContext de Spring, reemplazando el bean real para toda la prueba de integración.</div>
       </div>
 
       <div class="quiz-box" id="em6q02">
-        <div class="quiz-label">Pregunta 2 / 20</div>
+        <div class="quiz-label">Pregunta 2 de 20</div>
         <div class="quiz-q">¿Cómo funciona el caché del contexto de Spring en pruebas y qué lo invalida?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q02',false)"><span class="quiz-letter">A</span>El contexto se recrea para cada clase de test siempre</div>
-          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q02',true)"><span class="quiz-letter">B</span>Spring reutiliza el mismo contexto entre tests con la misma configuración; @MockBean, @DirtiesContext o @TestPropertySource diferente invalidan el caché</div>
+          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q02',true)"><span class="quiz-letter">B</span>Spring reutiliza el mismo contexto entre tests con la misma configuración; un conjunto distinto de @MockitoBean o de @TestPropertySource obliga a crear otro contexto, y @DirtiesContext lo descarta</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q02',false)"><span class="quiz-letter">C</span>El contexto solo se cachea cuando se usa @SpringBootTest(webEnvironment=NONE)</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q02',false)"><span class="quiz-letter">D</span>El caché expira después de 5 minutos automáticamente</div>
         </div>
-        <div class="quiz-feedback ok" id="em6q02-ok">Correcto. Spring TestContext Framework cachea los ApplicationContexts por su configuración (clases, propiedades, etc.). Cualquier diferencia en la configuración —incluyendo @MockBean— fuerza la creación de un contexto nuevo.</div>
-        <div class="quiz-feedback fail" id="em6q02-fail">Incorrecto. Spring reutiliza el ApplicationContext entre tests con idéntica configuración. @MockBean, @DirtiesContext y cambios en propiedades de test invalidan ese caché y fuerzan la recarga del contexto.</div>
+        <div class="quiz-feedback ok" id="em6q02-ok">Correcto. Spring TestContext Framework cachea los ApplicationContexts por su configuración (clases, propiedades, etc.). Cualquier diferencia en la configuración —incluyendo los @MockitoBean— fuerza la creación de un contexto nuevo.</div>
+        <div class="quiz-feedback fail" id="em6q02-fail">Incorrecto. Spring reutiliza el ApplicationContext entre tests con idéntica configuración. Un conjunto distinto de @MockitoBean o de propiedades de test crea otro contexto, y @DirtiesContext descarta el cacheado y fuerzan la recarga del contexto.</div>
       </div>
 
       <div class="quiz-box" id="em6q03">
-        <div class="quiz-label">Pregunta 3 / 20</div>
+        <div class="quiz-label">Pregunta 3 de 20</div>
         <div class="quiz-q">¿Para qué sirve @DirtiesContext y cuándo deberías usarlo?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q03',false)"><span class="quiz-letter">A</span>Para limpiar la base de datos H2 entre tests</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q03',false)"><span class="quiz-letter">B</span>Para resetear los mocks de Mockito después de cada test</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q03',false)"><span class="quiz-letter">B</span>Para reiniciar los mocks de Mockito después de cada test</div>
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q03',true)"><span class="quiz-letter">C</span>Indica que el test modifica el ApplicationContext y que debe descartarse tras el test, forzando la creación de un contexto nuevo para los tests siguientes</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q03',false)"><span class="quiz-letter">D</span>Limpia todos los beans @Singleton convirtiéndolos en @Prototype</div>
         </div>
@@ -443,7 +452,7 @@
       </div>
 
       <div class="quiz-box" id="em6q04">
-        <div class="quiz-label">Pregunta 4 / 20</div>
+        <div class="quiz-label">Pregunta 4 de 20</div>
         <div class="quiz-q">¿Cuál es la principal diferencia entre MockMvc y RestAssured para tests de controladores?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q04',true)"><span class="quiz-letter">A</span>MockMvc prueba la capa web sin levantar servidor HTTP real; RestAssured hace peticiones HTTP reales contra un servidor levantado</div>
@@ -456,7 +465,7 @@
       </div>
 
       <div class="quiz-box" id="em6q05">
-        <div class="quiz-label">Pregunta 5 / 20</div>
+        <div class="quiz-label">Pregunta 5 de 20</div>
         <div class="quiz-q">¿Qué hace la anotación @Captor de Mockito?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q05',false)"><span class="quiz-letter">A</span>Captura excepciones lanzadas por mocks</div>
@@ -469,7 +478,7 @@
       </div>
 
       <div class="quiz-box" id="em6q06">
-        <div class="quiz-label">Pregunta 6 / 20</div>
+        <div class="quiz-label">Pregunta 6 de 20</div>
         <div class="quiz-q">¿Qué permite verificar InOrder en Mockito?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q06',true)"><span class="quiz-letter">A</span>Que los métodos de uno o varios mocks fueron invocados en un orden específico</div>
@@ -482,7 +491,7 @@
       </div>
 
       <div class="quiz-box" id="em6q07">
-        <div class="quiz-label">Pregunta 7 / 20</div>
+        <div class="quiz-label">Pregunta 7 de 20</div>
         <div class="quiz-q">¿Cuándo es útil usar thenAnswer() en lugar de thenReturn() en Mockito?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q07',false)"><span class="quiz-letter">A</span>Cuando el mock debe retornar null</div>
@@ -495,20 +504,20 @@
       </div>
 
       <div class="quiz-box" id="em6q08">
-        <div class="quiz-label">Pregunta 8 / 20</div>
+        <div class="quiz-label">Pregunta 8 de 20</div>
         <div class="quiz-q">¿Qué hace @TestPropertySource en una clase de test de Spring?</div>
         <div class="quiz-options">
-          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q08',true)"><span class="quiz-letter">A</span>Permite sobreescribir propiedades del application.properties para ese test específico, cargando un archivo .properties o definiendo valores inline</div>
+          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q08',true)"><span class="quiz-letter">A</span>Permite sobrescribir propiedades del application.properties para ese test específico, cargando un archivo .properties o definiendo valores inline</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q08',false)"><span class="quiz-letter">B</span>Carga propiedades desde un servidor de configuración remoto</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q08',false)"><span class="quiz-letter">C</span>Inyecta propiedades como parámetros en los métodos @Test</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q08',false)"><span class="quiz-letter">D</span>Convierte todas las propiedades en @Value de solo lectura</div>
         </div>
-        <div class="quiz-feedback ok" id="em6q08-ok">Correcto. @TestPropertySource(locations = "classpath:test.properties") o @TestPropertySource(properties = "key=value") sobreescribe propiedades del entorno para el test. Útil para cambiar URLs, puertos o flags de feature sin modificar el archivo principal.</div>
-        <div class="quiz-feedback fail" id="em6q08-fail">Incorrecto. @TestPropertySource permite sobreescribir o añadir propiedades para una clase de test concreta, ya sea cargando un archivo properties o definiendo pares key=value directamente en la anotación.</div>
+        <div class="quiz-feedback ok" id="em6q08-ok">Correcto. @TestPropertySource(locations = "classpath:test.properties") o @TestPropertySource(properties = "key=value") sobrescribe propiedades del entorno para el test. Útil para cambiar URLs, puertos o flags de feature sin modificar el archivo principal.</div>
+        <div class="quiz-feedback fail" id="em6q08-fail">Incorrecto. @TestPropertySource permite sobrescribir o añadir propiedades para una clase de test concreta, ya sea cargando un archivo properties o definiendo pares key=value directamente en la anotación.</div>
       </div>
 
       <div class="quiz-box" id="em6q09">
-        <div class="quiz-label">Pregunta 9 / 20</div>
+        <div class="quiz-label">Pregunta 9 de 20</div>
         <div class="quiz-q">¿Cuál es el efecto de usar @ActiveProfiles("test") en una clase de test?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q09',false)"><span class="quiz-letter">A</span>Activa el modo debug de JUnit para ese test</div>
@@ -516,12 +525,12 @@
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q09',false)"><span class="quiz-letter">C</span>Reemplaza automáticamente todos los beans por mocks</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q09',false)"><span class="quiz-letter">D</span>Solo carga beans marcados con @Primary</div>
         </div>
-        <div class="quiz-feedback ok" id="em6q09-ok">Correcto. @ActiveProfiles activa los perfiles indicados para el ApplicationContext del test. Spring cargará application-test.yml/properties y registrará beans condicionados con @Profile("test") o @ConditionalOnProfile.</div>
+        <div class="quiz-feedback ok" id="em6q09-ok">Correcto. @ActiveProfiles activa los perfiles indicados para el ApplicationContext del test. Spring cargará application-test.yml/properties y registrará beans condicionados con @Profile("test").</div>
         <div class="quiz-feedback fail" id="em6q09-fail">Incorrecto. @ActiveProfiles("test") activa el perfil Spring "test" para el contexto del test, lo que hace que se carguen configuraciones específicas de ese perfil (application-test.properties y beans @Profile("test")).</div>
       </div>
 
       <div class="quiz-box" id="em6q10">
-        <div class="quiz-label">Pregunta 10 / 20</div>
+        <div class="quiz-label">Pregunta 10 de 20</div>
         <div class="quiz-q">¿Cuándo deberías preferir RANDOM_PORT sobre DEFINED_PORT en @SpringBootTest?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q10',true)"><span class="quiz-letter">A</span>Cuando ejecutas tests en paralelo o en CI donde el puerto podría estar ocupado, para evitar conflictos de puertos</div>
@@ -534,10 +543,10 @@
       </div>
 
       <div class="quiz-box" id="em6q11">
-        <div class="quiz-label">Pregunta 11 / 20</div>
+        <div class="quiz-label">Pregunta 11 de 20</div>
         <div class="quiz-q">¿Para qué se usa WireMock en tests de Spring Boot?</div>
         <div class="quiz-options">
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q11',false)"><span class="quiz-letter">A</span>Para mockear beans de Spring sin Mockito</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q11',false)"><span class="quiz-letter">A</span>Para simular beans de Spring sin Mockito</div>
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q11',true)"><span class="quiz-letter">B</span>Para simular servidores HTTP externos, permitiendo probar código que consume APIs de terceros sin acceso real a la red</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q11',false)"><span class="quiz-letter">C</span>Para interceptar llamadas JDBC y verificar las queries SQL generadas</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q11',false)"><span class="quiz-letter">D</span>Para reemplazar Hibernate por un ORM más ligero en tests</div>
@@ -547,7 +556,7 @@
       </div>
 
       <div class="quiz-box" id="em6q12">
-        <div class="quiz-label">Pregunta 12 / 20</div>
+        <div class="quiz-label">Pregunta 12 de 20</div>
         <div class="quiz-q">¿Cuál es el comportamiento de @Transactional en un método de test de @DataJpaTest?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q12',false)"><span class="quiz-letter">A</span>Hace commit automáticamente al finalizar el test para que los datos persistan</div>
@@ -560,7 +569,7 @@
       </div>
 
       <div class="quiz-box" id="em6q13">
-        <div class="quiz-label">Pregunta 13 / 20</div>
+        <div class="quiz-label">Pregunta 13 de 20</div>
         <div class="quiz-q">¿En qué fase se ejecuta por defecto un script declarado con @Sql?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q13',true)"><span class="quiz-letter">A</span>BEFORE_TEST_METHOD: antes de que se ejecute el método de test</div>
@@ -573,7 +582,7 @@
       </div>
 
       <div class="quiz-box" id="em6q14">
-        <div class="quiz-label">Pregunta 14 / 20</div>
+        <div class="quiz-label">Pregunta 14 de 20</div>
         <div class="quiz-q">¿Cuál es el problema de usar ArgumentMatchers.any() con tipos genéricos como List&lt;String&gt;?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q14',false)"><span class="quiz-letter">A</span>any() no funciona con colecciones, solo con tipos primitivos</div>
@@ -586,20 +595,20 @@
       </div>
 
       <div class="quiz-box" id="em6q15">
-        <div class="quiz-label">Pregunta 15 / 20</div>
+        <div class="quiz-label">Pregunta 15 de 20</div>
         <div class="quiz-q">¿Cómo se realiza un test de subida de archivos (multipart) con MockMvc?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q15',true)"><span class="quiz-letter">A</span>Con MockMvcRequestBuilders.multipart("/url").file(mockMultipartFile), construyendo un MockMultipartFile con nombre, tipo y contenido en bytes</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q15',false)"><span class="quiz-letter">B</span>MockMvc no soporta multipart; se debe usar RestAssured para esto</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q15',false)"><span class="quiz-letter">C</span>Con perform(post("/url").param("file", base64EncodedContent))</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q15',false)"><span class="quiz-letter">D</span>Con @MockBean de MultipartResolver y stubbing manual del stream</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q15',false)"><span class="quiz-letter">D</span>Con @MockitoBean de MultipartResolver y stubbing manual del stream</div>
         </div>
         <div class="quiz-feedback ok" id="em6q15-ok">Correcto. MockMvcRequestBuilders.multipart("/upload").file(new MockMultipartFile("file", "test.txt", "text/plain", "contenido".getBytes())) construye la request multipart sin necesitar un servidor real.</div>
         <div class="quiz-feedback fail" id="em6q15-fail">Incorrecto. MockMvc sí soporta multipart. Se usa MockMvcRequestBuilders.multipart("/url").file(new MockMultipartFile(...)) para construir requests de subida de archivos sin servidor.</div>
       </div>
 
       <div class="quiz-box" id="em6q16">
-        <div class="quiz-label">Pregunta 16 / 20</div>
+        <div class="quiz-label">Pregunta 16 de 20</div>
         <div class="quiz-q">¿Qué carga @WebFluxTest y para qué tipo de tests es adecuado?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q16',false)"><span class="quiz-letter">A</span>Carga el contexto completo incluyendo Reactor Netty y todos los beans</div>
@@ -607,12 +616,12 @@
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q16',false)"><span class="quiz-letter">C</span>Es un alias de @SpringBootTest para proyectos WebFlux</div>
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q16',false)"><span class="quiz-letter">D</span>Solo funciona con R2DBC; no es compatible con controladores estándar</div>
         </div>
-        <div class="quiz-feedback ok" id="em6q16-ok">Correcto. @WebFluxTest es el slice para la capa reactiva. Carga RouterFunctions, @RestController, WebFilter y configura automáticamente un WebTestClient. Los servicios deben mockearse con @MockBean.</div>
-        <div class="quiz-feedback fail" id="em6q16-fail">Incorrecto. @WebFluxTest es un slice que carga únicamente la capa web reactiva (controladores, filtros web) y auto-configura WebTestClient para testing. Los servicios y repositorios deben sustituirse con @MockBean.</div>
+        <div class="quiz-feedback ok" id="em6q16-ok">Correcto. @WebFluxTest es el slice para la capa reactiva. Carga RouterFunctions, @RestController, WebFilter y configura automáticamente un WebTestClient. Los servicios deben simularse con @MockitoBean.</div>
+        <div class="quiz-feedback fail" id="em6q16-fail">Incorrecto. @WebFluxTest es un slice que carga únicamente la capa web reactiva (controladores, filtros web) y auto-configura WebTestClient para testing. Los servicios y repositorios deben sustituirse con @MockitoBean.</div>
       </div>
 
       <div class="quiz-box" id="em6q17">
-        <div class="quiz-label">Pregunta 17 / 20</div>
+        <div class="quiz-label">Pregunta 17 de 20</div>
         <div class="quiz-q">¿Qué prueba @JsonTest y qué herramientas configura?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q17',true)"><span class="quiz-letter">A</span>Prueba la serialización/deserialización JSON configurando JacksonTester, GsonTester o JsonbTester según la librería disponible, sin cargar el contexto completo</div>
@@ -625,7 +634,7 @@
       </div>
 
       <div class="quiz-box" id="em6q18">
-        <div class="quiz-label">Pregunta 18 / 20</div>
+        <div class="quiz-label">Pregunta 18 de 20</div>
         <div class="quiz-q">¿Qué ventaja ofrece assertAll() de JUnit 5 frente a assertions individuales?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q18',false)"><span class="quiz-letter">A</span>Es más rápido que assertEquals porque no usa reflexión</div>
@@ -638,7 +647,7 @@
       </div>
 
       <div class="quiz-box" id="em6q19">
-        <div class="quiz-label">Pregunta 19 / 20</div>
+        <div class="quiz-label">Pregunta 19 de 20</div>
         <div class="quiz-q">¿Cuándo deberías usar TestEntityManager en lugar de JpaRepository en un test @DataJpaTest?</div>
         <div class="quiz-options">
           <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q19',true)"><span class="quiz-letter">A</span>Para preparar el estado inicial de la BD (arrange) sin pasar por la lógica del repositorio bajo prueba, garantizando que el setup no está contaminado por el código que se quiere testear</div>
@@ -651,16 +660,16 @@
       </div>
 
       <div class="quiz-box" id="em6q20">
-        <div class="quiz-label">Pregunta 20 / 20</div>
-        <div class="quiz-q">¿Qué problema puede ocurrir cuando múltiples clases de test usan @MockBean sobre el mismo bean?</div>
+        <div class="quiz-label">Pregunta 20 de 20</div>
+        <div class="quiz-q">¿Qué problema puede ocurrir cuando múltiples clases de test usan @MockitoBean sobre el mismo bean con combinaciones distintas?</div>
         <div class="quiz-options">
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q20',false)"><span class="quiz-letter">A</span>El bean mockeado lanza NullPointerException en el segundo test</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q20',false)"><span class="quiz-letter">B</span>@MockBean solo puede usarse una vez por proyecto; el segundo uso falla en compilación</div>
-          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q20',true)"><span class="quiz-letter">C</span>Cada combinación diferente de @MockBean genera un contexto separado, aumentando el tiempo de ejecución; además, si un test deja el mock en estado inesperado y el contexto se reutiliza, puede contaminar otros tests</div>
-          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q20',false)"><span class="quiz-letter">D</span>Solo puede haber un @MockBean por tipo en todo el contexto; el segundo sobrescribe silenciosamente al primero</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q20',false)"><span class="quiz-letter">A</span>El bean simulado lanza NullPointerException en el segundo test</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q20',false)"><span class="quiz-letter">B</span>@MockitoBean solo puede usarse una vez por proyecto; el segundo uso falla en compilación</div>
+          <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em6q20',true)"><span class="quiz-letter">C</span>Cada combinación diferente de @MockitoBean genera un contexto separado en la caché, multiplicando los arranques y el tiempo total de la suite</div>
+          <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em6q20',false)"><span class="quiz-letter">D</span>Solo puede haber un @MockitoBean por tipo en todo el contexto; el segundo sobrescribe silenciosamente al primero</div>
         </div>
-        <div class="quiz-feedback ok" id="em6q20-ok">Correcto. Cada configuración única de @MockBean crea un nuevo ApplicationContext, lo que puede multiplicar el tiempo de arranque en suites grandes. Además, si el contexto se reutiliza entre tests y el mock no se reinicia (sin @ResetMocks), el estado puede contaminar otros tests.</div>
-        <div class="quiz-feedback fail" id="em6q20-fail">Incorrecto. El problema real de @MockBean en múltiples tests es doble: cada configuración diferente invalida el caché del contexto (más tiempo de arranque), y si el contexto se comparte sin resetear el mock, el estado de un test puede afectar a los siguientes.</div>
+        <div class="quiz-feedback ok" id="em6q20-ok">Correcto. Cada configuración única de @MockitoBean crea un nuevo ApplicationContext, lo que puede multiplicar el tiempo de arranque en suites grandes. Agrupa los mocks en una clase base común para reutilizar el contexto. Por defecto el mock se reinicia tras cada test (MockReset.AFTER); se puede cambiar con @MockitoBean(reset = MockReset.BEFORE) o MockReset.NONE, y en ese último caso el estado sí puede contaminar otros tests.</div>
+        <div class="quiz-feedback fail" id="em6q20-fail">Incorrecto. El problema real es de rendimiento: cada combinación distinta de @MockitoBean forma una clave de caché diferente y obliga a arrancar otro ApplicationContext. Unificar los mocks en una clase base permite reutilizar el mismo contexto.</div>
       </div>
 
     </div>

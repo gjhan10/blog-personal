@@ -37,8 +37,9 @@
         <div class="step"><span class="step-n">2</span><div>Configura <code>JAVA_HOME</code> apuntando al directorio raíz del JDK.</div></div>
         <div class="step"><span class="step-n">3</span><div>Añade <code>%JAVA_HOME%\bin</code> (Windows) o <code>$JAVA_HOME/bin</code> (Unix) al <code>PATH</code>.</div></div>
         <div class="step"><span class="step-n">4</span><div>Verifica: <code>java -version</code> y <code>javac -version</code> en la terminal.</div></div>
-        <div class="step"><span class="step-n">5</span><div>IDEs recomendados: <strong>IntelliJ IDEA</strong> (Community gratis), VS Code + Extension Pack for Java.</div></div>
+        <div class="step"><span class="step-n">5</span><div>IDEs recomendados: <strong>IntelliJ IDEA</strong> (su versión gratuita basta), VS Code + Extension Pack for Java.</div></div>
       </div>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> El curso recomienda instalar <strong>JDK 25</strong>, la LTS vigente. El editor online de esta página ejecuta los ejemplos con <strong>JDK 21</strong>, por eso su salida muestra la versión 21; en tu equipo verás 25.</div>
       <ng-container *ngTemplateOutlet="playground; context:{id:1, file:'Version.java', hint:'Verifica la versión instalada'}"></ng-container>
     </div>
 
@@ -78,7 +79,7 @@
         <div class="anatomy-line"><span class="a-kw">int</span> $monto = <span class="a-num">500</span>;      <span class="a-cm">// ✓ válido</span></div>
         <div class="anatomy-line"><span class="a-kw">int</span> <span class="a-err"> 1numero</span> = <span class="a-num">10</span>;      <span class="a-cm">// ✗ error de compilación</span></div>
       </div>
-      <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> No puede ser una <strong>palabra reservada</strong> del lenguaje (<code>int</code>, <code>String</code>, <code> <b>goto</b>,</code>...).
+      <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> No puede ser una <strong>palabra reservada</strong> del lenguaje (<code>int</code>, <code>class</code>, <code>public</code>, <code>goto</code>…). Ojo: <code>String</code> no es palabra reservada, es el nombre de una clase, pero usarlo como nombre de variable confunde..
         <br><i class="ico ico-alert" aria-hidden="true"></i> Es <strong>sensible a mayúsculas y minúsculas</strong> (case-sensitive).</div>
 
       <h3 class="var-h3">Tipos de variables según su ámbito y ciclo de vida</h3>
@@ -145,7 +146,7 @@
         <tr><td><code>long</code></td><td>64 bits</td><td>-2⁶³ a 2⁶³-1</td><td><code>0L</code></td><td><code>long l = 3000000000L;</code></td></tr>
         <tr><td><code>float</code></td><td>32 bits</td><td>±3.4×10³⁸</td><td><code>0.0f</code></td><td><code>float f = 3.14f;</code></td></tr>
         <tr><td><code>double</code></td><td>64 bits</td><td>±1.8×10³⁰⁸</td><td><code>0.0</code></td><td><code>double d = 3.14;</code></td></tr>
-        <tr><td><code>boolean</code></td><td>1 bit</td><td>true / false</td><td><code>false</code></td><td><code>boolean ok = true;</code></td></tr>
+        <tr><td><code>boolean</code></td><td>No especificado (en la práctica, 1 byte)</td><td>true / false</td><td><code>false</code></td><td><code>boolean ok = true;</code></td></tr>
         <tr><td><code>char</code></td><td>16 bits</td><td>U+0000 a U+FFFF</td><td><code>'\u0000'</code></td><td><code>char c = 'A';</code></td></tr>
       </table>
       <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> En una asignación cada variable tiene una copia del dato. <br><i class="ico ico-alert" aria-hidden="true"></i> <code>String</code> <strong>no</strong> es primitivo — es un objeto de clase <code>java.lang.String</code>. Se compara con <code>.equals()</code>, no&nbsp;con&nbsp;<code>==</code>.</div>
@@ -210,7 +211,7 @@
         <tr><td><code>transient</code></td><td>No se serializa al guardar el objeto.</td></tr>
         <tr><td><code>synchronized</code> <em style="font-weight:400">(aplica más a métodos)</em></td><td>Garantiza que <strong>solo un hilo a la vez</strong> puede ejecutar el código sincronizado.</td></tr>
       </table>
-      <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> <strong>No</strong> se puede hacer conversión ni implícita ni explícita entre tipos primitivos y objetos. Para eso Java usa <em>autoboxing</em> (<code>int</code>&nbsp;<i class="ico ico-arrows" aria-hidden="true"></i>&nbsp;<code>Integer</code>).</div>
+      <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> Un primitivo no se puede convertir con un <em>cast</em> a cualquier objeto (<code>(String) 5</code> no compila). La única conversión automática entre primitivos y objetos es el <em>autoboxing</em>/<em>unboxing</em> con su clase envoltorio (<code>int</code>&nbsp;<i class="ico ico-arrows" aria-hidden="true"></i>&nbsp;<code>Integer</code>, <code>double</code>&nbsp;<i class="ico ico-arrows" aria-hidden="true"></i>&nbsp;<code>Double</code>…).</div>
 
       <br>
       <h3 class="var-h3">Convención de nombres (buenas prácticas)</h3>
@@ -576,7 +577,7 @@
       <div class="quiz-section">
         <div class="quiz-title"><i class="ico ico-check" aria-hidden="true"></i> Quiz rápido</div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta única</div>
+          <div class="quiz-label">Pregunta 1 de 1</div>
           <div class="quiz-q">En la sintaxis moderna de <code>switch</code>, ¿qué evita el uso de <code>-&gt;</code>?</div>
           <div class="quiz-options" id="q5a">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'q5a',false)"><div class="quiz-letter">A</div> Errores de compilación</div>
@@ -807,7 +808,7 @@
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 15 de 20</div>
-          <div class="quiz-q">¿Cuál es el modificador de acceso implícito cuando no se escribe ninguno (package-private)?</div>
+          <div class="quiz-q">¿Qué nivel de acceso tiene un miembro de clase declarado sin ningún modificador de acceso?</div>
           <div class="quiz-options" id="em1q15">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q15',false)"><div class="quiz-letter">A</div> private</div>
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em1q15',false)"><div class="quiz-letter">B</div> public</div>

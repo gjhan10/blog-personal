@@ -4,7 +4,7 @@
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">31</span><span class="lesson-mod">M6 · Observabilidad y Despliegue</span></div>
       <h2 class="lesson-title">Distributed Tracing con OpenTelemetry</h2>
-      <p class="lesson-sub">El Distributed Tracing permite seguir una petición a través de múltiples microservicios. Un Trace es el viaje completo; un Span es la unidad de trabajo en cada servicio. OpenTelemetry es el estándar unificado que reemplaza a Zipkin y Jaeger específicos.</p>
+      <p class="lesson-sub">El Distributed Tracing permite seguir una petición a través de múltiples microservicios. Un Trace es el viaje completo; un Span es la unidad de trabajo en cada servicio. OpenTelemetry es el estándar unificado de instrumentación: sustituye a librerías propietarias como Spring Cloud Sleuth o los clientes específicos de cada vendor, pero no a backends como Zipkin, Jaeger o Tempo, que siguen almacenando y mostrando las trazas.</p>
     </div>
     <div class="theory-grid">
       <div class="theory-card">
@@ -25,15 +25,16 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-bolt" aria-hidden="true"></i></div>
         <div class="tc-title">Auto-instrumentation</div>
-        <div class="tc-body">El agente OTEL para JVM instrumenta automáticamente Spring, JDBC, RestTemplate, WebClient sin cambiar el código. Solo configurar el javaagent y el endpoint del collector.</div>
+        <div class="tc-body">El agente OTEL para JVM instrumenta automáticamente Spring, JDBC, RestTemplate, WebClient sin cambiar el código. Solo configurar el javaagent y el endpoint del collector. No lo combines con Micrometer Tracing en la misma app: elige una vía (agente o starter de Spring Boot) para no duplicar spans.</div>
       </div>
     </div>
     <div class="code-anatomy">
-      <div class="anatomy-line"><span class="a-cm"># application.yml — Micrometer Tracing + OTEL</span></div>
+      <div class="anatomy-line"><span class="a-cm"># application.yml — Micrometer Tracing + OTEL (Spring Boot 4)</span></div>
       <div class="anatomy-line">management.tracing:</div>
       <div class="anatomy-line">&nbsp;&nbsp;sampling.probability: 1.0</div>
-      <div class="anatomy-line">management.otlp.tracing:</div>
+      <div class="anatomy-line">management.opentelemetry.tracing.export.otlp:</div>
       <div class="anatomy-line">&nbsp;&nbsp;endpoint: http://otel-collector:4318/v1/traces</div>
+      <div class="anatomy-line"><span class="a-cm"># En Spring Boot 3.x la propiedad era: management.otlp.tracing.endpoint</span></div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line"><span class="a-cm">// Span personalizado</span></div>
       <div class="anatomy-line">@Autowired <span class="a-type">Tracer</span> tracer;</div>
@@ -93,7 +94,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-ruler" aria-hidden="true"></i></div>
         <div class="tc-title">Golden Signals</div>
-        <div class="tc-body">Latency (p50, p95, p99), Traffic (req/s), Errors (error rate %), Saturation (CPU, memory, threads). Estos 4 señales son suficientes para detectar cualquier problema.</div>
+        <div class="tc-body">Latency (p50, p95, p99), Traffic (req/s), Errors (error rate %), Saturation (CPU, memory, threads). Estas 4 señales cubren la gran mayoría de problemas de un servicio.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-bell" aria-hidden="true"></i></div>
@@ -238,15 +239,19 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-wrench" aria-hidden="true"></i></div>
         <div class="tc-title">ConfigMap & Secrets</div>
-        <div class="tc-body">ConfigMap: configuración no sensitiva. Secrets: credenciales cifradas (base64, integrar con Vault). Inyectados como variables de entorno o volúmenes en los pods.</div>
+        <div class="tc-body">ConfigMap: configuración no sensitiva. Secrets: credenciales codificadas en base64 (codificación, no cifrado: activa el cifrado de etcd o integra Vault / External Secrets). Inyectados como variables de entorno o volúmenes en los pods.</div>
       </div>
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-cm"># HPA — Horizontal Pod Autoscaler</span></div>
       <div class="anatomy-line">apiVersion: autoscaling/v2</div>
       <div class="anatomy-line">kind: HorizontalPodAutoscaler</div>
+      <div class="anatomy-line">metadata:</div>
+      <div class="anatomy-line">&nbsp;&nbsp;name: order-service-hpa</div>
       <div class="anatomy-line">spec:</div>
       <div class="anatomy-line">&nbsp;&nbsp;scaleTargetRef:</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;apiVersion: apps/v1</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;kind: Deployment</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;name: order-service</div>
       <div class="anatomy-line">&nbsp;&nbsp;minReplicas: 2</div>
       <div class="anatomy-line">&nbsp;&nbsp;maxReplicas: 10</div>
@@ -309,7 +314,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm6q04',false)"><div class="quiz-letter">C</div> Uptime, Availability, Response Time, Throughput</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm6q04',false)"><div class="quiz-letter">D</div> P50, P95, P99, P999 de latencia</div>
       </div>
-      <div class="quiz-feedback ok" id="msm6q04-ok">✓ Latency: p50/p95/p99. Traffic: req/s o mensajes/s. Errors: % de 5xx o excepciones. Saturation: CPU, memory, thread pool utilization. Estos 4 son suficientes para detectar cualquier degradación.</div>
+      <div class="quiz-feedback ok" id="msm6q04-ok">✓ Latency: p50/p95/p99. Traffic: req/s o mensajes/s. Errors: % de 5xx o excepciones. Saturation: CPU, memory, thread pool utilization. Estas 4 señales detectan la gran mayoría de degradaciones.</div>
       <div class="quiz-feedback fail" id="msm6q04-fail">✗ Golden Signals (SRE Book): Latency (p99 of response time), Traffic (requests/sec), Errors (error rate %), Saturation (how "full" is your service: CPU, queue length). Monitorizarlos = detectar cualquier problema.</div>
     </div>
 
@@ -406,10 +411,10 @@
 
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 12 de 20</div>
-      <div class="quiz-q">¿Cuál es el rol de Grafana Alertmanager en una estrategia de observabilidad?</div>
+      <div class="quiz-q">¿Cuál es el rol de Prometheus Alertmanager en una estrategia de observabilidad?</div>
       <div class="quiz-options" id="msm6q12">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm6q12',false)"><div class="quiz-letter">A</div> Gestiona los permisos de acceso a los dashboards de Grafana</div>
-        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm6q12',true)"><div class="quiz-letter">B</div> Envía alertas cuando las métricas superan umbrales definidos: error rate > 1%, latencia p99 > 500ms. Integra con Slack, PagerDuty, email y gestiona silenciamiento y agrupación</div>
+        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm6q12',true)"><div class="quiz-letter">B</div> Recibe las alertas que dispara Prometheus cuando las métricas superan umbrales (error rate > 1%, latencia p99 > 500ms), y las agrupa, silencia y enruta a Slack, PagerDuty o email</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm6q12',false)"><div class="quiz-letter">C</div> Reinicia automáticamente los servicios cuando hay un error</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm6q12',false)"><div class="quiz-letter">D</div> Almacena los logs de auditoría de quién modificó los dashboards</div>
       </div>
@@ -510,7 +515,7 @@
 
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 20 de 20</div>
-      <div class="quiz-q">¿Cuáles son las tres señales que forman el "Observability Pillars" y cómo se complementan?</div>
+      <div class="quiz-q">¿Cuáles son las tres señales que forman los pilares de la observabilidad y cómo se complementan?</div>
       <div class="quiz-options" id="msm6q20">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm6q20',false)"><div class="quiz-letter">A</div> CPU, Memoria y Red — métricas de infraestructura para todo</div>
         <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm6q20',true)"><div class="quiz-letter">B</div> Metrics (¿qué está fallando?), Traces (¿dónde está fallando en el flujo distribuido?) y Logs (¿por qué está fallando con contexto detallado?)</div>

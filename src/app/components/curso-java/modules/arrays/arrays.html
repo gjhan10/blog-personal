@@ -159,7 +159,7 @@
       <h3 class="var-h3">Listas</h3>
       <ul class="lesson-intro-list">
         <li>Cada elemento tiene una <strong>posición asociada a partir del orden de llegada</strong>, siendo <code>0</code> la posición del primero.</li>
-        <li>Las listas implementan la interfaz <code>List</code>, que a su vez implementa <code>Collection</code>.</li>
+        <li>Las listas implementan la interfaz <code>List</code>, que a su vez extiende <code>Collection</code>.</li>
         <li>Son colecciones de <strong>tipo genérico</strong> (preparadas para admitir cualquier objeto Java).</li>
         <li>La principal clase de colección es <strong>ArrayList</strong>.</li>
       </ul>
@@ -377,7 +377,7 @@
         <li>Un <strong>Set</strong> es una colección que <strong>no admite elementos duplicados</strong>.</li>
         <li>No hay un orden o posición garantizada (depende de la implementación).</li>
         <li>Los conjuntos implementan la interfaz <code>Set</code>, que a su vez extiende <code>Collection</code>.</li>
-        <li>Tanto el tipo del elemento es <strong>genérico</strong> (admite cualquier objeto Java).</li>
+        <li>El tipo del elemento es <strong>genérico</strong> (admite cualquier objeto Java).</li>
         <li>La principal clase de colección es <strong>HashSet</strong>.</li>
       </ul>
 
@@ -440,9 +440,10 @@
           <div class="compare-code compare-code--light">
             Set&lt;<span class="a-type">Integer</span>&gt; a = <span class="a-kw">new</span> HashSet&lt;&gt;(Arrays.<span class="a-fn">asList</span>(<span class="a-body">1</span>,<span class="a-body">2</span>,<span class="a-body">3</span>));<br>
             Set&lt;<span class="a-type">Integer</span>&gt; b = <span class="a-kw">new</span> HashSet&lt;&gt;(Arrays.<span class="a-fn">asList</span>(<span class="a-body">2</span>,<span class="a-body">3</span>,<span class="a-body">4</span>));<br>
-            a.<span class="a-fn">retainAll</span>(b); <span class="a-comment">// intersección → {{ '{' }}2,3{{ '}' }}</span><br>
-            a.<span class="a-fn">addAll</span>(b);    <span class="a-comment">// unión</span><br>
-            a.<span class="a-fn">removeAll</span>(b); <span class="a-comment">// diferencia</span>
+            <span class="a-comment">// retainAll/addAll/removeAll modifican el set: usa una copia para cada operación</span><br>
+            Set&lt;<span class="a-type">Integer</span>&gt; inter = <span class="a-kw">new</span> HashSet&lt;&gt;(a); inter.<span class="a-fn">retainAll</span>(b); <span class="a-comment">// intersección → {{ '{' }}2, 3{{ '}' }}</span><br>
+            Set&lt;<span class="a-type">Integer</span>&gt; union = <span class="a-kw">new</span> HashSet&lt;&gt;(a); union.<span class="a-fn">addAll</span>(b);    <span class="a-comment">// unión → {{ '{' }}1, 2, 3, 4{{ '}' }}</span><br>
+            Set&lt;<span class="a-type">Integer</span>&gt; dif = <span class="a-kw">new</span> HashSet&lt;&gt;(a); dif.<span class="a-fn">removeAll</span>(b);  <span class="a-comment">// diferencia → {{ '{' }}1{{ '}' }}</span>
           </div>
         </div>
       </div>
@@ -824,7 +825,7 @@
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 19 de 25</div>
-          <div class="quiz-q">¿Qué interfaz extiende tanto <code>Queue</code> como <code>Stack</code> semántica en Java?</div>
+          <div class="quiz-q">¿Qué interfaz sirve como cola y como pila?</div>
           <div class="quiz-options" id="em3q19">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q19',false)"><div class="quiz-letter">A</div> <code>BlockingQueue</code></div>
             <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em3q19',true)"><div class="quiz-letter">B</div> <code>Deque</code> (Double Ended Queue)</div>
@@ -847,7 +848,7 @@
           <div class="quiz-feedback fail" id="em3q20-fail">✗ Es solo una vista no modificable, no una copia. La lista subyacente sigue siendo mutable si alguien tiene referencia directa. Usa <code>List.copyOf()</code> para una copia realmente inmutable.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 21 de 25 </div>
+          <div class="quiz-label">Pregunta 21 de 25</div>
           <div class="quiz-q">¿Cuál es el resultado de <code>Arrays.binarySearch(new int[]{{ '{' }}10,20,30,40{{ '}' }}, 25)</code>?</div>
           <div class="quiz-options" id="em3q21">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q21',false)"><div class="quiz-letter">A</div> 2</div>
@@ -859,7 +860,7 @@
           <div class="quiz-feedback fail" id="em3q21-fail">✗ Cuando el elemento no se encuentra, <code>binarySearch</code> retorna un valor negativo: <code>-(puntoDeInserción + 1)</code>. No lanza ninguna excepción.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 22 de 25 </div>
+          <div class="quiz-label">Pregunta 22 de 25</div>
           <div class="quiz-q"><code>List&lt;String&gt; lista = Arrays.asList("A","B","C")</code>. ¿Qué operación lanzará <code>UnsupportedOperationException</code>?</div>
           <div class="quiz-options" id="em3q22">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q22',false)"><div class="quiz-letter">A</div> <code>lista.get(1)</code></div>
@@ -871,7 +872,7 @@
           <div class="quiz-feedback fail" id="em3q22-fail">✗ <code>Arrays.asList()</code> es de tamaño fijo: <code>get()</code>, <code>set()</code> y <code>size()</code> funcionan, pero <code>add()</code> lanza <code>UnsupportedOperationException</code>.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 23 de 25 </div>
+          <div class="quiz-label">Pregunta 23 de 25</div>
           <div class="quiz-q">¿Qué garantiza que dos objetos iguales según <code>equals()</code> tengan el mismo resultado en <code>hashCode()</code>?</div>
           <div class="quiz-options" id="em3q23">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q23',false)"><div class="quiz-letter">A</div> El compilador de Java lo verifica automáticamente</div>
@@ -883,11 +884,11 @@
           <div class="quiz-feedback fail" id="em3q23-fail">✗ Es responsabilidad del programador. La JVM no verifica este contrato. Romperlo provoca que <code>HashMap</code>/<code>HashSet</code> no encuentren los objetos al buscarlos.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 24 de 25 </div>
+          <div class="quiz-label">Pregunta 24 de 25</div>
           <div class="quiz-q">¿Cuál es el comportamiento de <code>PriorityQueue</code> en Java?</div>
           <div class="quiz-options" id="em3q24">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q24',false)"><div class="quiz-letter">A</div> Mantiene el orden de inserción (FIFO)</div>
-            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em3q24',true)"><div class="quiz-letter">B</div> <code>poll()</code> siempre extrae el elemento de <strong>menor</strong> prioridad (min-heap por defecto)</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em3q24',true)"><div class="quiz-letter">B</div> <code>poll()</code> siempre extrae el <strong>menor</strong> según el orden natural o el <code>Comparator</code> (min-heap por defecto)</div>
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q24',false)"><div class="quiz-letter">C</div> Almacena en orden de inserción y extrae en orden inverso (LIFO)</div>
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q24',false)"><div class="quiz-letter">D</div> No permite elementos duplicados</div>
           </div>
@@ -895,7 +896,7 @@
           <div class="quiz-feedback fail" id="em3q24-fail">✗ <code>PriorityQueue</code> es un min-heap: extrae siempre el menor. Permite duplicados. La iteración no está en orden de prioridad (solo <code>poll()</code> garantiza el orden).</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 25 de 25 </div>
+          <div class="quiz-label">Pregunta 25 de 25</div>
           <div class="quiz-q">¿Cuántos buckets (capacidad inicial) crea por defecto <code>new HashMap&lt;&gt;()</code> y a qué factor de carga hace <em>rehashing</em>?</div>
           <div class="quiz-options" id="em3q25">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q25',false)"><div class="quiz-letter">A</div> 8 buckets, load factor 0.5</div>

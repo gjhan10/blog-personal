@@ -61,6 +61,7 @@
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-cm">// Command inmutable</span></div>
       <div class="anatomy-line"><span class="a-kw">public record</span> <span class="a-type">CreateOrderCommand</span>(<span class="a-type">UUID</span> orderId, <span class="a-type">UUID</span> userId, <span class="a-type">List</span>&lt;<span class="a-type">OrderItemDto</span>&gt; items) {{ '{' }}{{ '}' }}</div>
+      <div class="anatomy-line"><span class="a-kw">public record</span> <span class="a-type">OrderCreatedEvent</span>(<span class="a-type">UUID</span> orderId, <span class="a-type">BigDecimal</span> total) {{ '{' }}{{ '}' }}</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line"><span class="a-cm">// Command Handler</span></div>
       <div class="anatomy-line">@Service</div>
@@ -72,11 +73,11 @@
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> handle(<span class="a-type">CreateOrderCommand</span> cmd) {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">Order</span> order = <span class="a-type">Order</span>.create(cmd.orderId(), cmd.userId(), cmd.items());</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;repo.save(order);</div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;events.publishEvent(<span class="a-kw">new</span> <span class="a-type">OrderCreatedEvent</span>(order));</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;events.publishEvent(<span class="a-kw">new</span> <span class="a-type">OrderCreatedEvent</span>(order.getId(), order.getTotal()));</div>
       <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
     </div>
-    <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Los command handlers deben ser transaccionales. El evento se publica dentro de la transacción para garantizar que si el guardado falla, el evento no se propaga.</div>
+    <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Los command handlers deben ser transaccionales. <code>publishEvent()</code> dentro de la transacción solo notifica a listeners locales: quien consuma el evento debe usar <code>&#64;TransactionalEventListener(phase = AFTER_COMMIT)</code> para no actuar sobre datos que luego hagan rollback. Para llevar el evento a un broker sin perderlo, usa el patrón Outbox (evento guardado en la misma transacción y publicado después).</div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===20">
@@ -86,17 +87,17 @@
       <p class="lesson-sub">Las proyecciones son vistas materializadas del estado actual, construidas escuchando eventos de dominio. Pueden almacenarse en cualquier store optimizado para el caso de uso: Redis para caching, Elasticsearch para búsqueda full-text, bases de datos SQL desnormalizadas para reportes.</p>
     </div>
     <div class="code-anatomy">
-      <div class="anatomy-line"><span class="a-cm">// Proyección: escucha OrderCreatedEvent y actualiza la vista de lectura</span></div>
+      <div class="anatomy-line"><span class="a-cm">// Proyección: se ejecuta tras el commit del lado de escritura (consistencia eventual)</span></div>
       <div class="anatomy-line">@Component</div>
       <div class="anatomy-line"><span class="a-kw">public class</span> <span class="a-type">OrderProjection</span> {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private final</span> <span class="a-type">OrderReadRepository</span> readRepo;</div>
       <div class="anatomy-line"></div>
-      <div class="anatomy-line">&nbsp;&nbsp;@EventListener</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&#64;TransactionalEventListener(phase = <span class="a-type">TransactionPhase</span>.AFTER_COMMIT)</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> on(<span class="a-type">OrderCreatedEvent</span> event) {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">OrderReadModel</span> view = <span class="a-kw">new</span> <span class="a-type">OrderReadModel</span>();</div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;view.setId(event.getOrderId());</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;view.setId(event.orderId());</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;view.setStatus(<span class="a-str">"CREATED"</span>);</div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;view.setTotalAmount(event.getTotal());</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;view.setTotalAmount(event.total());</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;readRepo.save(view);</div>
       <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
@@ -190,14 +191,16 @@
       <div class="anatomy-line">&nbsp;&nbsp;@AggregateIdentifier <span class="a-kw">private</span> <span class="a-type">UUID</span> orderId;</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private</span> <span class="a-type">OrderStatus</span> status;</div>
       <div class="anatomy-line"></div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">protected</span> OrderAggregate() {{ '{' }}{{ '}' }} <span class="a-cm">// Axon lo necesita para reconstruir el agregado desde eventos</span></div>
+      <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;@CommandHandler</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public</span> OrderAggregate(<span class="a-type">CreateOrderCommand</span> cmd) {{ '{' }}</div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;AggregateLifecycle.apply(<span class="a-kw">new</span> <span class="a-type">OrderCreatedEvent</span>(cmd.getOrderId()));</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;AggregateLifecycle.apply(<span class="a-kw">new</span> <span class="a-type">OrderCreatedEvent</span>(cmd.orderId(), calculateTotal(cmd.items())));</div>
       <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line">&nbsp;&nbsp;@EventSourcingHandler</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> on(<span class="a-type">OrderCreatedEvent</span> event) {{ '{' }}</div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">this</span>.orderId = event.getOrderId();</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">this</span>.orderId = event.orderId();</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">this</span>.status = <span class="a-type">OrderStatus</span>.CREATED;</div>
       <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
@@ -460,12 +463,12 @@
       <div class="quiz-q">¿Por qué se recomienda que los Command Handlers sean transaccionales?</div>
       <div class="quiz-options" id="msm4q20">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm4q20',false)"><div class="quiz-letter">A</div> Para bloquear la base de datos de lectura durante la escritura</div>
-        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm4q20',true)"><div class="quiz-letter">B</div> Para garantizar atomicidad: el agregado se guarda Y el evento se persiste como una sola unidad. Si el guardado falla, el evento no se propaga y no hay inconsistencia</div>
+        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm4q20',true)"><div class="quiz-letter">B</div> Para garantizar atomicidad: el agregado y el evento (en una tabla outbox o event store) se guardan en la misma transacción local. Si el guardado falla, no queda ningún evento pendiente de publicar</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm4q20',false)"><div class="quiz-letter">C</div> Para mejorar el rendimiento usando connection pooling de la base de datos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm4q20',false)"><div class="quiz-letter">D</div> Las transacciones son optativas en los command handlers</div>
       </div>
-      <div class="quiz-feedback ok" id="msm4q20-ok">✓ Sin transacción: save(aggregate) OK + publishEvent() falla → el estado cambió pero nadie fue notificado → inconsistencia. Con @Transactional, si el evento no se puede publicar, el save también hace rollback.</div>
-      <div class="quiz-feedback fail" id="msm4q20-fail">✗ @Transactional garantiza: save aggregate + persist event = atomic. Si algo falla, todo hace rollback. Evita el escenario: "datos actualizados pero evento no enviado", que crea inconsistencias silenciosas.</div>
+      <div class="quiz-feedback ok" id="msm4q20-ok">✓ Ojo con la doble escritura: una transacción de BD no incluye al broker (Kafka/RabbitMQ). Si guardas y luego envías al broker, el envío puede fallar tras el commit. La solución es guardar el evento en una tabla outbox dentro de la misma transacción y publicarlo después (relay o CDC), y que las proyecciones locales usen &#64;TransactionalEventListener(AFTER_COMMIT).</div>
+      <div class="quiz-feedback fail" id="msm4q20-fail">✗ &#64;Transactional hace atómico el guardado del agregado y del evento en la outbox (misma BD). La publicación al broker ocurre después del commit; así se evita el escenario "datos actualizados pero evento perdido" sin depender de una transacción distribuida.</div>
     </div>
   </div>
 

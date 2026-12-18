@@ -12,7 +12,7 @@
         <div class="compare-code">Hilo bloqueado durante la query
 ResultSet síncrono
 No compatible con Reactor
-Requiere boundedElastic wrapper
+Hay que envolverlo en boundedElastic
 No soporta backpressure</div>
       </div>
       <div class="compare-col">
@@ -28,12 +28,12 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-box" aria-hidden="true"></i></div>
         <div class="tc-title">Dependencia</div>
-        <div class="tc-body"><code>spring-boot-starter-data-r2dbc</code> + driver reactivo: <code>io.r2dbc:r2dbc-postgresql</code> o <code>r2dbc-h2</code> para tests.</div>
+        <div class="tc-body"><code>spring-boot-starter-data-r2dbc</code> + driver reactivo: <code>org.postgresql:r2dbc-postgresql</code> o <code>io.r2dbc:r2dbc-h2</code> para tests.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-link" aria-hidden="true"></i></div>
         <div class="tc-title">Connection Pool</div>
-        <div class="tc-body">R2DBC Pool (<code>r2dbc-pool</code>) gestiona conexiones. Configurable con <code>spring.r2dbc.pool.initial-size</code>, <code>max-size</code>. Mucho menor que pool JDBC.</div>
+        <div class="tc-body">R2DBC Pool (<code>r2dbc-pool</code>) gestiona conexiones. Configurable con <code>spring.r2dbc.pool.initial-size</code>, <code>max-size</code>. Cada conexión ejecuta una operación a la vez (no multiplexa): dimensiona el pool según lo que soporte la base de datos, no según el número de threads.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
@@ -85,7 +85,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-hash" aria-hidden="true"></i></div>
         <div class="tc-title">ReactiveSortingRepository</div>
-        <div class="tc-body">Extiende ReactiveCrudRepository añadiendo <code>findAll(Sort)</code>. Para paginación usa <code>ReactivePagingAndSortingRepository</code> con <code>findAll(Pageable)</code>.</div>
+        <div class="tc-body">Añade <code>findAll(Sort)</code>. Desde Spring Data 3 ya no extiende ReactiveCrudRepository: extiende ambas. No existe un repositorio reactivo de paginación: declara métodos derivados que reciban <code>Pageable</code> y devuelvan <code>Flux&lt;T&gt;</code>, p. ej. <code>Flux&lt;Product&gt; findByCategory(String c, Pageable p)</code>.</div>
       </div>
     </div>
     <div class="warn-box">Las entidades R2DBC usan <code>@Table</code>, <code>@Column</code>, <code>@Id</code> de Spring Data (no JPA). No se anotan con <code>@Entity</code>.</div>
@@ -94,7 +94,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
   <div class="lesson-card" *ngIf="globalLesson===23">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">24</span><span class="lesson-mod">Módulo 4 · R2DBC</span></div>
-      <h2 class="lesson-title">Queries y @Query Reactivas</h2>
+      <h2 class="lesson-title">Queries y &#64;Query reactivas</h2>
       <p class="lesson-sub">Consultas personalizadas con SQL nativo reactivo en Spring Data R2DBC.</p>
     </div>
     <div class="code-anatomy">
@@ -118,7 +118,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
   <div class="lesson-card" *ngIf="globalLesson===24">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">25</span><span class="lesson-mod">Módulo 4 · R2DBC</span></div>
-      <h2 class="lesson-title">Transacciones Reactivas</h2>
+      <h2 class="lesson-title">Transacciones reactivas</h2>
       <p class="lesson-sub">Gestión de transacciones en contexto reactivo con @Transactional y TransactionalOperator.</p>
     </div>
     <div class="theory-grid">
@@ -130,12 +130,12 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-wrench" aria-hidden="true"></i></div>
         <div class="tc-title">TransactionalOperator</div>
-        <div class="tc-body">Para transacciones programáticas. <code>transactionalOperator.transactional(flux)</code> o <code>.execute(callback)</code>. Útil cuando @Transactional no es suficiente (conditional tx).</div>
+        <div class="tc-body">Para transacciones programáticas. <code>transactionalOperator.transactional(flux)</code> o <code>.execute(callback)</code>. Útil cuando &#64;Transactional no es suficiente (transacciones condicionales).</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div>
         <div class="tc-title">Contexto de Reactor</div>
-        <div class="tc-body">Spring usa <code>Context</code> de Reactor (no ThreadLocal) para propagar la transacción. No funciona si cambias el scheduler dentro de la transacción sin gestión especial.</div>
+        <div class="tc-body">Spring usa el <code>Context</code> de Reactor (no ThreadLocal) para propagar la transacción. Cambiar de scheduler con <code>publishOn</code>/<code>subscribeOn</code> no lo pierde; se pierde si sales de la cadena (un <code>subscribe()</code> aparte) o si código bloqueante lee un ThreadLocal.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-refresh" aria-hidden="true"></i></div>
@@ -147,15 +147,16 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
       <div class="anatomy-line"><span class="a-kw">@Transactional</span></div>
       <div class="anatomy-line"><span class="a-kw">public</span> <span class="a-type">Mono</span>&lt;<span class="a-type">Order</span>&gt; createOrder(<span class="a-type">OrderDTO</span> dto) {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">return</span> inventoryRepo.decreaseStock(dto.productId(), dto.qty())</div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;.then(orderRepo.save(dto.toEntity()));&nbsp;<span class="a-cm">// tx abarca ambas ops</span></div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;.then(<span class="a-type">Mono</span>.defer(() -&gt; orderRepo.save(dto.toEntity())));&nbsp;<span class="a-cm">// tx abarca ambas ops</span></div>
       <div class="anatomy-line">{{ '}' }}</div>
     </div>
+    <div class="info-box">¿Por qué <code>Mono.defer</code>? Con <code>then(orderRepo.save(x))</code> el método <code>save</code> se invoca al ensamblar la cadena, antes de saber si <code>decreaseStock</code> funcionó (y <code>dto.toEntity()</code> se evalúa de inmediato). <code>defer</code> retrasa esa llamada hasta que el paso anterior completa.</div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===25">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">26</span><span class="lesson-mod">Módulo 4 · R2DBC</span></div>
-      <h2 class="lesson-title">Redis Reactivo con Lettuce</h2>
+      <h2 class="lesson-title">Redis reactivo con Lettuce</h2>
       <p class="lesson-sub">Acceso reactivo a Redis usando el driver Lettuce y ReactiveRedisTemplate.</p>
     </div>
     <div class="theory-grid">
@@ -196,10 +197,10 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
   </div>
 
   <div class="quiz-section" *ngIf="isEval">
-    <div class="quiz-title">Evaluación — Módulo 4</div>
+    <div class="quiz-title">Evaluación · Módulo 4</div>
 
     <div class="quiz-box" id="wf4q01">
-      <div class="quiz-label">wf4q01</div>
+      <div class="quiz-label">Pregunta 1 de 20</div>
       <div class="quiz-q">¿Por qué no se puede usar JPA/Hibernate con R2DBC?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q01',false)"><span class="quiz-letter">A</span> Por incompatibilidad de licencias</div>
@@ -212,7 +213,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q02">
-      <div class="quiz-label">wf4q02</div>
+      <div class="quiz-label">Pregunta 2 de 20</div>
       <div class="quiz-q">¿Qué anotación usan las entidades R2DBC en lugar de <code>@Entity</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q02',false)"><span class="quiz-letter">A</span> @R2dbcEntity</div>
@@ -225,7 +226,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q03">
-      <div class="quiz-label">wf4q03</div>
+      <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Qué retorna <code>ReactiveCrudRepository.findAll()</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q03',false)"><span class="quiz-letter">A</span> List&lt;T&gt;</div>
@@ -238,7 +239,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q04">
-      <div class="quiz-label">wf4q04</div>
+      <div class="quiz-label">Pregunta 4 de 20</div>
       <div class="quiz-q">¿Para qué sirve <code>@Modifying</code> en una @Query de R2DBC?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf4q04',true)"><span class="quiz-letter">A</span> Indica que la query es INSERT, UPDATE o DELETE (no SELECT) — cambia el tipo de retorno a Mono&lt;Integer&gt;</div>
@@ -251,7 +252,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q05">
-      <div class="quiz-label">wf4q05</div>
+      <div class="quiz-label">Pregunta 5 de 20</div>
       <div class="quiz-q">¿Cómo propaga Spring @Transactional en contexto reactivo?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q05',false)"><span class="quiz-letter">A</span> Usando ThreadLocal igual que en Spring MVC</div>
@@ -264,7 +265,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q06">
-      <div class="quiz-label">wf4q06</div>
+      <div class="quiz-label">Pregunta 6 de 20</div>
       <div class="quiz-q">¿Cuál es el driver Redis reactivo por defecto en Spring Data Redis con WebFlux?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q06',false)"><span class="quiz-letter">A</span> Jedis</div>
@@ -277,7 +278,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q07">
-      <div class="quiz-label">wf4q07</div>
+      <div class="quiz-label">Pregunta 7 de 20</div>
       <div class="quiz-q">¿Qué patrón implementa <code>ops.get(key).switchIfEmpty(db.find()...)</code> con Redis?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q07',false)"><span class="quiz-letter">A</span> Write-through</div>
@@ -290,20 +291,20 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q08">
-      <div class="quiz-label">wf4q08</div>
+      <div class="quiz-label">Pregunta 8 de 20</div>
       <div class="quiz-q">¿Qué hace <code>TransactionalOperator.transactional(flux)</code>?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf4q08',true)"><span class="quiz-letter">A</span> Wrappea el flux en una transacción programática reactiva</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf4q08',true)"><span class="quiz-letter">A</span> Envuelve el flux en una transacción programática reactiva</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q08',false)"><span class="quiz-letter">B</span> Convierte un Flux bloqueante en reactivo</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q08',false)"><span class="quiz-letter">C</span> Sincroniza múltiples transacciones paralelas</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q08',false)"><span class="quiz-letter">D</span> Guarda los cambios automáticamente sin commit explícito</div>
       </div>
       <div class="quiz-feedback ok" id="wf4q08-ok">Correcto — TransactionalOperator permite gestión programática de transacciones reactivas, útil cuando @Transactional no es suficiente.</div>
-      <div class="quiz-feedback fail" id="wf4q08-fail">Incorrecto — transactional() wrappea el flux en una transacción reactiva: commit al completar, rollback al fallar.</div>
+      <div class="quiz-feedback fail" id="wf4q08-fail">Incorrecto — transactional() envuelve el flux en una transacción reactiva: commit al completar, rollback al fallar.</div>
     </div>
 
     <div class="quiz-box" id="wf4q09">
-      <div class="quiz-label">wf4q09</div>
+      <div class="quiz-label">Pregunta 9 de 20</div>
       <div class="quiz-q">¿Qué diferencia hay entre <code>R2dbcEntityTemplate</code> y repositorios derivados?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf4q09',true)"><span class="quiz-letter">A</span> Template permite queries dinámicas con Criteria API; repositorios son para queries fijas derivadas del nombre</div>
@@ -316,7 +317,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q10">
-      <div class="quiz-label">wf4q10</div>
+      <div class="quiz-label">Pregunta 10 de 20</div>
       <div class="quiz-q">¿Cuándo hace rollback @Transactional en contexto reactivo?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q10',false)"><span class="quiz-letter">A</span> Solo cuando se llama manualmente transactionManager.rollback()</div>
@@ -329,7 +330,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q11">
-      <div class="quiz-label">wf4q11</div>
+      <div class="quiz-label">Pregunta 11 de 20</div>
       <div class="quiz-q">¿Qué ocurre si se llama a JDBC desde dentro de un pipeline Reactor en el thread parallel()?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q11',false)"><span class="quiz-letter">A</span> JDBC retorna automáticamente un Mono</div>
@@ -338,11 +339,11 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q11',false)"><span class="quiz-letter">D</span> R2DBC reemplaza automáticamente la llamada JDBC</div>
       </div>
       <div class="quiz-feedback ok" id="wf4q11-ok">Correcto — JDBC bloquea el thread de parallel(), reduciendo la capacidad reactiva. Si debes usar JDBC, usa subscribeOn(boundedElastic()).</div>
-      <div class="quiz-feedback fail" id="wf4q11-fail">Incorrecto — JDBC bloquea el thread. Si debes usar JDBC en un contexto reactivo, wrappéalo con Mono.fromCallable() + subscribeOn(boundedElastic()).</div>
+      <div class="quiz-feedback fail" id="wf4q11-fail">Incorrecto — JDBC bloquea el thread. Si debes usar JDBC en un contexto reactivo, envuélvelo con Mono.fromCallable() + subscribeOn(boundedElastic()).</div>
     </div>
 
     <div class="quiz-box" id="wf4q12">
-      <div class="quiz-label">wf4q12</div>
+      <div class="quiz-label">Pregunta 12 de 20</div>
       <div class="quiz-q">¿Cuál es la principal limitación de Spring Data R2DBC respecto a JPA?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf4q12',true)"><span class="quiz-letter">A</span> No tiene lazy loading, cascades, ni first-level cache (session cache)</div>
@@ -350,12 +351,12 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q12',false)"><span class="quiz-letter">C</span> No tiene soporte para queries derivadas</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q12',false)"><span class="quiz-letter">D</span> No soporta transacciones</div>
       </div>
-      <div class="quiz-feedback ok" id="wf4q12-ok">Correcto — Spring Data R2DBC es más simple que JPA: sin lazy loading, sin cascade, sin second-level cache. Las relaciones se gestionan manualmente.</div>
+      <div class="quiz-feedback ok" id="wf4q12-ok">Correcto — Spring Data R2DBC es más simple que JPA: sin lazy loading, sin cascade, sin caché de primer nivel. Las relaciones se gestionan manualmente.</div>
       <div class="quiz-feedback fail" id="wf4q12-fail">Incorrecto — la mayor limitación es la ausencia de características JPA: sin lazy loading, cascades, ni caché de sesión.</div>
     </div>
 
     <div class="quiz-box" id="wf4q13">
-      <div class="quiz-label">wf4q13</div>
+      <div class="quiz-label">Pregunta 13 de 20</div>
       <div class="quiz-q">¿Qué hace <code>ReactiveRedisMessageListenerContainer</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf4q13',true)"><span class="quiz-letter">A</span> Permite suscribirse a canales Redis Pub/Sub como Flux reactivo</div>
@@ -368,20 +369,20 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q14">
-      <div class="quiz-label">wf4q14</div>
-      <div class="quiz-q">¿Por qué el pool de R2DBC es típicamente más pequeño que el de JDBC?</div>
+      <div class="quiz-label">Pregunta 14 de 20</div>
+      <div class="quiz-q">¿De qué depende el tamaño adecuado del pool de conexiones de R2DBC?</div>
       <div class="quiz-options">
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf4q14',true)"><span class="quiz-letter">A</span> Con R2DBC, una conexión puede manejar múltiples operaciones concurrentes sin bloquear</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q14',false)"><span class="quiz-letter">B</span> R2DBC tiene más overhead por conexión</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q14',false)"><span class="quiz-letter">C</span> Por limitaciones del protocolo R2DBC</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf4q14',true)"><span class="quiz-letter">A</span> De cuántas conexiones soporta la base de datos: cada conexión ejecuta una operación a la vez, sin multiplexar</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q14',false)"><span class="quiz-letter">B</span> Del número de threads del event loop de Netty</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q14',false)"><span class="quiz-letter">C</span> De nada: basta 1 conexión porque R2DBC multiplexa todas las queries</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q14',false)"><span class="quiz-letter">D</span> El pool de R2DBC crece automáticamente sin límite</div>
       </div>
-      <div class="quiz-feedback ok" id="wf4q14-ok">Correcto — con R2DBC, una conexión puede procesar múltiples queries de forma multiplexada, sin bloquear. Con JDBC, una query = un thread bloqueado = necesitas más conexiones.</div>
-      <div class="quiz-feedback fail" id="wf4q14-fail">Incorrecto — R2DBC multiplexea operaciones por conexión, por lo que se necesitan menos conexiones para el mismo throughput que JDBC.</div>
+      <div class="quiz-feedback ok" id="wf4q14-ok">Correcto — una conexión R2DBC no multiplexa: ejecuta una operación cada vez. Lo que cambia frente a JDBC es que esperar una conexión no bloquea ningún thread. El tamaño del pool depende de la base de datos y de la carga, no de los threads.</div>
+      <div class="quiz-feedback fail" id="wf4q14-fail">Incorrecto — R2DBC no multiplexa: cada conexión ejecuta una operación a la vez. Dimensiona el pool según la capacidad de la base de datos, no según los threads.</div>
     </div>
 
     <div class="quiz-box" id="wf4q15">
-      <div class="quiz-label">wf4q15</div>
+      <div class="quiz-label">Pregunta 15 de 20</div>
       <div class="quiz-q">¿Qué tipo retorna <code>ReactiveCrudRepository.findById(id)</code> cuando no existe el registro?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q15',false)"><span class="quiz-letter">A</span> Mono con null</div>
@@ -394,7 +395,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q16">
-      <div class="quiz-label">wf4q16</div>
+      <div class="quiz-label">Pregunta 16 de 20</div>
       <div class="quiz-q">¿Cuál es el formato correcto de URL para R2DBC con PostgreSQL?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q16',false)"><span class="quiz-letter">A</span> jdbc:postgresql://host:5432/db</div>
@@ -407,7 +408,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q17">
-      <div class="quiz-label">wf4q17</div>
+      <div class="quiz-label">Pregunta 17 de 20</div>
       <div class="quiz-q">¿Qué ocurre con la transacción si el error es manejado con <code>onErrorReturn()</code> dentro del método @Transactional?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q17',false)"><span class="quiz-letter">A</span> La transacción hace rollback aunque el error sea manejado</div>
@@ -420,7 +421,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q18">
-      <div class="quiz-label">wf4q18</div>
+      <div class="quiz-label">Pregunta 18 de 20</div>
       <div class="quiz-q">¿Cómo se añade TTL al guardar en Redis con ReactiveValueOperations?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q18',false)"><span class="quiz-letter">A</span> <code>ops.set(key, value).expire(Duration)</code></div>
@@ -433,7 +434,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q19">
-      <div class="quiz-label">wf4q19</div>
+      <div class="quiz-label">Pregunta 19 de 20</div>
       <div class="quiz-q">¿Qué clase ofrece queries dinámicas con Criteria API en Spring Data R2DBC?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q19',false)"><span class="quiz-letter">A</span> ReactiveJpaTemplate</div>
@@ -446,7 +447,7 @@ Drivers: H2, PostgreSQL, MySQL, MSSQL</div>
     </div>
 
     <div class="quiz-box" id="wf4q20">
-      <div class="quiz-label">wf4q20</div>
+      <div class="quiz-label">Pregunta 20 de 20</div>
       <div class="quiz-q">¿Qué tipo de lenguaje usa R2DBC para las @Query?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf4q20',false)"><span class="quiz-letter">A</span> JPQL (Java Persistence Query Language)</div>

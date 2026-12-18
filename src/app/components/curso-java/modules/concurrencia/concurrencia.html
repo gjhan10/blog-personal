@@ -15,7 +15,7 @@
         <h2 class="lesson-title">Sincronización</h2>
         <p class="lesson-sub"><code>synchronized</code> garantiza que solo un hilo accede al bloque a la vez. Evita condiciones de carrera (<em>race conditions</em>). Alternativas modernas: <code>ReentrantLock</code>, <code>AtomicInteger</code>.</p>
       </div>
-      <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> La sincronización excesiva causa <em>deadlock</em>. Prefiere <code>java.util.concurrent.atomic</code> para contadores simples.</div>
+      <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> El <em>deadlock</em> aparece cuando varios hilos esperan locks en orden circular (A espera a B y B espera a A): adquiere los locks siempre en el mismo orden. Sincronizar de más no bloquea, pero sí reduce el rendimiento; para contadores simples prefiere <code>java.util.concurrent.atomic</code>.</div>
       <ng-container *ngTemplateOutlet="playground; context:{id:41, file:'SincronizacionDemo.java', hint:'Quita synchronized y compara'}"></ng-container>
     </div>
 
@@ -31,6 +31,7 @@
         <tr><td><code>newCachedThreadPool()</code></td><td>Pool dinámico, reutiliza ociosos</td></tr>
         <tr><td><code>newSingleThreadExecutor()</code></td><td>Un solo hilo secuencial</td></tr>
         <tr><td><code>newScheduledThreadPool(n)</code></td><td>Tareas programadas / periódicas</td></tr>
+        <tr><td><code>newVirtualThreadPerTaskExecutor()</code></td><td>Un virtual thread por tarea (Java 21+), ideal para mucha E/S bloqueante</td></tr>
       </table>
       <ng-container *ngTemplateOutlet="playground; context:{id:42, file:'ExecutorDemo.java', hint:'Añade más tareas al pool'}"></ng-container>
     </div>
@@ -138,7 +139,7 @@
             <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q08',true)"><div class="quiz-letter">C</div> Rechaza nuevas tareas y espera a que las ya enviadas terminen</div>
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q08',false)"><div class="quiz-letter">D</div> Pausa el pool temporalmente</div>
           </div>
-          <div class="quiz-feedback ok" id="em8q08-ok">✓ <code>shutdown()</code> = parada ordenada. Para canclar todo inmediatamente, usa <code>shutdownNow()</code>.</div>
+          <div class="quiz-feedback ok" id="em8q08-ok">✓ <code>shutdown()</code> = parada ordenada. Para cancelar todo inmediatamente, usa <code>shutdownNow()</code>.</div>
           <div class="quiz-feedback fail" id="em8q08-fail">✗ <code>shutdown()</code> es un cierre ordenado: no acepta nuevas tareas pero finaliza las pendientes. <code>shutdownNow()</code> es agresivo.</div>
         </div>
         <div class="quiz-box">
@@ -174,7 +175,7 @@
             <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q11',true)"><div class="quiz-letter">C</div> Java 21</div>
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q11',false)"><div class="quiz-letter">D</div> Java 17</div>
           </div>
-          <div class="quiz-feedback ok" id="em8q11-ok">✓ Virtual Threads became GA en Java 21 (JEP 444). Fueron preview en Java 19 y 20.</div>
+          <div class="quiz-feedback ok" id="em8q11-ok">✓ Los Virtual Threads pasaron a ser estables (GA) en Java 21 (JEP 444). Fueron preview en Java 19 y 20.</div>
           <div class="quiz-feedback fail" id="em8q11-fail">✗ Virtual Threads (JEP 444) se estabilizaron en Java 21. Usa <code>Thread.ofVirtual().start(Runnable)</code>.</div>
         </div>
         <div class="quiz-box">
@@ -227,15 +228,15 @@
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 16 de 20</div>
-          <div class="quiz-q">¿Qué garantiza la palabra clave <code>volatile</code> en Java?</div>
+          <div class="quiz-q">Tienes miles de tareas que pasan casi todo el tiempo esperando respuestas HTTP o de base de datos. ¿Qué <code>ExecutorService</code> encaja mejor desde Java 21?</div>
           <div class="quiz-options" id="em8q16">
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q16',false)"><div class="quiz-letter">A</div> Atomicidad de operaciones compuestas como <code>i++</code></div>
-            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q16',true)"><div class="quiz-letter">B</div> Visibilidad: todos los hilos ven el valor más reciente; NO garantiza atomicidad</div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q16',false)"><div class="quiz-letter">C</div> Exclusión mutua equivalente a <code>synchronized</code></div>
-            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q16',false)"><div class="quiz-letter">D</div> Que el campo no puede ser modificado después de inicializado</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q16',false)"><div class="quiz-letter">A</div> <code>Executors.newSingleThreadExecutor()</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q16',false)"><div class="quiz-letter">B</div> <code>Executors.newFixedThreadPool(4)</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em8q16',true)"><div class="quiz-letter">C</div> <code>Executors.newVirtualThreadPerTaskExecutor()</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em8q16',false)"><div class="quiz-letter">D</div> <code>Executors.newScheduledThreadPool(1)</code></div>
           </div>
-          <div class="quiz-feedback ok" id="em8q16-ok">✓ <code>volatile</code> garantiza <strong>visibilidad</strong>: cuando un hilo escribe una variable <code>volatile</code>, el valor se escribe inmediatamente en main memory (no solo en caché del core). Otros hilos siempre leen de main memory. Pero <code>volatile</code> NO hace <code>i++</code> atómico (sigue siendo read-modify-write). Usa <code>AtomicInteger</code> para eso.</div>
-          <div class="quiz-feedback fail" id="em8q16-fail">✗ <code>volatile</code> = visibilidad garantizada entre hilos. No da atomicidad: <code>count++</code> sigue siendo no-atómico incluso con <code>volatile</code>. Para atomicidad usa <code>AtomicInteger</code>, <code>AtomicLong</code>, etc.</div>
+          <div class="quiz-feedback ok" id="em8q16-ok">✓ <code>newVirtualThreadPerTaskExecutor()</code> crea un virtual thread por tarea. Como son muy baratos y liberan el hilo del sistema mientras esperan E/S, puedes lanzar miles de tareas sin dimensionar un pool.</div>
+          <div class="quiz-feedback fail" id="em8q16-fail">✗ Para muchas tareas que bloquean en E/S, lo idóneo desde Java 21 es <code>newVirtualThreadPerTaskExecutor()</code>: un virtual thread por tarea, sin limitar la concurrencia a unos pocos hilos de plataforma.</div>
         </div>
         <div class="quiz-box">
           <div class="quiz-label">Pregunta 17 de 20</div>

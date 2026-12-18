@@ -113,9 +113,9 @@
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-cm">// Strangler Fig — Proxy con Spring Cloud Gateway</span></div>
-      <div class="anatomy-line"><span class="a-cm"># application.yml</span></div>
+      <div class="anatomy-line"><span class="a-cm"># application.yml (Spring Cloud 2025.x, starter spring-cloud-starter-gateway-server-webflux)</span></div>
       <div class="anatomy-line">spring:</div>
-      <div class="anatomy-line">&nbsp;&nbsp;cloud.gateway.routes:</div>
+      <div class="anatomy-line">&nbsp;&nbsp;cloud.gateway.server.webflux.routes:</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;- id: new-orders</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;uri: http://orders-service:8081</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;predicates: [Path=/api/orders/**]</div>
@@ -163,7 +163,7 @@
     </div>
     <div class="steps-list">
       <div class="step"><span class="step-n">1</span><div>Define el contrato en <strong>openapi.yml</strong> con paths, schemas y respuestas.</div></div>
-      <div class="step"><span class="step-n">2</span><div>Genera código servidor/cliente con <strong>OpenAPI Generator</strong> o <strong>springdoc-openapi</strong>.</div></div>
+      <div class="step"><span class="step-n">2</span><div>Genera interfaces de servidor y clientes a partir del contrato con <strong>OpenAPI Generator</strong>. (<strong>springdoc-openapi</strong> va en sentido contrario, code-first: publica la especificación a partir del código, útil para documentar y verificar que la implementación cumple el contrato).</div></div>
       <div class="step"><span class="step-n">3</span><div>Usa <strong>Contract Testing</strong> (Pact) para verificar que consumidor y productor cumplen el contrato.</div></div>
       <div class="step"><span class="step-n">4</span><div>Versiona las APIs con <strong>URL versioning</strong> (<code>/v1/orders</code>) o headers (<code>Accept: application/vnd.api+json;version=2</code>).</div></div>
       <div class="step"><span class="step-n">5</span><div>Publica el contrato en un <strong>API Registry</strong> (Backstage, Apicurio) para descubrimiento.</div></div>
@@ -187,7 +187,7 @@
   <div class="lesson-card" *ngIf="globalLesson===5">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">06</span><span class="lesson-mod">M1 · Fundamentos</span></div>
-      <h2 class="lesson-title">Challenges & Anti-patrones</h2>
+      <h2 class="lesson-title">Desafíos y anti-patrones</h2>
       <p class="lesson-sub">Los microservicios resuelven problemas de escala y autonomía, pero introducen complejidad que debe gestionarse activamente para no crear un "Distributed Monolith".</p>
     </div>
     <div class="theory-grid">

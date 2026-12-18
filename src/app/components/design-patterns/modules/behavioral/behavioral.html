@@ -81,6 +81,7 @@
       <div class="anatomy-line"><span class="a-kw">interface</span> <span class="a-type">Command</span> {{ '{' }} <span class="a-kw">void</span> execute(); <span class="a-kw">void</span> undo(); {{ '}' }}</div>
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">MoveCommand</span> <span class="a-kw">implements</span> <span class="a-type">Command</span> {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private final</span> <span class="a-type">Shape</span> shape; <span class="a-kw">private final int</span> dx, dy;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-type">MoveCommand</span>(<span class="a-type">Shape</span> shape, <span class="a-kw">int</span> dx, <span class="a-kw">int</span> dy) {{ '{' }} <span class="a-kw">this</span>.shape = shape; <span class="a-kw">this</span>.dx = dx; <span class="a-kw">this</span>.dy = dy; {{ '}' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> execute() {{ '{' }} shape.move(dx, dy); {{ '}' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> undo() {{ '{' }} shape.move(-dx, -dy); {{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
@@ -106,6 +107,7 @@
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">NumberRange</span> <span class="a-kw">implements</span> <span class="a-type">Iterable</span>&lt;<span class="a-type">Integer</span>&gt; {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private final int</span> start, end;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-type">NumberRange</span>(<span class="a-kw">int</span> start, <span class="a-kw">int</span> end) {{ '{' }} <span class="a-kw">this</span>.start = start; <span class="a-kw">this</span>.end = end; {{ '}' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;@Override <span class="a-kw">public</span> <span class="a-type">Iterator</span>&lt;<span class="a-type">Integer</span>&gt; iterator() {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return new</span> <span class="a-type">Iterator</span>&lt;&gt;() {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">int</span> curr = start;</div>
@@ -157,7 +159,7 @@
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">Editor</span> {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private</span> <span class="a-type">String</span> content;</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public</span> <span class="a-type">Snapshot</span> save() {{ '{' }} <span class="a-kw">return new</span> <span class="a-type">Snapshot</span>(content); {{ '}' }}</div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> restore(<span class="a-type">Snapshot</span> s) {{ '{' }} <span class="a-kw">this</span>.content = s.getContent(); {{ '}' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> restore(<span class="a-type">Snapshot</span> s) {{ '{' }} <span class="a-kw">this</span>.content = s.content(); {{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
       <div class="anatomy-line"><span class="a-kw">record</span> <span class="a-type">Snapshot</span>(<span class="a-type">String</span> content) {{ '{' }}{{ '}' }}</div>
       <div class="anatomy-line"><span class="a-cm">// Caretaker</span></div>
@@ -192,7 +194,7 @@
       <div class="theory-card"><div class="tc-icon"><i class="ico ico-radio" aria-hidden="true"></i></div><div class="tc-title">Publish-Subscribe</div><div class="tc-body">El Subject no sabe quiénes son sus observadores ni cuántos hay. Solo llama update() en todos. Los observers se registran y desregistran dinámicamente.</div></div>
       <div class="theory-card"><div class="tc-icon"><i class="ico ico-cup" aria-hidden="true"></i></div><div class="tc-title">Java — PropertyChangeListener</div><div class="tc-body">java.beans.PropertyChangeListener es el Observer estándar de Java. Spring usa ApplicationListener. Reactive: java.util.concurrent.Flow (RxJava, Project Reactor).</div></div>
       <div class="theory-card"><div class="tc-icon"><i class="ico ico-check" aria-hidden="true"></i></div><div class="tc-title">Cuándo usarlo</div><div class="tc-body">Sistemas de eventos (GUI), notificaciones en tiempo real, sincronización de estado entre vistas, cualquier situación donde múltiples objetos dependen del estado de otro.</div></div>
-      <div class="theory-card"><div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div><div class="tc-title">Memory Leaks</div><div class="tc-body">Olvidar deregistrar observers crea memory leaks (el Subject mantiene referencias). Usar WeakReference para observers o siempre hacer unsubscribe en el ciclo de vida.</div></div>
+      <div class="theory-card"><div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div><div class="tc-title">Fugas de memoria</div><div class="tc-body">Olvidar dar de baja a los observers provoca fugas de memoria (el Subject mantiene referencias). Usar WeakReference para observers o siempre hacer unsubscribe en el ciclo de vida.</div></div>
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-kw">interface</span> <span class="a-type">Observer</span>&lt;<span class="a-type">T</span>&gt; {{ '{' }} <span class="a-kw">void</span> update(<span class="a-type">T</span> event); {{ '}' }}</div>
@@ -263,7 +265,7 @@
       <div class="theory-card"><div class="tc-icon"><i class="ico ico-clipboard" aria-hidden="true"></i></div><div class="tc-title">Pasos fijos vs variables</div><div class="tc-body">El método template en la clase base llama pasos en orden. Pasos fijos: implementados en la base (final). Pasos variables: abstract o con implementación por defecto (hook methods).</div></div>
       <div class="theory-card"><div class="tc-icon"><i class="ico ico-cup" aria-hidden="true"></i></div><div class="tc-title">Java — JdbcTemplate</div><div class="tc-body">Spring JdbcTemplate es Template Method en acción. El template gestiona obtener conexión, ejecutar y limpiar. Tú defines la query y el ResultSet mapper. Flujo fijo, comportamiento variable.</div></div>
       <div class="theory-card"><div class="tc-icon"><i class="ico ico-cup" aria-hidden="true"></i></div><div class="tc-title">Preparación de bebidas</div><div class="tc-body">El algoritmo: hervir agua, preparar bebida, servir, añadir condimentos. El Template define el orden. Las subclases (Té, Café) implementan "preparar bebida" y "añadir condimentos".</div></div>
-      <div class="theory-card"><div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div><div class="tc-title">vs Strategy</div><div class="tc-body">Template Method usa herencia (subclase extiende). Strategy usa composición (objeto delega a strategy). Template Method viola Open/Closed menos fácilmente que Strategy. Preferir Strategy en diseño moderno.</div></div>
+      <div class="theory-card"><div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div><div class="tc-title">vs Strategy</div><div class="tc-body">Template Method usa herencia (subclase extiende). Strategy usa composición (objeto delega a strategy). Template Method fija el algoritmo en tiempo de compilación mediante herencia; Strategy permite intercambiarlo en tiempo de ejecución. En diseño moderno suele preferirse Strategy (composición sobre herencia).</div></div>
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-kw">abstract class</span> <span class="a-type">DataProcessor</span> {{ '{' }}</div>
@@ -319,13 +321,13 @@
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-kw">interface</span> <span class="a-type">Expression</span> {{ '{' }} <span class="a-kw">int</span> interpret(); {{ '}' }}</div>
-      <div class="anatomy-line"><span class="a-kw">record</span> <span class="a-type">Number</span>(<span class="a-kw">int</span> val) <span class="a-kw">implements</span> <span class="a-type">Expression</span> {{ '{' }}</div>
+      <div class="anatomy-line"><span class="a-kw">record</span> <span class="a-type">Num</span>(<span class="a-kw">int</span> val) <span class="a-kw">implements</span> <span class="a-type">Expression</span> {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public int</span> interpret() {{ '{' }} <span class="a-kw">return</span> val; {{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
       <div class="anatomy-line"><span class="a-kw">record</span> <span class="a-type">Add</span>(<span class="a-type">Expression</span> l, <span class="a-type">Expression</span> r) <span class="a-kw">implements</span> <span class="a-type">Expression</span> {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public int</span> interpret() {{ '{' }} <span class="a-kw">return</span> l.interpret() + r.interpret(); {{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
-      <div class="anatomy-line"><span class="a-cm">// new Add(new Number(3), new Number(4)).interpret() = 7</span></div>
+      <div class="anatomy-line"><span class="a-cm">// new Add(new Num(3), new Num(4)).interpret() = 7</span></div>
     </div>
   </div>
 
@@ -545,7 +547,7 @@
       <div class="quiz-q">¿En qué se diferencia Chain of Responsibility de Decorator?</div>
       <div class="quiz-options" id="dpq317">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dpq317',false)"><div class="quiz-letter">A</div> Son el mismo patrón con diferente nombre</div>
-        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dpq317',true)"><div class="quiz-letter">B</div> Decorator: TODOS los decoradores procesan la solicitud (añaden comportamiento). Chain of Responsibility: SOLO UN handler procesa y los demás pasan la solicitud sin modificarla</div>
+        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dpq317',true)"><div class="quiz-letter">B</div> En Chain of Responsibility cualquier handler puede procesar la solicitud y cortar la cadena; en Decorator todos los decoradores añaden su comportamiento y siempre delegan en el objeto envuelto</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dpq317',false)"><div class="quiz-letter">C</div> Decorator es creacional; Chain of Responsibility es estructural</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dpq317',false)"><div class="quiz-letter">D</div> En Chain of Responsibility la cadena es circular; en Decorator es lineal</div>
       </div>

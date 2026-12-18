@@ -74,7 +74,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-briefcase" aria-hidden="true"></i></div>
         <div class="tc-title">@Service</div>
-        <div class="tc-body">Marca la lógica de negocio. Semánticamente indica que la clase contiene operaciones de servicio. Habilita el manejo declarativo de transacciones con <code>@Transactional</code>.</div>
+        <div class="tc-body">Marca la lógica de negocio. Semánticamente indica que la clase contiene operaciones de servicio. No añade comportamiento propio: <code>@Transactional</code> funciona en cualquier bean gestionado por Spring, no por ser @Service, aunque la capa de servicio sea el lugar habitual para declararlo.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-database" aria-hidden="true"></i></div>
@@ -132,7 +132,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
         <div class="tc-title">Inyección por Setter</div>
-        <div class="tc-body">Permite dependencias opcionales (<code>required=false</code>) y reasignación. Útil para dependencias circulares en casos excepcionales. El bean puede existir sin la dependencia.</div>
+        <div class="tc-body">Permite dependencias opcionales (<code>required=false</code>) y reasignación. El bean puede existir sin la dependencia. Ojo: desde Spring Boot 2.6 las referencias circulares están prohibidas por defecto, también con setters; solo funcionan si activas <code>spring.main.allow-circular-references=true</code>, y lo correcto es rediseñar.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-layers" aria-hidden="true"></i></div>
@@ -166,11 +166,11 @@
     <div class="compare-grid">
       <div class="compare-col">
         <div class="compare-label bad">Dependencia Circular (problema)</div>
-        <div class="compare-code">ClassA → ClassB → ClassA<br>Con constructor injection:<br>BeanCurrentlyInCreationException<br>al arrancar la app</div>
+        <div class="compare-code">ClassA → ClassB → ClassA<br>Desde Spring Boot 2.6 el arranque falla<br>(BeanCurrentlyInCreationException)<br>sea cual sea el tipo de inyección</div>
       </div>
       <div class="compare-col">
         <div class="compare-label good">Soluciones</div>
-        <div class="compare-code">1. Refactorizar (solución ideal)<br>2. @Lazy en uno de los constructores<br>3. Setter injection en uno de los beans<br>4. Extraer la dependencia común a un tercero</div>
+        <div class="compare-code">1. Refactorizar (solución ideal)<br>2. Extraer la dependencia común a un tercero<br>3. @Lazy en uno de los puntos de inyección<br>4. Último recurso: setter injection +<br>spring.main.allow-circular-references=true</div>
       </div>
     </div>
     <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> Si solo hay un constructor, <code>@Autowired</code> es opcional desde Spring 4.3. Spring lo detecta automáticamente. Con Lombok <code>@RequiredArgsConstructor</code> no necesitas escribirlo.</div>
@@ -486,7 +486,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em2q10',false)"><div class="quiz-letter">D</div> La inyección funciona correctamente sin ningún problema</div>
       </div>
       <div class="quiz-feedback ok" id="em2q10-ok">✓ El singleton se construye una sola vez, por lo que recibe una sola instancia del prototype. Soluciones: inyectar ApplicationContext y llamar getBean(), usar ObjectProvider, o ApplicationContext.getBean() en cada uso.</div>
-      <div class="quiz-feedback fail" id="em2q10-fail">✗ Al inyectar un prototype en un singleton via @Autowired, el singleton retiene esa instancia durante toda su vida. Para obtener una nueva instancia en cada uso, inyecta ObjectProvider&lt;T&gt; o usa lookup method injection.</div>
+      <div class="quiz-feedback fail" id="em2q10-fail">✗ Al inyectar un prototype en un singleton vía @Autowired, el singleton retiene esa instancia durante toda su vida. Para obtener una nueva instancia en cada uso, inyecta ObjectProvider&lt;T&gt; o usa lookup method injection.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 11 de 20</div>
@@ -569,20 +569,20 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em2q17',false)"><div class="quiz-letter">C</div> @ConfigurationProperties solo funciona con archivos YAML</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em2q17',false)"><div class="quiz-letter">D</div> Son equivalentes; la elección es puramente estética</div>
       </div>
-      <div class="quiz-feedback ok" id="em2q17-ok">✓ @ConfigurationProperties es preferible para grupos relacionados: soporta objetos anidados, listas, validación javax/jakarta, relaxed binding (kebab-case, snake_case, camelCase), y facilita el testing.</div>
+      <div class="quiz-feedback ok" id="em2q17-ok">✓ @ConfigurationProperties es preferible para grupos relacionados: soporta objetos anidados, listas, validación con Jakarta Validation, relaxed binding (kebab-case, snake_case, camelCase), y facilita el testing.</div>
       <div class="quiz-feedback fail" id="em2q17-fail">✗ Usa @ConfigurationProperties para grupos de propiedades. Ventajas: binding jerárquico, @Validated para validar, relaxed binding, IDE autocompletado con spring-boot-configuration-processor. @Value para propiedades sueltas o SpEL.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 18 de 20</div>
-      <div class="quiz-q">¿Cómo resuelve Spring el perfil activo cuando se define en múltiples lugares a la vez?</div>
+      <div class="quiz-q">En Spring Boot 2.6 o posterior, ¿qué ocurre al arrancar si ServicioA depende de ServicioB y ServicioB depende de ServicioA?</div>
       <div class="quiz-options" id="em2q18">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em2q18',false)"><div class="quiz-letter">A</div> Solo se respeta el valor en application.properties; las demás fuentes son ignoradas</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em2q18',true)"><div class="quiz-letter">B</div> Sigue el orden de prioridad del Environment: argumentos JVM (-D) y variables de entorno tienen mayor prioridad que application.properties</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em2q18',false)"><div class="quiz-letter">C</div> Se activan todos los perfiles de todas las fuentes simultáneamente</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em2q18',false)"><div class="quiz-letter">D</div> application.properties siempre tiene mayor prioridad que las variables de entorno</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em2q18',false)"><div class="quiz-letter">A</div> Spring lo resuelve siempre automáticamente si usas inyección por campo o setter</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em2q18',true)"><div class="quiz-letter">B</div> El arranque falla: las referencias circulares están prohibidas por defecto y lo recomendable es rediseñar (o, como parche, usar @Lazy)</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em2q18',false)"><div class="quiz-letter">C</div> Spring crea dos instancias de cada servicio para romper el ciclo</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em2q18',false)"><div class="quiz-letter">D</div> La aplicación arranca, pero una de las dependencias queda en null</div>
       </div>
-      <div class="quiz-feedback ok" id="em2q18-ok">✓ Spring sigue la prioridad del Environment: args de línea de comandos → SPRING_PROFILES_ACTIVE (env var) → -Dspring.profiles.active (JVM arg) → spring.profiles.active en application.properties.</div>
-      <div class="quiz-feedback fail" id="em2q18-fail">✗ Prioridad para spring.profiles.active: argumentos CLI > variable de entorno SPRING_PROFILES_ACTIVE > argumento JVM -Dspring.profiles.active > application.properties. Mayor prioridad sobreescribe a menor.</div>
+      <div class="quiz-feedback ok" id="em2q18-ok">✓ Desde Spring Boot 2.6, spring.main.allow-circular-references es false por defecto y el contexto no arranca (BeanCurrentlyInCreationException). Lo correcto es rediseñar, por ejemplo extrayendo la lógica común a un tercer bean.</div>
+      <div class="quiz-feedback fail" id="em2q18-fail">✗ Las dependencias circulares hacen fallar el arranque desde Spring Boot 2.6, con cualquier tipo de inyección. Puedes reactivarlas con spring.main.allow-circular-references=true, pero es un parche: mejor rediseñar o usar @Lazy.</div>
     </div>
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 19 de 20</div>

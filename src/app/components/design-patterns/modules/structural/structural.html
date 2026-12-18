@@ -2,7 +2,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===5">
     <div class="lesson-header">
-      <div class="lesson-meta"><span class="lesson-num">1</span><span class="lesson-mod">M2 · Estructurales</span></div>
+      <div class="lesson-meta"><span class="lesson-num">6</span><span class="lesson-mod">M2 · Estructurales</span></div>
       <h2 class="lesson-title">Adapter</h2>
       <p class="lesson-sub">Convierte la interfaz de una clase en otra que el cliente espera. Permite que clases con interfaces incompatibles trabajen juntas.</p>
     </div>
@@ -53,7 +53,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-cup" aria-hidden="true"></i></div>
         <div class="tc-title">Ejemplos en Java</div>
-        <div class="tc-body"><code>Arrays.asList()</code>, <code>Collections.list()</code>, <code>InputStreamReader</code> (adapta InputStream a Reader), <code>BufferedReader</code>. Spring usa Adapters en HandlerAdapter (MVC).</div>
+        <div class="tc-body"><code>Arrays.asList()</code>, <code>Collections.list()</code>, <code>InputStreamReader</code> (adapta InputStream a Reader). Spring usa Adapters en HandlerAdapter (MVC).</div>
       </div>
     </div>
     <div class="code-anatomy">
@@ -74,7 +74,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===6">
     <div class="lesson-header">
-      <div class="lesson-meta"><span class="lesson-num">2</span><span class="lesson-mod">M2 · Estructurales</span></div>
+      <div class="lesson-meta"><span class="lesson-num">7</span><span class="lesson-mod">M2 · Estructurales</span></div>
       <h2 class="lesson-title">Bridge</h2>
       <p class="lesson-sub">Desacopla una abstracción de su implementación para que ambas puedan variar independientemente.</p>
     </div>
@@ -138,17 +138,20 @@
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">abstract void</span> draw();</div>
       <div class="anatomy-line">{{ '}' }}</div>
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">Circle</span> <span class="a-kw">extends</span> <span class="a-type">Shape</span> {{ '{' }}</div>
-      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private float</span> x, y, radius;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private final float</span> x, y, radius;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-type">Circle</span>(<span class="a-type">Renderer</span> r, <span class="a-kw">float</span> x, <span class="a-kw">float</span> y, <span class="a-kw">float</span> radius) {{ '{' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">super</span>(r); <span class="a-kw">this</span>.x = x; <span class="a-kw">this</span>.y = y; <span class="a-kw">this</span>.radius = radius;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> draw() {{ '{' }} renderer.renderCircle(x, y, radius); {{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
       <div class="anatomy-line"><span class="a-cm">// Uso: Circle con VectorRenderer o RasterRenderer sin más subclases</span></div>
-      <div class="anatomy-line"><span class="a-kw">var</span> c = <span class="a-kw">new</span> <span class="a-type">Circle</span>(<span class="a-kw">new</span> <span class="a-type">VectorRenderer</span>());</div>
+      <div class="anatomy-line"><span class="a-kw">var</span> c = <span class="a-kw">new</span> <span class="a-type">Circle</span>(<span class="a-kw">new</span> <span class="a-type">VectorRenderer</span>(), <span class="a-num">0</span>, <span class="a-num">0</span>, <span class="a-num">5</span>);</div>
     </div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===7">
     <div class="lesson-header">
-      <div class="lesson-meta"><span class="lesson-num">3</span><span class="lesson-mod">M2 · Estructurales</span></div>
+      <div class="lesson-meta"><span class="lesson-num">8</span><span class="lesson-mod">M2 · Estructurales</span></div>
       <h2 class="lesson-title">Composite</h2>
       <p class="lesson-sub">Compone objetos en estructuras de árbol para representar jerarquías parte-todo. Permite tratar objetos individuales y composiciones uniformemente.</p>
     </div>
@@ -204,6 +207,8 @@
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> display(<span class="a-type">String</span> indent) {{ '{' }} System.out.println(indent + name); {{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">Directory</span> <span class="a-kw">implements</span> <span class="a-type">FileSystemItem</span> {{ '{' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private final</span> <span class="a-type">String</span> name;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-type">Directory</span>(<span class="a-type">String</span> name) {{ '{' }} <span class="a-kw">this</span>.name = name; {{ '}' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private final</span> <span class="a-type">List</span>&lt;<span class="a-type">FileSystemItem</span>&gt; children = <span class="a-kw">new</span> <span class="a-type">ArrayList</span>&lt;&gt;();</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">void</span> add(<span class="a-type">FileSystemItem</span> item) {{ '{' }} children.add(item); {{ '}' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> display(<span class="a-type">String</span> indent) {{ '{' }}</div>
@@ -216,7 +221,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===8">
     <div class="lesson-header">
-      <div class="lesson-meta"><span class="lesson-num">4</span><span class="lesson-mod">M2 · Estructurales</span></div>
+      <div class="lesson-meta"><span class="lesson-num">9</span><span class="lesson-mod">M2 · Estructurales</span></div>
       <h2 class="lesson-title">Decorator</h2>
       <p class="lesson-sub">Añade responsabilidades adicionales a un objeto dinámicamente. Los decoradores son una alternativa flexible a la herencia para extender funcionalidad.</p>
     </div>
@@ -260,12 +265,12 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-check" aria-hidden="true"></i></div>
         <div class="tc-title">Cuándo usarlo</div>
-        <div class="tc-body">Cuando extender con herencia es impráctcio (clases final, explosión de subclases). Añadir/quitar comportamiento dinámicamente. Java I/O streams son el ejemplo canónico.</div>
+        <div class="tc-body">Cuando extender con herencia es impráctico (clases final, explosión de subclases). Añadir/quitar comportamiento dinámicamente. Java I/O streams son el ejemplo canónico.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-cup" aria-hidden="true"></i></div>
         <div class="tc-title">Java I/O Streams</div>
-        <div class="tc-body"><code>new BufferedReader(new InputStreamReader(new FileInputStream("f.txt")))</code> es Decorator en acción: cada nivel añade buffering, charset conversion, file reading.</div>
+        <div class="tc-body"><code>new BufferedReader(new InputStreamReader(new FileInputStream("f.txt")))</code> combina ambos patrones: <code>BufferedReader</code> es un Decorator (añade buffering sobre otro Reader) e <code>InputStreamReader</code> es un Adapter (convierte bytes en caracteres).</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-repeat" aria-hidden="true"></i></div>
@@ -283,6 +288,7 @@
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">protected</span> <span class="a-type">TextDecorator</span>(<span class="a-type">TextTransformer</span> w) {{ '{' }} <span class="a-kw">this</span>.wrapped = w; {{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">UpperCaseDecorator</span> <span class="a-kw">extends</span> <span class="a-type">TextDecorator</span> {{ '{' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-type">UpperCaseDecorator</span>(<span class="a-type">TextTransformer</span> w) {{ '{' }} <span class="a-kw">super</span>(w); {{ '}' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public</span> <span class="a-type">String</span> transform(<span class="a-type">String</span> t) {{ '{' }} <span class="a-kw">return</span> wrapped.transform(t).toUpperCase(); {{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
     </div>
@@ -290,7 +296,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===9">
     <div class="lesson-header">
-      <div class="lesson-meta"><span class="lesson-num">5</span><span class="lesson-mod">M2 · Estructurales</span></div>
+      <div class="lesson-meta"><span class="lesson-num">10</span><span class="lesson-mod">M2 · Estructurales</span></div>
       <h2 class="lesson-title">Facade</h2>
       <p class="lesson-sub">Proporciona una interfaz simplificada a un subsistema complejo. El cliente solo necesita conocer la fachada.</p>
     </div>
@@ -333,7 +339,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-pin" aria-hidden="true"></i></div>
         <div class="tc-title">Ejemplos en Spring</div>
-        <div class="tc-body"><code>JdbcTemplate</code> es una Facade sobre JDBC (DataSource, Connection, PreparedStatement, ResultSet). <code>RestTemplate</code> oculta la complejidad de HTTP. SLF4J oculta la librería de logging.</div>
+        <div class="tc-body"><code>JdbcTemplate</code> es una Facade sobre JDBC (DataSource, Connection, PreparedStatement, ResultSet). <code>RestClient</code> oculta la complejidad de HTTP. SLF4J oculta la librería de logging.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div>
@@ -344,6 +350,9 @@
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">HomeTheaterFacade</span> {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private final</span> <span class="a-type">Projector</span> proj; <span class="a-kw">private final</span> <span class="a-type">SoundSystem</span> sound; <span class="a-kw">private final</span> <span class="a-type">Lights</span> lights;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-type">HomeTheaterFacade</span>(<span class="a-type">Projector</span> proj, <span class="a-type">SoundSystem</span> sound, <span class="a-type">Lights</span> lights) {{ '{' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">this</span>.proj = proj; <span class="a-kw">this</span>.sound = sound; <span class="a-kw">this</span>.lights = lights;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> watchMovie(<span class="a-type">String</span> movie) {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;lights.dim(<span class="a-num">10</span>);</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;proj.on(); proj.setInput(<span class="a-type">Input</span>.HDMI);</div>
@@ -358,7 +367,7 @@
 
   <div class="lesson-card" *ngIf="globalLesson===10">
     <div class="lesson-header">
-      <div class="lesson-meta"><span class="lesson-num">6</span><span class="lesson-mod">M2 · Estructurales</span></div>
+      <div class="lesson-meta"><span class="lesson-num">11</span><span class="lesson-mod">M2 · Estructurales</span></div>
       <h2 class="lesson-title">Flyweight</h2>
       <p class="lesson-sub">Usa el compartir para soportar eficientemente un gran número de objetos de grano fino, reduciendo el consumo de memoria.</p>
     </div>
@@ -415,14 +424,14 @@
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return</span> cache.computeIfAbsent(<span class="a-kw">new</span> <span class="a-type">CharStyle</span>(f,s,c), k -> k);</div>
       <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
       <div class="anatomy-line">{{ '}' }}</div>
-      <div class="anatomy-line"><span class="a-cm">// Cada Character tiene posición (extrínseco) y comparte CharStyle (intrínseco)</span></div>
-      <div class="anatomy-line"><span class="a-kw">record</span> <span class="a-type">Character</span>(<span class="a-kw">char</span> ch, <span class="a-kw">int</span> x, <span class="a-kw">int</span> y, <span class="a-type">CharStyle</span> style) {{ '{' }}{{ '}' }}</div>
+      <div class="anatomy-line"><span class="a-cm">// Cada Glyph tiene posición (extrínseco) y comparte CharStyle (intrínseco)</span></div>
+      <div class="anatomy-line"><span class="a-kw">record</span> <span class="a-type">Glyph</span>(<span class="a-kw">char</span> ch, <span class="a-kw">int</span> x, <span class="a-kw">int</span> y, <span class="a-type">CharStyle</span> style) {{ '{' }}{{ '}' }}</div>
     </div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===11">
     <div class="lesson-header">
-      <div class="lesson-meta"><span class="lesson-num">7</span><span class="lesson-mod">M2 · Estructurales</span></div>
+      <div class="lesson-meta"><span class="lesson-num">12</span><span class="lesson-mod">M2 · Estructurales</span></div>
       <h2 class="lesson-title">Proxy</h2>
       <p class="lesson-sub">Proporciona un sustituto o placeholder de otro objeto para controlar el acceso al mismo.</p>
     </div>
@@ -484,6 +493,7 @@
       <div class="anatomy-line">{{ '}' }}</div>
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">ProxyImage</span> <span class="a-kw">implements</span> <span class="a-type">Image</span> {{ '{' }} <span class="a-cm">// Virtual Proxy</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">private</span> <span class="a-type">RealImage</span> real; <span class="a-kw">private final</span> <span class="a-type">String</span> file;</div>
+      <div class="anatomy-line">&nbsp;&nbsp;<span class="a-type">ProxyImage</span>(<span class="a-type">String</span> file) {{ '{' }} <span class="a-kw">this</span>.file = file; {{ '}' }} <span class="a-cm">// barato: no carga nada</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public void</span> display() {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">if</span> (real == <span class="a-kw">null</span>) real = <span class="a-kw">new</span> <span class="a-type">RealImage</span>(file); <span class="a-cm">// lazy init</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;real.display();</div>
@@ -496,7 +506,7 @@
     <div class="quiz-title">Evaluación — Módulo 2: Patrones Estructurales</div>
 
     <div class="quiz-box" id="dp2q01">
-      <div class="quiz-label">dp2q01</div>
+      <div class="quiz-label">Pregunta 1 de 20</div>
       <div class="quiz-q">¿Qué componente del patrón Adapter "envuelve" al Adaptee?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q01',false)"><span class="quiz-letter">A</span> El Target</div>
@@ -509,7 +519,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q02">
-      <div class="quiz-label">dp2q02</div>
+      <div class="quiz-label">Pregunta 2 de 20</div>
       <div class="quiz-q">¿Cuál es el ejemplo canónico del patrón Decorator en Java SE?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q02',false)"><span class="quiz-letter">A</span> Collections.unmodifiableList()</div>
@@ -517,12 +527,12 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q02',false)"><span class="quiz-letter">C</span> String.format()</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q02',false)"><span class="quiz-letter">D</span> Calendar.getInstance()</div>
       </div>
-      <div class="quiz-feedback ok" id="dp2q02-ok">Correcto — Java I/O usa Decorator extensamente: FileInputStream (datos crudos) → InputStreamReader (convierte bytes a chars) → BufferedReader (añade buffer). Cada capa agrega comportamiento.</div>
+      <div class="quiz-feedback ok" id="dp2q02-ok">Correcto — Java I/O usa Decorator extensamente: BufferedReader envuelve otro Reader y le añade buffering sin cambiar su interfaz. En esa cadena, InputStreamReader actúa como Adapter (bytes → caracteres).</div>
       <div class="quiz-feedback fail" id="dp2q02-fail">Incorrecto — las Java I/O Streams son el ejemplo canónico de Decorator: cada wrapper añade un comportamiento sobre el anterior (buffering, charset, etc.).</div>
     </div>
 
     <div class="quiz-box" id="dp2q03">
-      <div class="quiz-label">dp2q03</div>
+      <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Qué problema resuelve el Bridge que no resuelve la herencia simple?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q03',true)"><span class="quiz-letter">A</span> Evita la explosión combinatoria de subclases cuando hay N abstracciones × M implementaciones</div>
@@ -535,7 +545,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q04">
-      <div class="quiz-label">dp2q04</div>
+      <div class="quiz-label">Pregunta 4 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre Composite y una simple lista de objetos?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q04',true)"><span class="quiz-letter">A</span> Composite trata Leaf y Composite con la misma interfaz — el cliente no necesita saber si es un nodo hoja o rama</div>
@@ -548,7 +558,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q05">
-      <div class="quiz-label">dp2q05</div>
+      <div class="quiz-label">Pregunta 5 de 20</div>
       <div class="quiz-q">¿Qué es el estado intrínseco en el patrón Flyweight?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q05',true)"><span class="quiz-letter">A</span> El estado inmutable y compartido entre múltiples objetos (ej. la fuente y el color de un carácter)</div>
@@ -561,7 +571,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q06">
-      <div class="quiz-label">dp2q06</div>
+      <div class="quiz-label">Pregunta 6 de 20</div>
       <div class="quiz-q">¿Por qué Spring AOP usa Proxy internamente?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q06',true)"><span class="quiz-letter">A</span> Para interceptar llamadas a métodos y añadir comportamiento cross-cutting (logging, transacciones) de forma transparente</div>
@@ -574,7 +584,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q07">
-      <div class="quiz-label">dp2q07</div>
+      <div class="quiz-label">Pregunta 7 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia entre Facade y Adapter?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q07',true)"><span class="quiz-letter">A</span> Facade simplifica un subsistema complejo; Adapter hace compatibles dos interfaces incompatibles</div>
@@ -587,7 +597,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q08">
-      <div class="quiz-label">dp2q08</div>
+      <div class="quiz-label">Pregunta 8 de 20</div>
       <div class="quiz-q">¿Cómo implementa Java el patrón Flyweight en sus tipos primitivos envueltos?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q08',true)"><span class="quiz-letter">A</span> Integer.valueOf() cachea instancias para valores entre -128 y 127 — reutiliza el mismo objeto</div>
@@ -595,12 +605,12 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q08',false)"><span class="quiz-letter">C</span> Java usa autoboxing con deep copy para Integer</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q08',false)"><span class="quiz-letter">D</span> Integer.valueOf() siempre crea una nueva instancia</div>
       </div>
-      <div class="quiz-feedback ok" id="dp2q08-ok">Correcto — Integer, Byte, Short, Long cachean valores [-128, 127]. Integer.valueOf(100) == Integer.valueOf(100) es true. Fuera del rango, new Integer() crea instancias nuevas.</div>
+      <div class="quiz-feedback ok" id="dp2q08-ok">Correcto — Integer, Byte, Short, Long cachean valores [-128, 127]. Integer.valueOf(100) == Integer.valueOf(100) es true. Fuera de ese rango, Integer.valueOf() crea una instancia nueva en cada llamada (el constructor new Integer() está obsoleto y marcado para eliminación).</div>
       <div class="quiz-feedback fail" id="dp2q08-fail">Incorrecto — Integer.valueOf() usa un caché interno para [-128, 127], reutilizando instancias (Flyweight). Por eso == funciona en ese rango pero no fuera de él.</div>
     </div>
 
     <div class="quiz-box" id="dp2q09">
-      <div class="quiz-label">dp2q09</div>
+      <div class="quiz-label">Pregunta 9 de 20</div>
       <div class="quiz-q">¿En qué se parecen Proxy y Decorator estructuralmente?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q09',true)"><span class="quiz-letter">A</span> Ambos implementan la misma interfaz que el objeto envuelto y añaden comportamiento pre/post llamada</div>
@@ -613,7 +623,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q10">
-      <div class="quiz-label">dp2q10</div>
+      <div class="quiz-label">Pregunta 10 de 20</div>
       <div class="quiz-q">¿Cuándo usarías Adapter en vez de modificar el código legacy directamente?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q10',true)"><span class="quiz-letter">A</span> Cuando el código legacy es de una librería de terceros que no puedes modificar</div>
@@ -626,7 +636,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q11">
-      <div class="quiz-label">dp2q11</div>
+      <div class="quiz-label">Pregunta 11 de 20</div>
       <div class="quiz-q">¿Qué patrón estructural usa JdbcTemplate de Spring?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q11',false)"><span class="quiz-letter">A</span> Adapter</div>
@@ -639,7 +649,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q12">
-      <div class="quiz-label">dp2q12</div>
+      <div class="quiz-label">Pregunta 12 de 20</div>
       <div class="quiz-q">¿Cuál es la estructura de árbol que representa el patrón Composite?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q12',false)"><span class="quiz-letter">A</span> Árbol binario balanceado</div>
@@ -652,7 +662,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q13">
-      <div class="quiz-label">dp2q13</div>
+      <div class="quiz-label">Pregunta 13 de 20</div>
       <div class="quiz-q">¿Cuál es el tipo de Proxy que evita crear un objeto costoso hasta que realmente se necesita?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q13',true)"><span class="quiz-letter">A</span> Virtual Proxy</div>
@@ -665,12 +675,12 @@
     </div>
 
     <div class="quiz-box" id="dp2q14">
-      <div class="quiz-label">dp2q14</div>
-      <div class="quiz-q">¿Cuántos objetos concretos se crearían con 4 formas × 3 renderizadores usando Bridge?</div>
+      <div class="quiz-label">Pregunta 14 de 20</div>
+      <div class="quiz-q">¿Cuántas clases concretas necesitarías para 4 formas × 3 renderizadores usando Bridge?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q14',false)"><span class="quiz-letter">A</span> 12 (4 × 3)</div>
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q14',true)"><span class="quiz-letter">B</span> 7 (4 + 3)</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q14',false)"><span class="quiz-letter">C</span> 1 (solo se necesita un objeto)</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q14',false)"><span class="quiz-letter">C</span> 1 (una sola clase genérica)</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q14',false)"><span class="quiz-letter">D</span> 24 (4 × 3 × 2)</div>
       </div>
       <div class="quiz-feedback ok" id="dp2q14-ok">Correcto — con Bridge: 4 subclases de Shape + 3 implementaciones de Renderer = 7 clases. Sin Bridge: 12 subclases (Circle_Vector, Circle_Raster, etc.).</div>
@@ -678,7 +688,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q15">
-      <div class="quiz-label">dp2q15</div>
+      <div class="quiz-label">Pregunta 15 de 20</div>
       <div class="quiz-q">¿Qué hace <code>InputStreamReader</code> en relación con los patrones GoF?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q15',true)"><span class="quiz-letter">A</span> Es un Adapter que adapta InputStream (bytes) a Reader (chars)</div>
@@ -691,7 +701,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q16">
-      <div class="quiz-label">dp2q16</div>
+      <div class="quiz-label">Pregunta 16 de 20</div>
       <div class="quiz-q">¿Por qué el patrón Flyweight requiere que el estado intrínseco sea inmutable?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q16',true)"><span class="quiz-letter">A</span> Porque el objeto se comparte entre múltiples contextos — modificarlo afectaría a todos los usuarios</div>
@@ -704,7 +714,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q17">
-      <div class="quiz-label">dp2q17</div>
+      <div class="quiz-label">Pregunta 17 de 20</div>
       <div class="quiz-q">¿Cómo difiere el propósito de Adapter del propósito de Bridge?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q17',true)"><span class="quiz-letter">A</span> Adapter arregla incompatibilidades existentes; Bridge se diseña desde el principio para variación independiente</div>
@@ -717,7 +727,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q18">
-      <div class="quiz-label">dp2q18</div>
+      <div class="quiz-label">Pregunta 18 de 20</div>
       <div class="quiz-q">¿Qué es Hibernate Lazy Loading en términos de patrones GoF?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'dp2q18',true)"><span class="quiz-letter">A</span> Virtual Proxy — Hibernate crea un proxy de la entidad que carga los datos de la BD solo al acceder</div>
@@ -730,7 +740,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q19">
-      <div class="quiz-label">dp2q19</div>
+      <div class="quiz-label">Pregunta 19 de 20</div>
       <div class="quiz-q">¿Cuántas capas de Decorator se pueden apilar en teoría?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q19',false)"><span class="quiz-letter">A</span> Máximo 3, es el límite recomendado por GoF</div>
@@ -743,7 +753,7 @@
     </div>
 
     <div class="quiz-box" id="dp2q20">
-      <div class="quiz-label">dp2q20</div>
+      <div class="quiz-label">Pregunta 20 de 20</div>
       <div class="quiz-q">¿Qué patrón estructural usarías para implementar control de acceso a métodos según roles de usuario?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'dp2q20',false)"><span class="quiz-letter">A</span> Facade</div>

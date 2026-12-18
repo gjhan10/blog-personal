@@ -8,7 +8,7 @@
 
       <h3 class="var-h3">Definición</h3>
       <ul class="lesson-intro-list">
-        <li>Permiten que una clase puede operar con <strong>cualquier tipo de objeto Java</strong> (no pueden ser primitivos).</li>
+        <li>Permiten que una clase pueda operar con <strong>cualquier tipo de objeto Java</strong> (no pueden ser primitivos).</li>
         <li>En la definición de la clase se emplea una letra para hacer referencia de forma genérica al tipo:
           <div class="compare-code compare-code--light" style="margin-top:8px">
             <span class="a-kw">class</span> <span class="a-type"> MyClass</span>&lt;<span class="a-type">T</span>&gt;&#123;...&#125;
@@ -23,7 +23,7 @@
 
       <h3 class="var-h3" style="margin-top:18px">Tipo genérico como parámetro</h3>
       <ul class="lesson-intro-list">
-        <li>A la hora de definir un parámetro de tipo genérico, se debe emplear el <strong>operador comodín (<code>?</code>)</strong>:
+        <li>Si un método acepta un tipo genérico con <em>cualquier</em> tipo concreto, puedes usar el <strong>comodín (<code>?</code>)</strong> (otra opción es declarar el método genérico con <code>&lt;T&gt;</code>):
           <div class="compare-code compare-code--light" style="margin-top:8px">
             <span class="a-kw">public void</span> <span class="a-fn"> mostrar</span>(<span class="a-type">Caja</span>&lt;?&gt; caja)&#123;<br>
             &nbsp;&nbsp;System.out.println(caja.<span class="a-fn">getValor</span>());<br>
@@ -124,7 +124,7 @@
       <table class="ref-table">
         <tr><th>Tipo</th><th>Operaciones</th></tr>
         <tr><td>Intermedias</td><td><code>filter, map, flatMap, distinct, sorted, limit, skip, peek</code></td></tr>
-        <tr><td>Terminales</td><td><code>forEach, collect, count, sum, reduce, findFirst, anyMatch, allMatch</code></td></tr>
+        <tr><td>Terminales</td><td><code>forEach, collect, count, reduce, findFirst, anyMatch, allMatch</code> (y <code>sum</code>, <code>average</code> en <code>IntStream</code>, <code>LongStream</code> y <code>DoubleStream</code>)</td></tr>
       </table>
       <ng-container *ngTemplateOutlet="playground; context:{id:35, file:'StreamsDemo.java', hint:'Añade limit(5) antes de count'}"></ng-container>
     </div>

@@ -3,7 +3,7 @@
   <div class="lesson-card" *ngIf="globalLesson===0">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">01</span><span class="lesson-mod">Módulo 1 · Programación Reactiva</span></div>
-      <h2 class="lesson-title">¿Qué es la Programación Reactiva?</h2>
+      <h2 class="lesson-title">¿Qué es la programación reactiva?</h2>
       <p class="lesson-sub">Un paradigma orientado a flujos de datos asíncronos y propagación de cambios, diseñado para sistemas altamente concurrentes.</p>
     </div>
     <div class="theory-grid">
@@ -45,6 +45,13 @@ Netty event loop eficiente</div>
       </div>
     </div>
     <div class="info-box">Reactivo NO significa más rápido para una sola petición — significa mejor uso de recursos con miles de peticiones concurrentes.</div>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-help" aria-hidden="true"></i></div>
+        <div class="tc-title">¿Cuándo NO ir a reactivo?</div>
+        <div class="tc-body">Desde Java 21, los hilos virtuales con Spring MVC (<code>spring.threads.virtual.enabled=true</code>) resuelven muchos casos I/O-bound con código imperativo, más fácil de leer y depurar: cada petición bloquea un hilo virtual barato, no uno del sistema. Reactivo sigue aportando en streaming (SSE, WebSocket), backpressure y composición de muchas llamadas asíncronas. Para un CRUD clásico, MVC + hilos virtuales suele bastar.</div>
+      </div>
+    </div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===1">
@@ -57,7 +64,7 @@ Netty event loop eficiente</div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-antenna" aria-hidden="true"></i></div>
         <div class="tc-title">Publisher</div>
-        <div class="tc-body"><code>subscribe(Subscriber)</code> — fuente de datos. Implementaciones: Reactor Mono/Flux, RxJava Observable, JDK SubmissionPublisher.</div>
+        <div class="tc-body"><code>subscribe(Subscriber)</code> — fuente de datos. Implementaciones: Reactor Mono/Flux, RxJava Flowable (Observable no implementa Reactive Streams), JDK SubmissionPublisher.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-bell" aria-hidden="true"></i></div>
@@ -148,7 +155,7 @@ Netty event loop eficiente</div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-box" aria-hidden="true"></i></div>
         <div class="tc-title">BUFFER</div>
-        <div class="tc-body">Almacena elementos que llegan más rápido de lo que se consumen. Por defecto tiene límite — cuando se llena lanza <code>OverflowException</code>.</div>
+        <div class="tc-body">Almacena elementos que llegan más rápido de lo que se consumen. <code>onBackpressureBuffer()</code> sin argumentos no tiene límite (riesgo de quedarse sin memoria). Con capacidad, p. ej. <code>onBackpressureBuffer(100)</code>, falla con un error de overflow al llenarse.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-trash" aria-hidden="true"></i></div>
@@ -162,7 +169,7 @@ Netty event loop eficiente</div>
       </div>
     </div>
     <div class="code-anatomy">
-      <div class="anatomy-line"><span class="a-type">Flux</span>.range(<span class="a-num">1</span>, <span class="a-num">1000</span>)</div>
+      <div class="anatomy-line"><span class="a-type">Flux</span>.interval(<span class="a-type">Duration</span>.ofMillis(<span class="a-num">1</span>))&nbsp;&nbsp;<span class="a-cm">// fuente rápida que no frena</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;.onBackpressureBuffer(<span class="a-num">100</span>)&nbsp;&nbsp;<span class="a-cm">// buffer hasta 100</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-cm">// .onBackpressureDrop()   // descarta extras</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-cm">// .onBackpressureLatest() // solo el último</span></div>
@@ -235,7 +242,7 @@ Sinks.Many multicast.</div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-refresh" aria-hidden="true"></i></div>
         <div class="tc-title">Schedulers.boundedElastic()</div>
-        <div class="tc-body">Pool elástico acotado (max 10 * CPUs). Para llamadas bloqueantes (JDBC, servicios legados). Puede crecer bajo carga pero tiene límite superior.</div>
+        <div class="tc-body">Pool elástico acotado (max 10 * CPUs). Para llamadas bloqueantes (JDBC, servicios legados). Puede crecer bajo carga pero tiene límite superior. En JDK 21+, <code>-Dreactor.schedulers.defaultBoundedElasticOnVirtualThreads=true</code> hace que use hilos virtuales.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon">1️⃣</div>
@@ -262,7 +269,7 @@ Sinks.Many multicast.</div>
   <div class="lesson-card" *ngIf="globalLesson===6">
     <div class="lesson-header">
       <div class="lesson-meta"><span class="lesson-num">07</span><span class="lesson-mod">Módulo 1 · Programación Reactiva</span></div>
-      <h2 class="lesson-title">Operadores de Composición</h2>
+      <h2 class="lesson-title">Operadores de composición</h2>
       <p class="lesson-sub">Combina y transforma flujos reactivos de forma declarativa con los operadores más importantes.</p>
     </div>
     <div class="theory-grid">
@@ -301,10 +308,10 @@ Sinks.Many multicast.</div>
   </div>
 
   <div class="quiz-section" *ngIf="isEval">
-    <div class="quiz-title">Evaluación — Módulo 1</div>
+    <div class="quiz-title">Evaluación · Módulo 1</div>
 
     <div class="quiz-box" id="wf1q01">
-      <div class="quiz-label">wf1q01</div>
+      <div class="quiz-label">Pregunta 1 de 20</div>
       <div class="quiz-q">¿Cuál pilar del Reactive Manifesto permite que el sistema se adapte a cambios en la carga de trabajo?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q01',false)"><span class="quiz-letter">A</span> Responsive</div>
@@ -317,7 +324,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q02">
-      <div class="quiz-label">wf1q02</div>
+      <div class="quiz-label">Pregunta 2 de 20</div>
       <div class="quiz-q">¿Cuándo empieza a emitir un Cold Publisher?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q02',false)"><span class="quiz-letter">A</span> Inmediatamente al crearse</div>
@@ -330,7 +337,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q03">
-      <div class="quiz-label">wf1q03</div>
+      <div class="quiz-label">Pregunta 3 de 20</div>
       <div class="quiz-q">¿Qué hace <code>Subscription.request(Long.MAX_VALUE)</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q03',false)"><span class="quiz-letter">A</span> Limita el número máximo de elementos a recibir</div>
@@ -343,7 +350,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q04">
-      <div class="quiz-label">wf1q04</div>
+      <div class="quiz-label">Pregunta 4 de 20</div>
       <div class="quiz-q">¿Cuál es la diferencia clave entre <code>flatMap</code> y <code>concatMap</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q04',false)"><span class="quiz-letter">A</span> flatMap es sincrónico y concatMap es asincrónico</div>
@@ -356,7 +363,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q05">
-      <div class="quiz-label">wf1q05</div>
+      <div class="quiz-label">Pregunta 5 de 20</div>
       <div class="quiz-q">¿Para qué tipo de operaciones se recomienda <code>Schedulers.boundedElastic()</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q05',false)"><span class="quiz-letter">A</span> Operaciones CPU-intensivas no bloqueantes</div>
@@ -369,7 +376,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q06">
-      <div class="quiz-label">wf1q06</div>
+      <div class="quiz-label">Pregunta 6 de 20</div>
       <div class="quiz-q">¿Dónde en el pipeline tiene efecto <code>publishOn(Schedulers.parallel())</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q06',false)"><span class="quiz-letter">A</span> En todos los operadores del pipeline (aguas arriba y abajo)</div>
@@ -382,7 +389,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q07">
-      <div class="quiz-label">wf1q07</div>
+      <div class="quiz-label">Pregunta 7 de 20</div>
       <div class="quiz-q">¿Cuál es el comportamiento de <code>switchMap</code> cuando llega un nuevo elemento?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q07',false)"><span class="quiz-letter">A</span> Espera a que el inner publisher actual complete</div>
@@ -395,7 +402,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q08">
-      <div class="quiz-label">wf1q08</div>
+      <div class="quiz-label">Pregunta 8 de 20</div>
       <div class="quiz-q">¿Qué hace <code>share()</code> en un Flux?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q08',false)"><span class="quiz-letter">A</span> Comparte el Flux entre múltiples threads del mismo suscriptor</div>
@@ -408,7 +415,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q09">
-      <div class="quiz-label">wf1q09</div>
+      <div class="quiz-label">Pregunta 9 de 20</div>
       <div class="quiz-q">¿Qué es un Processor en Reactive Streams y cuál es su estado en Reactor moderno?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q09',false)"><span class="quiz-letter">A</span> Un thread pool especializado para operaciones reactivas — activo y recomendado</div>
@@ -421,7 +428,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q10">
-      <div class="quiz-label">wf1q10</div>
+      <div class="quiz-label">Pregunta 10 de 20</div>
       <div class="quiz-q">¿Cuándo usar <code>Mono.defer()</code> en lugar de <code>Mono.just()</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q10',false)"><span class="quiz-letter">A</span> Cuando el tipo T es un primitivo</div>
@@ -434,7 +441,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q11">
-      <div class="quiz-label">wf1q11</div>
+      <div class="quiz-label">Pregunta 11 de 20</div>
       <div class="quiz-q">¿Qué diferencia hay entre <code>merge()</code> y <code>concat()</code> para múltiples Flux?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'wf1q11',true)"><span class="quiz-letter">A</span> merge suscribe a todos concurrentemente (intercalado); concat suscribe secuencialmente (espera al anterior)</div>
@@ -447,7 +454,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q12">
-      <div class="quiz-label">wf1q12</div>
+      <div class="quiz-label">Pregunta 12 de 20</div>
       <div class="quiz-q">¿Cuál es el propósito de <code>subscribeOn()</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q12',false)"><span class="quiz-letter">A</span> Cambia el scheduler de los operadores aguas abajo</div>
@@ -460,7 +467,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q13">
-      <div class="quiz-label">wf1q13</div>
+      <div class="quiz-label">Pregunta 13 de 20</div>
       <div class="quiz-q">¿Qué estrategia de backpressure conserva solo el elemento más reciente cuando el consumer está ocupado?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q13',false)"><span class="quiz-letter">A</span> BUFFER</div>
@@ -473,7 +480,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q14">
-      <div class="quiz-label">wf1q14</div>
+      <div class="quiz-label">Pregunta 14 de 20</div>
       <div class="quiz-q">¿Cuándo se inicia la emisión en un <code>ConnectableFlux</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q14',false)"><span class="quiz-letter">A</span> Al primer subscribe()</div>
@@ -486,7 +493,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q15">
-      <div class="quiz-label">wf1q15</div>
+      <div class="quiz-label">Pregunta 15 de 20</div>
       <div class="quiz-q">¿Para qué se usa <code>Sinks.many().multicast()</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q15',false)"><span class="quiz-letter">A</span> Crear un Flux que solo acepta un suscriptor</div>
@@ -499,7 +506,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q16">
-      <div class="quiz-label">wf1q16</div>
+      <div class="quiz-label">Pregunta 16 de 20</div>
       <div class="quiz-q">¿Qué ocurre cuando el pool de <code>Schedulers.parallel()</code> recibe una operación bloqueante?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q16',false)"><span class="quiz-letter">A</span> Automáticamente escala el pool</div>
@@ -512,7 +519,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q17">
-      <div class="quiz-label">wf1q17</div>
+      <div class="quiz-label">Pregunta 17 de 20</div>
       <div class="quiz-q">¿Qué hace el operador <code>cache()</code> en un Flux?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q17',false)"><span class="quiz-letter">A</span> Almacena resultados en Redis</div>
@@ -521,11 +528,11 @@ Sinks.Many multicast.</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q17',false)"><span class="quiz-letter">D</span> Fuerza la suscripción inmediata sin llamar subscribe()</div>
       </div>
       <div class="quiz-feedback ok" id="wf1q17-ok">Correcto — cache() almacena los elementos emitidos y los reproduce a los suscriptores futuros sin re-ejecutar la fuente.</div>
-      <div class="quiz-feedback fail" id="wf1q17-fail">Incorrecto — cache() cachea los datos emitidos en memoria y los reproduced a cada nuevo suscriptor sin volver a ejecutar la fuente.</div>
+      <div class="quiz-feedback fail" id="wf1q17-fail">Incorrecto — cache() cachea los datos emitidos en memoria y los reproduce a cada nuevo suscriptor sin volver a ejecutar la fuente.</div>
     </div>
 
     <div class="quiz-box" id="wf1q18">
-      <div class="quiz-label">wf1q18</div>
+      <div class="quiz-label">Pregunta 18 de 20</div>
       <div class="quiz-q">¿Qué propósito tiene la interfaz <code>Subscription</code> en Reactive Streams?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q18',false)"><span class="quiz-letter">A</span> Definir el tipo de datos del Publisher</div>
@@ -538,7 +545,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q19">
-      <div class="quiz-label">wf1q19</div>
+      <div class="quiz-label">Pregunta 19 de 20</div>
       <div class="quiz-q">¿Cuándo se recomienda usar <code>Schedulers.single()</code>?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q19',false)"><span class="quiz-letter">A</span> Para operaciones CPU-intensivas que requieren máxima concurrencia</div>
@@ -551,7 +558,7 @@ Sinks.Many multicast.</div>
     </div>
 
     <div class="quiz-box" id="wf1q20">
-      <div class="quiz-label">wf1q20</div>
+      <div class="quiz-label">Pregunta 20 de 20</div>
       <div class="quiz-q">¿Qué hace <code>Mono.zip(monoA, monoB)</code> cuando uno de los Mono está vacío (empty)?</div>
       <div class="quiz-options">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q20',false)"><span class="quiz-letter">A</span> Devuelve el resultado del otro Mono</div>
@@ -559,8 +566,8 @@ Sinks.Many multicast.</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q20',false)"><span class="quiz-letter">C</span> Lanza NoSuchElementException</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'wf1q20',false)"><span class="quiz-letter">D</span> El zip espera indefinidamente al Mono vacío</div>
       </div>
-      <div class="quiz-feedback ok" id="wf1q20-ok">Correcto — si cualquier fuente de zip es vacía, el resultado es vacío. Usa zipWhen o defaultIfEmpty para manejar este caso.</div>
-      <div class="quiz-feedback fail" id="wf1q20-fail">Incorrecto — Mono.zip completa empty si cualquiera de sus fuentes es empty. Usa switchIfEmpty para manejar este caso.</div>
+      <div class="quiz-feedback ok" id="wf1q20-ok">Correcto — si cualquier fuente de zip es vacía, el resultado es vacío. Si necesitas un valor, aplica defaultIfEmpty o switchIfEmpty a la fuente que puede venir vacía antes del zip.</div>
+      <div class="quiz-feedback fail" id="wf1q20-fail">Incorrecto — Mono.zip completa empty si cualquiera de sus fuentes es empty. Aplica defaultIfEmpty o switchIfEmpty a esa fuente antes del zip.</div>
     </div>
   </div>
 

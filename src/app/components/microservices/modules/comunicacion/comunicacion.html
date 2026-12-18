@@ -20,7 +20,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-cloud" aria-hidden="true"></i></div>
         <div class="tc-title">Feign Client</div>
-        <div class="tc-body">Declara la interfaz del cliente HTTP como una anotación Java. Spring Cloud OpenFeign genera la implementación. Simple, legible y integrado con Resilience4j.</div>
+        <div class="tc-body">Declara la interfaz del cliente HTTP como una anotación Java. Spring Cloud OpenFeign genera la implementación. Ojo: OpenFeign está en modo <em>feature-complete</em>; para código nuevo se recomiendan los HTTP Interface clients de Spring (<code>&#64;HttpExchange</code>).</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-scale" aria-hidden="true"></i></div>
@@ -29,7 +29,7 @@
       </div>
     </div>
     <div class="code-anatomy">
-      <div class="anatomy-line"><span class="a-cm">// Feign Client con Resilience4j fallback</span></div>
+      <div class="anatomy-line"><span class="a-cm">// Feign Client con fallback (requiere spring.cloud.openfeign.circuitbreaker.enabled=true)</span></div>
       <div class="anatomy-line">@FeignClient(name = <span class="a-str">"inventory-service"</span>, fallback = <span class="a-type">InventoryFallback</span>.class)</div>
       <div class="anatomy-line"><span class="a-kw">public interface</span> <span class="a-type">InventoryClient</span> {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;@GetMapping(<span class="a-str">"/inventory/{{ '{' }}productId{{ '}' }}"</span>)</div>
@@ -39,6 +39,12 @@
       <div class="anatomy-line">@Component</div>
       <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">InventoryFallback</span> <span class="a-kw">implements</span> <span class="a-type">InventoryClient</span> {{ '{' }}</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">public</span> <span class="a-type">InventoryDto</span> getStock(<span class="a-type">String</span> id) {{ '{' }} <span class="a-kw">return</span> <span class="a-type">InventoryDto</span>.empty(); {{ '}' }}</div>
+      <div class="anatomy-line">{{ '}' }}</div>
+      <div class="anatomy-line"></div>
+      <div class="anatomy-line"><span class="a-cm">// Alternativa recomendada para código nuevo: HTTP Interface client</span></div>
+      <div class="anatomy-line">&#64;HttpExchange(<span class="a-str">"/inventory"</span>)</div>
+      <div class="anatomy-line"><span class="a-kw">public interface</span> <span class="a-type">InventoryApi</span> {{ '{' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&#64;GetExchange(<span class="a-str">"/{{ '{' }}productId{{ '}' }}"</span>) <span class="a-type">InventoryDto</span> getStock(&#64;PathVariable <span class="a-type">String</span> productId);</div>
       <div class="anatomy-line">{{ '}' }}</div>
     </div>
   </div>
@@ -83,6 +89,9 @@
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">double</span> total = 2;</div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-type">OrderStatus</span> status = 3;</div>
       <div class="anatomy-line">{{ '}' }}</div>
+      <div class="anatomy-line"><span class="a-kw">enum</span> <span class="a-type">OrderStatus</span> {{ '{' }}</div>
+      <div class="anatomy-line">&nbsp;&nbsp;ORDER_STATUS_UNSPECIFIED = 0; PENDING = 1; PAID = 2; SHIPPED = 3; CANCELLED = 4;</div>
+      <div class="anatomy-line">{{ '}' }}</div>
     </div>
   </div>
 
@@ -111,7 +120,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-key" aria-hidden="true"></i></div>
         <div class="tc-title">Idempotencia</div>
-        <div class="tc-body">Habilitar exactly-once semantics en Kafka con <code>enable.idempotence=true</code> y <code>acks=all</code>. El consumidor debe ser idempotente: procesar el mismo mensaje dos veces debe dar el mismo resultado.</div>
+        <div class="tc-body">El productor idempotente (<code>enable.idempotence=true</code> + <code>acks=all</code>, activo por defecto desde Kafka 3.0) solo evita duplicados causados por reintentos del productor; no es exactly-once. Para exactly-once hacen falta transacciones (<code>transactional.id</code>) y consumidores con <code>isolation.level=read_committed</code>. Aun así, el consumidor debe ser idempotente: procesar el mismo mensaje dos veces debe dar el mismo resultado.</div>
       </div>
     </div>
     <div class="code-anatomy">
@@ -182,7 +191,7 @@
       <div class="step"><span class="step-n">1</span><div>El <strong>Eureka Server</strong> actúa como registro central. Los servicios se registran al arrancar.</div></div>
       <div class="step"><span class="step-n">2</span><div>Cada servicio envía <strong>heartbeats</strong> cada 30s. Si falla, Eureka lo elimina del registro tras 90s.</div></div>
       <div class="step"><span class="step-n">3</span><div><strong>Spring Cloud LoadBalancer</strong> obtiene la lista de instancias de Eureka y distribuye las peticiones.</div></div>
-      <div class="step"><span class="step-n">4</span><div>Alternativas cloud-native: <strong>Kubernetes DNS</strong> (kube-dns) y <strong>Consul</strong> para entornos multi-cloud.</div></div>
+      <div class="step"><span class="step-n">4</span><div>Alternativas cloud-native: <strong>Kubernetes DNS</strong> (CoreDNS) y <strong>Consul</strong> para entornos multi-cloud.</div></div>
     </div>
     <div class="code-anatomy">
       <div class="anatomy-line"><span class="a-cm">// Eureka Server</span></div>
@@ -196,8 +205,10 @@
       <div class="anatomy-line">spring.application.name: inventory-service</div>
       <div class="anatomy-line"></div>
       <div class="anatomy-line"><span class="a-cm">// Llamada con nombre lógico, no IP</span></div>
-      <div class="anatomy-line">@LoadBalanced</div>
-      <div class="anatomy-line"><span class="a-type">RestClient</span> client = <span class="a-type">RestClient</span>.create(<span class="a-str">"http://inventory-service"</span>);</div>
+      <div class="anatomy-line">&#64;Bean &#64;LoadBalanced</div>
+      <div class="anatomy-line"><span class="a-type">RestClient.Builder</span> lbRestClientBuilder() {{ '{' }} <span class="a-kw">return</span> <span class="a-type">RestClient</span>.builder(); {{ '}' }}</div>
+      <div class="anatomy-line"><span class="a-cm">// en el servicio: inyectar el builder balanceado</span></div>
+      <div class="anatomy-line"><span class="a-type">RestClient</span> client = lbRestClientBuilder.baseUrl(<span class="a-str">"http://inventory-service"</span>).build();</div>
     </div>
   </div>
 
@@ -226,7 +237,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-cloud" aria-hidden="true"></i></div>
         <div class="tc-title">Kubernetes LB</div>
-        <div class="tc-body">En Kubernetes, el service DNS y kube-proxy reemplazan a Eureka + Spring Cloud LB. Los Services de K8s proveen balanceo automático sin configuración adicional.</div>
+        <div class="tc-body">En Kubernetes, el service DNS y kube-proxy reemplazan a Eureka + Spring Cloud LB. Los Services de K8s proveen balanceo automático sin configuración adicional. Ojo: kube-proxy balancea por conexión (L4), así que no reparte bien las conexiones de larga duración de gRPC/HTTP2; ahí conviene balanceo en el cliente (headless Service) o un service mesh.</div>
       </div>
     </div>
     <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> En entornos Kubernetes, considera deshabilitar Eureka y usar el DNS de K8s directamente. Spring Cloud Kubernetes proporciona integración nativa con la API de K8s.</div>
@@ -283,7 +294,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm2q04',false)"><div class="quiz-letter">C</div> Cuando necesitas APIs explorables con Swagger UI</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm2q04',false)"><div class="quiz-letter">D</div> Solo cuando todos los servicios están en el mismo datacenter</div>
       </div>
-      <div class="quiz-feedback ok" id="msm2q04-ok">✓ gRPC brilla en comunicación interna de alto volumen. Para APIs públicas, REST es preferible por su exploratbilidad y soporte universal en navegadores.</div>
+      <div class="quiz-feedback ok" id="msm2q04-ok">✓ gRPC brilla en comunicación interna de alto volumen. Para APIs públicas, REST es preferible por su facilidad de exploración y soporte universal en navegadores.</div>
       <div class="quiz-feedback fail" id="msm2q04-fail">✗ gRPC es ideal para comunicación interna de alta frecuencia. Evita usarlo en APIs públicas (formato binario no explorable) o con clientes web sin grpc-web proxy.</div>
     </div>
 
@@ -400,7 +411,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm2q13',false)"><div class="quiz-letter">C</div> Feign soporta streaming de datos, RestTemplate no</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm2q13',false)"><div class="quiz-letter">D</div> Feign es el único que funciona con Eureka</div>
       </div>
-      <div class="quiz-feedback ok" id="msm2q13-ok">✓ Feign elimina el boilerplate de construir URLs y parsear respuestas. La interfaz Java actúa como documentación del contrato del cliente y se integra automáticamente con LB, circuit breaker y retry.</div>
+      <div class="quiz-feedback ok" id="msm2q13-ok">✓ Feign elimina el boilerplate de construir URLs y parsear respuestas (hoy los HTTP Interface clients con &#64;HttpExchange ofrecen lo mismo y son la opción recomendada para código nuevo). La interfaz Java actúa como documentación del contrato del cliente y se integra automáticamente con LB, circuit breaker y retry.</div>
       <div class="quiz-feedback fail" id="msm2q13-fail">✗ Feign Client declara el cliente HTTP como interfaz anotada, eliminando boilerplate. Se integra automáticamente con LoadBalancer, Resilience4j y logging sin configuración extra.</div>
     </div>
 
@@ -422,11 +433,11 @@
       <div class="quiz-q">¿Qué problema resuelve el patrón Saga que las transacciones distribuidas (2PC) no resuelven bien en microservicios?</div>
       <div class="quiz-options" id="msm2q15">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm2q15',false)"><div class="quiz-letter">A</div> La encriptación de datos entre servicios</div>
-        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm2q15',true)"><div class="quiz-letter">B</div> Mantener la consistencia eventual en transacciones que abarcan múltiples servicios sin bloqueos distribuidos ni coordinador central</div>
+        <div class="quiz-opt" role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'msm2q15',true)"><div class="quiz-letter">B</div> Mantener la consistencia eventual en transacciones que abarcan múltiples servicios sin bloqueos distribuidos ni un coordinador de commit atómico (2PC)</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm2q15',false)"><div class="quiz-letter">C</div> La autenticación entre servicios sin tokens JWT</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'msm2q15',false)"><div class="quiz-letter">D</div> El logging distribuido en múltiples servicios</div>
       </div>
-      <div class="quiz-feedback ok" id="msm2q15-ok">✓ 2PC requiere bloqueos distribuidos y un coordinador que si falla detiene todo. Saga usa transacciones locales y eventos compensatorios, siendo resiliente y sin bloqueos.</div>
+      <div class="quiz-feedback ok" id="msm2q15-ok">✓ 2PC requiere bloqueos distribuidos y un coordinador que si falla detiene todo. Saga usa transacciones locales y acciones compensatorias, sin bloqueos. En la variante orquestada sí hay un orquestador central, pero solo coordina pasos: no retiene bloqueos ni exige un commit atómico.</div>
       <div class="quiz-feedback fail" id="msm2q15-fail">✗ 2PC es inadecuado en microservicios: bloquea recursos durante la transacción y el coordinador es SPOF. Saga divide en transacciones locales con compensación ante fallos.</div>
     </div>
 

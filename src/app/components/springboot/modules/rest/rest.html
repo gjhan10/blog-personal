@@ -63,7 +63,7 @@
       <div class="anatomy-line"><span class="a-type">PATCH</span>  /productos/{{ '{' }}id{{ '}' }}  <span class="a-cm">→ actualizar parcial (200)</span></div>
       <div class="anatomy-line"><span class="a-type">DELETE</span> /productos/{{ '{' }}id{{ '}' }}  <span class="a-cm">→ eliminar (204 / 404)</span></div>
     </div>
-    <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> La idempotencia es una garantía del cliente, no del servidor. Si el servidor no la implementa correctamente (ej. POST duplicado sin clave de idempotencia), la responsabilidad recae en el diseño de la API.</div>
+    <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> La idempotencia es una propiedad que debe garantizar el servidor: tu implementación de PUT y DELETE no debe producir efectos distintos si el cliente repite la petición. Como POST no es idempotente, para reintentos seguros se suele aceptar una clave de idempotencia (cabecera <code>Idempotency-Key</code>) y descartar los duplicados.</div>
   </div>
 
   <div class="lesson-card" *ngIf="globalLesson===13">
@@ -96,7 +96,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-clipboard" aria-hidden="true"></i></div>
         <div class="tc-title">Content Negotiation</div>
-        <div class="tc-body">Spring elige el <code>HttpMessageConverter</code> según el header <code>Accept</code> del cliente y el atributo <code>produces</code> del mapping. Por defecto <code>application/json</code> via Jackson.</div>
+        <div class="tc-body">Spring elige el <code>HttpMessageConverter</code> según el header <code>Accept</code> del cliente y el atributo <code>produces</code> del mapping. Por defecto <code>application/json</code> vía Jackson.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-lock" aria-hidden="true"></i></div>
@@ -215,7 +215,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-pencil" aria-hidden="true"></i></div>
         <div class="tc-title">Record DTOs (Java 16+)</div>
-        <div class="tc-body"><code>record ProductoRequest(String nombre, BigDecimal precio) {{ '{' }}{{ '}' }}</code>. Inmutable, conciso, genera <code>equals/hashCode/toString</code>. Jackson los serializa/deserializa automáticamente desde Spring Boot 2.7.</div>
+        <div class="tc-body"><code>record ProductoRequest(String nombre, BigDecimal precio) {{ '{' }}{{ '}' }}</code>. Inmutable, conciso, genera <code>equals/hashCode/toString</code>. Jackson los serializa/deserializa automáticamente desde Jackson 2.12 (incluido desde Spring Boot 2.5).</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-wrench" aria-hidden="true"></i></div>
@@ -248,7 +248,7 @@
     <div class="compare-grid">
       <div class="compare-col">
         <div class="compare-label bad">Exponer la entidad JPA directamente</div>
-        <div class="compare-code">Acopla API con esquema de BBDD<br>Riesgo de serialización infinita (bidireccionales)<br>Campos sensibles expuestos (@Password)<br>Cambios de BBDD rompen la API</div>
+        <div class="compare-code">Acopla API con esquema de BBDD<br>Riesgo de serialización infinita (bidireccionales)<br>Campos sensibles expuestos (p. ej. el hash de la contraseña)<br>Cambios de BBDD rompen la API</div>
       </div>
       <div class="compare-col">
         <div class="compare-label good">DTO separado de la entidad</div>
@@ -312,8 +312,8 @@
     </div>
     <div class="compare-grid">
       <div class="compare-col">
-        <div class="compare-label bad">@Valid (JSR-303)</div>
-        <div class="compare-code">Activación básica de validación<br>Usa el Validator por defecto<br>Solo en parámetros de método<br>No soporta grupos de validación</div>
+        <div class="compare-label bad">@Valid (Jakarta Validation)</div>
+        <div class="compare-code">Activación básica de validación<br>Usa el Validator por defecto<br>En parámetros y en propiedades (validación en cascada)<br>No soporta grupos de validación</div>
       </div>
       <div class="compare-col">
         <div class="compare-label good">@Validated (Spring)</div>
@@ -369,7 +369,7 @@
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">@Override</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;<span class="a-kw">protected</span> <span class="a-type">ResponseEntity</span>&lt;<span class="a-type">Object</span>&gt; handleMethodArgumentNotValid(</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">MethodArgumentNotValidException</span> ex, ...) {{ '{' }}</div>
-      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">ProblemDetail</span> pd = <span class="a-type">ProblemDetail</span>.forStatus(<span class="a-num">422</span>);</div>
+      <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">ProblemDetail</span> pd = <span class="a-type">ProblemDetail</span>.forStatus(<span class="a-num">422</span>); <span class="a-cm">// Spring usa 400 por defecto; aquí elegimos 422</span></div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;pd.setProperty(<span class="a-str">"errors"</span>, buildErrors(ex.getBindingResult()));</div>
       <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return</span> ResponseEntity.unprocessableEntity().body(pd);</div>
       <div class="anatomy-line">&nbsp;&nbsp;{{ '}' }}</div>
@@ -380,7 +380,7 @@
       <div class="step"><span class="step-n">2</span><div>Spring busca un <code>@ExceptionHandler</code> en el propio controlador primero.</div></div>
       <div class="step"><span class="step-n">3</span><div>Si no existe, busca en las clases <code>@ControllerAdvice</code> registradas en el contexto.</div></div>
       <div class="step"><span class="step-n">4</span><div>El handler construye la respuesta de error (ProblemDetail, JSON custom, etc.).</div></div>
-      <div class="step"><span class="step-n">5</span><div>Si no hay ningún handler, <code>DefaultHandlerExceptionResolver</code> devuelve 500.</div></div>
+      <div class="step"><span class="step-n">5</span><div>Si ningún handler la captura, las excepciones estándar de Spring MVC las traduce <code>DefaultHandlerExceptionResolver</code> a su código 4xx/5xx; el resto llega al contenedor y Spring Boot la reenvía a <code>/error</code> (<code>BasicErrorController</code>), que responde 500.</div></div>
     </div>
     <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> Si hay múltiples clases <code>@ControllerAdvice</code>, usa <code>@Order(1)</code> para controlar la precedencia. Sin orden, Spring los aplica en orden de registro del bean, lo que puede ser impredecible.</div>
   </div>
@@ -410,7 +410,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-scale" aria-hidden="true"></i></div>
         <div class="tc-title">vs @ResponseStatus</div>
-        <div class="tc-body"><code>@ResponseStatus</code> es estático: fija el código en compile-time. <code>ResponseEntity</code> es dinámico: el código depende de la lógica (ej. 200 si actualizado, 201 si creado, 204 si eliminado).</div>
+        <div class="tc-body"><code>@ResponseStatus</code> es estático: fija el código en tiempo de compilación. <code>ResponseEntity</code> es dinámico: el código depende de la lógica (ej. 200 si actualizado, 201 si creado, 204 si eliminado).</div>
       </div>
     </div>
     <div class="code-anatomy">
@@ -526,12 +526,12 @@
       <div class="quiz-q">¿Cuál es la diferencia funcional principal entre <code>@Valid</code> y <code>@Validated</code> de Spring?</div>
       <div class="quiz-options" id="em3q06">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q06',false)"><div class="quiz-letter">A</div> @Validated lanza RuntimeException; @Valid lanza checked Exception</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em3q06',true)"><div class="quiz-letter">B</div> @Validated soporta grupos de validación y puede usarse en métodos de @Service; @Valid es el estándar Jakarta sin grupos ni soporte fuera de controladores</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em3q06',true)"><div class="quiz-letter">B</div> @Validated soporta grupos de validación y, puesta en la clase de un @Service, activa la validación de sus métodos; @Valid es el estándar Jakarta, sin grupos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q06',false)"><div class="quiz-letter">C</div> Son funcionalmente idénticos; @Validated solo es un alias de @Valid</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q06',false)"><div class="quiz-letter">D</div> @Valid aplica validaciones de base de datos; @Validated solo valida el formato</div>
       </div>
       <div class="quiz-feedback ok" id="em3q06-ok">✓ @Validated es de Spring y permite @Validated({{ '{' }}CreateGroup.class{{ '}' }}) para validar solo las restricciones de ese grupo. También habilita validación de métodos en @Service mediante AOP.</div>
-      <div class="quiz-feedback fail" id="em3q06-fail">✗ La diferencia clave: @Validated soporta grupos de validación y validación de métodos en beans Spring (no solo controladores). @Valid es la anotación estándar Jakarta sin grupos, válida en parámetros de método en controladores.</div>
+      <div class="quiz-feedback fail" id="em3q06-fail">✗ La diferencia clave: @Validated soporta grupos de validación y validación de métodos en beans Spring (no solo controladores). @Valid es la anotación estándar Jakarta, sin grupos, y además activa la validación en cascada de propiedades.</div>
     </div>
 
     <div class="quiz-box">
@@ -557,7 +557,7 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q08',false)"><div class="quiz-letter">D</div> errorType, shortMessage, statusCode, requestPath</div>
       </div>
       <div class="quiz-feedback ok" id="em3q08-ok">✓ RFC 9457 define: type (URI de referencia del tipo de problema), title (resumen legible), status (código HTTP), detail (descripción específica), instance (URI de la ocurrencia). Se pueden añadir campos extra con setProperty().</div>
-      <div class="quiz-feedback fail" id="em3q08-fail">✗ ProblemDetail RFC 9457 define: type (URI), title (título legible), status (código HTTP numérico), detail (descripción del caso concreto), instance (URI de la instancia del error). Todos son opcionales excepto status.</div>
+      <div class="quiz-feedback fail" id="em3q08-fail">✗ ProblemDetail RFC 9457 define: type (URI), title (título legible), status (código HTTP numérico), detail (descripción del caso concreto), instance (URI de la instancia del error). Todos los miembros son opcionales, incluido status.</div>
     </div>
 
     <div class="quiz-box">
@@ -565,7 +565,7 @@
       <div class="quiz-q">¿Para qué sirve registrar un <code>HttpMessageConverter</code> personalizado en Spring MVC?</div>
       <div class="quiz-options" id="em3q09">
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q09',false)"><div class="quiz-letter">A</div> Para interceptar peticiones antes de que lleguen al controlador</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em3q09',true)"><div class="quiz-letter">B</div> Para serializar/deserializar tipos de media personalizados (ej. application/x-msgpack, CSV) o sobreescribir el comportamiento por defecto de Jackson</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em3q09',true)"><div class="quiz-letter">B</div> Para serializar/deserializar tipos de media personalizados (ej. application/x-msgpack, CSV) o sobrescribir el comportamiento por defecto de Jackson</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q09',false)"><div class="quiz-letter">C</div> Para convertir tipos de parámetros de URL a objetos Java</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q09',false)"><div class="quiz-letter">D</div> Para transformar los headers HTTP de la petición antes de procesarla</div>
       </div>
@@ -582,8 +582,8 @@
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q10',false)"><div class="quiz-letter">C</div> 422 es para errores de autenticación; 400 para errores de datos</div>
         <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q10',false)"><div class="quiz-letter">D</div> 400 es obsoleto en HTTP/2; usa siempre 422</div>
       </div>
-      <div class="quiz-feedback ok" id="em3q10-ok">✓ 400 Bad Request: la petición está malformada (JSON inválido, tipo incorrecto). 422 Unprocessable Entity: la petición es sintácticamente correcta pero falla Bean Validation o reglas de negocio. Spring Boot 3 usa 422 para MethodArgumentNotValidException por defecto.</div>
-      <div class="quiz-feedback fail" id="em3q10-fail">✗ La distinción semántica: 400 = petición que el servidor no puede procesar por sintaxis incorrecta. 422 = petición bien formada pero con errores de validación del contenido. Spring Boot 3 cambió a 422 para errores de Bean Validation.</div>
+      <div class="quiz-feedback ok" id="em3q10-ok">✓ 400 Bad Request: la petición está malformada (JSON inválido, tipo incorrecto). 422 Unprocessable Entity: la petición es sintácticamente correcta pero falla Bean Validation o reglas de negocio. Ojo: Spring responde 400 por defecto ante MethodArgumentNotValidException; si quieres 422 debes cambiarlo tú (por ejemplo, en handleMethodArgumentNotValid).</div>
+      <div class="quiz-feedback fail" id="em3q10-fail">✗ La distinción semántica: 400 = petición que el servidor no puede procesar por sintaxis incorrecta. 422 = petición bien formada pero con errores de validación del contenido. Spring sigue devolviendo 400 por defecto para errores de Bean Validation; usar 422 es una decisión de diseño que configuras en tu manejador.</div>
     </div>
 
     <div class="quiz-box">
@@ -692,15 +692,15 @@
 
     <div class="quiz-box">
       <div class="quiz-label">Pregunta 19 de 20</div>
-      <div class="quiz-q">¿Cuál es el orden de prioridad en el que Spring MVC selecciona un <code>HttpMessageConverter</code> al serializar la respuesta?</div>
+      <div class="quiz-q">¿Qué ocurre si declaras un parámetro <code>BindingResult</code> justo después de <code>@Valid @RequestBody ProductoRequest req</code>?</div>
       <div class="quiz-options" id="em3q19">
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q19',false)"><div class="quiz-letter">A</div> Selecciona aleatoriamente entre los converters compatibles</div>
-        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em3q19',true)"><div class="quiz-letter">B</div> Recorre la lista de converters en orden de registro y usa el primero que soporta el tipo de objeto Y el media type del Accept header; los converters de mayor especificidad deben registrarse antes</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q19',false)"><div class="quiz-letter">C</div> Siempre elige el converter con mayor especificidad independientemente de su posición en la lista</div>
-        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q19',false)"><div class="quiz-letter">D</div> La selección depende del tamaño estimado de la respuesta</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q19',false)"><div class="quiz-letter">A</div> Spring lanza igualmente MethodArgumentNotValidException si hay errores</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em3q19',true)"><div class="quiz-letter">B</div> Los errores de validación se recogen en BindingResult, no se lanza excepción y el método se ejecuta: tú decides qué responder</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q19',false)"><div class="quiz-letter">C</div> Se desactiva la validación del DTO</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em3q19',false)"><div class="quiz-letter">D</div> BindingResult solo funciona si el controlador está anotado con @Validated</div>
       </div>
-      <div class="quiz-feedback ok" id="em3q19-ok">✓ Spring itera la lista en orden. El primero que devuelve true en canWrite(clase, mediaType) gana. Por eso, si agregas un converter personalizado con extendMessageConverters(), ponlo al principio de la lista para mayor prioridad.</div>
-      <div class="quiz-feedback fail" id="em3q19-fail">✗ La lista de converters se recorre en orden. El primero compatible (canWrite devuelve true para el tipo + mediaType) serializa la respuesta. Al agregar converters, usa configureMessageConverters() (reemplaza la lista) o extendMessageConverters() (añade al final).</div>
+      <div class="quiz-feedback ok" id="em3q19-ok">✓ BindingResult, colocado inmediatamente después del parámetro validado, recibe los errores y evita la excepción. Debes revisar bindingResult.hasErrors() y construir tú la respuesta. Sin él, Spring lanza MethodArgumentNotValidException.</div>
+      <div class="quiz-feedback fail" id="em3q19-fail">✗ Si BindingResult va justo después del parámetro con @Valid, Spring guarda ahí los errores en lugar de lanzar MethodArgumentNotValidException, y el método se ejecuta. Es tu responsabilidad comprobar hasErrors().</div>
     </div>
 
     <div class="quiz-box">
