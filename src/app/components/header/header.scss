@@ -26,6 +26,35 @@
   }
 }
 
+.search-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 14px;
+  border: 1px solid var(--raised-3); border-radius: var(--r-control);
+  background: var(--canvas); color: var(--ink-dim); cursor: pointer;
+  font: 500 14px/1 var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s, background-color 0.2s;
+  &:hover { color: var(--ink); background: var(--raised); }
+}
+.search-icon { width: 18px; height: 18px; flex: none; }
+.search-kbd {
+  display: inline-grid; place-items: center; height: 26px; padding: 0 9px;
+  border-radius: var(--r-control); background: var(--raised-2);
+  font: 500 11px/1 var(--font-body); color: var(--ink-dim); white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .search-btn {
+    width: 48px; height: 48px; padding: 0; justify-content: center;
+    border: 0; border-radius: 50%; background: var(--raised-2); color: var(--ink);
+  }
+  .search-icon { width: 22px; height: 22px; }
+  .search-label, .search-kbd { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-btn { transition: none; }
+}
+
 .menu-btn {
   display: none; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%;
   background: var(--raised-2); color: var(--ink); font-size: 22px; cursor: pointer;

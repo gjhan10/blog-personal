@@ -1,0 +1,60 @@
+<dialog #dialog class="palette" aria-label="Buscar en el sitio" (click)="onDialogClick($event)" (close)="onDialogClose()">
+  <div class="box">
+    <div class="field">
+      <svg class="glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" />
+      </svg>
+      <input
+        #input
+        type="text"
+        class="input"
+        placeholder="Busca lecciones, cursos, notas…"
+        autocomplete="off"
+        spellcheck="false"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        aria-controls="search-results"
+        aria-label="Buscar en el sitio"
+        [attr.aria-activedescendant]="activeId()"
+        [value]="query()"
+        (input)="onInput(input.value)"
+        (keydown)="onKey($event)"
+      />
+      <kbd class="esc">Esc</kbd>
+    </div>
+
+    <div #list class="results" id="search-results" role="listbox" aria-label="Resultados">
+      @for (g of groups(); track g.name) {
+        <div class="group" role="group" [attr.aria-labelledby]="'search-g-' + $index">
+          <div class="group-name" [id]="'search-g-' + $index">{{ g.name }}</div>
+          @for (row of g.rows; track row.index) {
+            <div
+              class="option"
+              role="option"
+              [id]="'search-opt-' + row.index"
+              [class.active]="row.index === active()"
+              [attr.aria-selected]="row.index === active()"
+              (mousemove)="active.set(row.index)"
+              (click)="go(row.result.entry.url)"
+            >
+              <span class="title">@for (s of row.result.title; track $index) {@if (s.hit) {<mark>{{ s.text }}</mark>} @else {<span>{{ s.text }}</span>}}</span>
+              <span class="context">@for (s of row.result.context; track $index) {@if (s.hit) {<mark>{{ s.text }}</mark>} @else {<span>{{ s.text }}</span>}}</span>
+            </div>
+          }
+        </div>
+      } @empty {
+        <p class="empty" role="presentation">Sin resultados para «{{ query() }}».</p>
+      }
+    </div>
+
+    <div class="foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> moverse</span>
+      <span><kbd>Enter</kbd> abrir</span>
+      <span><kbd>Esc</kbd> cerrar</span>
+    </div>
+  </div>
+  <p class="sr-only" aria-live="polite">
+    @if (query().trim()) { {{ results().length }} resultados }
+  </p>
+</dialog>
