@@ -7,6 +7,8 @@ export interface CourseModule {
   /** Índice de la primera lección del módulo en las plantillas (`globalLesson`). Las evaluaciones no cuentan. */
   offset: number;
   lessons: string[];
+  /** Slugs anteriores del módulo, para que los enlaces viejos sigan llevando a la lección. */
+  formerSlugs?: string[];
 }
 
 export interface Course {
@@ -32,12 +34,12 @@ export const COURSES: Course[] = [
     id: 'curso-java',
     badge: 'JAVA',
     title: 'Java: de cero a experto',
-    desc: 'Fundamentos, OOP, colecciones, lambdas, concurrencia y novedades hasta Java 24.',
-    intro: 'Java desde los fundamentos hasta las novedades de Java 24: OOP, colecciones, lambdas, concurrencia y Java moderno, con un editor para ejecutar los ejemplos.',
-    completeText: 'Recorriste Java desde «Hola, mundo» hasta las novedades de Java 24: fundamentos, OOP, colecciones, lambdas, concurrencia y Java moderno.',
+    desc: 'Fundamentos, OOP, colecciones, lambdas, concurrencia y novedades hasta Java 27.',
+    intro: 'Java desde los fundamentos hasta las novedades de Java 27: OOP, colecciones, lambdas, concurrencia y Java moderno, con un editor para ejecutar los ejemplos.',
+    completeText: 'Recorriste Java desde «Hola, mundo» hasta las novedades de Java 27: fundamentos, OOP, colecciones, lambdas, concurrencia y Java moderno.',
     level: 'Fundamentos → Avanzado',
     requires: 'Ninguno: empieza desde cero.',
-    tags: ['JDK', 'OOP', 'Stream API', 'Concurrencia', 'Java 21'],
+    tags: ['JDK', 'OOP', 'Stream API', 'Concurrencia', 'Java 25 LTS'],
     modules: [
       {
         badge: 'M1', title: 'Fundamentos', offset: 0,
@@ -80,9 +82,9 @@ export const COURSES: Course[] = [
         lessons: ['Threads & Runnable', 'Sincronización', 'ExecutorService', 'CompletableFuture', 'Evaluación'],
       },
       {
-        badge: 'M9', title: 'Java 9–24', offset: 44,
-        desc: 'Records, Sealed Classes, Pattern Matching, Virtual Threads y novedades.',
-        lessons: ['Records (Java 16)', 'Sealed Classes (Java 17)', 'Pattern Matching (Java 21)', 'Virtual Threads (Java 21)', 'Text Blocks & Templates', 'Novedades Java 22–24', 'Evaluación'],
+        badge: 'M9', title: 'Java moderno', offset: 44, formerSlugs: ['java-9-24'],
+        desc: 'Records, Sealed Classes, Pattern Matching, Virtual Threads y las novedades de Java 22 a 27.',
+        lessons: ['Records (Java 16)', 'Sealed Classes (Java 17)', 'Pattern Matching (Java 21)', 'Virtual Threads (Java 21)', 'Text Blocks & Templates', 'Novedades Java 22–24', 'Java 25 (LTS)', 'Java 26 y 27', 'Evaluación'],
       },
     ],
   },
@@ -285,7 +287,7 @@ export function lessonPath(c: Course, m: number, l: number): string {
 }
 
 export function findLesson(c: Course, modSlug: string, lessonSlug: string): LessonRef | null {
-  const m = c.modules.findIndex((x) => moduleSlug(x) === modSlug);
+  const m = c.modules.findIndex((x) => moduleSlug(x) === modSlug || x.formerSlugs?.includes(modSlug));
   if (m < 0) return null;
   const l = c.modules[m].lessons.findIndex((x) => slugify(x) === lessonSlug);
   return l < 0 ? null : { m, l };

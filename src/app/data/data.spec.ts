@@ -34,7 +34,13 @@ describe('contenido', () => {
   it('los totales de cursos salen de los datos', () => {
     expect(COURSE_TOTALS.courses).toBe(COURSES.length);
     expect(COURSE_TOTALS.lessons).toBe(COURSES.reduce((n, c) => n + courseStats(c).lessons, 0));
-    expect(COURSE_TOTALS.lessons).toBe(192);
+    expect(COURSE_TOTALS.lessons).toBe(194);
+  });
+
+  it('los enlaces con el nombre antiguo del módulo de Java moderno siguen resolviendo', () => {
+    const java = COURSES.find((c) => c.id === 'curso-java')!;
+    expect(findLesson(java, 'java-9-24', 'records-java-16')).toEqual(findLesson(java, 'java-moderno', 'records-java-16'));
+    expect(findLesson(java, 'java-moderno', 'java-25-lts')).not.toBeNull();
   });
 
   it('cada lección tiene una URL única que se puede resolver de vuelta', () => {

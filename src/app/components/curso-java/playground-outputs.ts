@@ -45,5 +45,7 @@ export const PLAYGROUND_OUTPUTS: Record<number, string> = {
   46: "Positivo: 42\nNegativo: -5\nCadena: Hola\nCadena vacía\nnull\nOtro: 3.14",
   47: "VT-3 virtual=true\nVT-5 virtual=true\nVT-1 virtual=true\nVT-4 virtual=true\nVT-2 virtual=true\nTiempo: 42ms",
   48: "Hola Carlos, tienes 30 años.\nHola Carlos, tienes 30 años.\nHola Carlos, tienes 30 años.\nUsuario : Carlos\nEdad    : 30\nMayor   : true",
-  49: "=== Java 22 ===\nJEP 454 - Foreign Function & Memory API (GA)\nJEP 447 - Statements before super() [Preview]\nJEP 423 - Region Pinning for G1\n\n=== Java 23 ===\nJEP 455 - Primitive types in Patterns [Preview]\nJEP 467 - Markdown Documentation Comments\nJEP 471 - Deprecación sun.misc.Unsafe\n\n=== Java 24 ===\nJEP 484 - Class-File API (GA)\nJEP 491 - Sync Virtual Threads sin Pinning (GA)\nJEP 493 - Linking sin JMODs\nJEP 450 - Compact Object Headers [Experimental]\n\nCiclo semestral: Mar y Sep de cada año.",
+  49: "Pedidos: 3\nPedido grande: 120.5\nLotes de 3: [[1, 2, 3], [4, 5, 6], [7]]",
+  50: "Cuenta de Ana\nProcesando para: ana@ejemplo.com\nTotal: 2000\nError: Titular vacío",
+  51: "Versión HTTP preferida: HTTP_3\nGC: G1 Young Generation\nGC: G1 Concurrent GC\nGC: G1 Old Generation",
 };

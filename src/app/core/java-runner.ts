@@ -1,4 +1,4 @@
-export type RunKind = 'ok' | 'compile-error' | 'runtime-error' | 'busy' | 'offline';
+export type RunKind = 'ok' | 'compile-error' | 'runtime-error' | 'busy' | 'offline' | 'unsupported';
 
 export interface RunResult {
   kind: RunKind;

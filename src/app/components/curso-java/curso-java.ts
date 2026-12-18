@@ -4,6 +4,9 @@ import { course } from '../../data/courses.data';
 import { CourseLayout } from '../course-layout/course-layout';
 import { runJava, RunResult } from '../../core/java-runner';
 import { PLAYGROUND_OUTPUTS } from './playground-outputs';
+
+/** Ejemplos que necesitan un JDK más nuevo que el del compilador en línea (Novedades 22–24, Java 25, Java 26 y 27). */
+const NEWER_JDK_EXAMPLES = new Set([49, 50, 51]);
 import { ModuleM1Component } from './modules/fundamentos/fundamentos';
 import { ModuleM2Component } from './modules/oop/oop';
 import { ModuleM3Component } from './modules/arrays/arrays';
@@ -140,8 +143,14 @@ export class CursoJava extends CourseBase {
  `public class PatternMatchingDemo {\n  static String describir(Object obj) {\n    return switch (obj) {\n      case Integer i when i < 0 -> "Negativo: " + i;\n      case Integer i            -> "Positivo: " + i;\n      case String s when s.isEmpty() -> "Cadena vacía";\n      case String s             -> "Cadena: " + s;\n      case null                 -> "null";\n      default                   -> "Otro: " + obj;\n    };\n  }\n  public static void main(String[] args) {\n    System.out.println(describir(42));\n    System.out.println(describir(-5));\n    System.out.println(describir("Hola"));\n    System.out.println(describir(""));\n    System.out.println(describir(null));\n    System.out.println(describir(3.14));\n  }\n}`,
  `import java.util.concurrent.Executors;\npublic class VirtualThreadsDemo {\n  public static void main(String[] args) throws Exception {\n    long inicio = System.currentTimeMillis();\n    try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {\n      for (int i = 1; i <= 5; i++) {\n        int id = i;\n        exec.submit(() -> {\n          Thread.sleep(10);\n          System.out.println("VT-" + id + " virtual=" + Thread.currentThread().isVirtual());\n          return null;\n        });\n      }\n    }\n    System.out.println("Tiempo: " + (System.currentTimeMillis() - inicio) + "ms");\n  }\n}`,
  `public class TextBlocksDemo {\n  record Usuario(String nombre, int edad) {}\n  public static void main(String[] args) {\n    var u = new Usuario("Carlos", 30);\n    String clasico = "Hola " + u.nombre() + ", tienes " + u.edad() + " años.";\n    System.out.println(clasico);\n    String formatted = String.format("Hola %s, tienes %d años.", u.nombre(), u.edad());\n    System.out.println(formatted);\n    String interpolado = "Hola %s, tienes %d años.".formatted(u.nombre(), u.edad());\n    System.out.println(interpolado);\n    String bloque = """\n        Usuario : %s\n        Edad    : %d\n        Mayor   : %b\n        """.formatted(u.nombre(), u.edad(), u.edad() >= 18);\n    System.out.print(bloque);\n  }\n}`,
- `public class Java2224Demo {\n  public static void main(String[] args) {\n    System.out.println("=== Java 22 ===");\n    System.out.println("JEP 454 - Foreign Function & Memory API (GA)");\n    System.out.println("JEP 447 - Statements before super() [Preview]");\n    System.out.println("JEP 423 - Region Pinning for G1");\n    System.out.println("\\n=== Java 23 ===");\n    System.out.println("JEP 455 - Primitive types in Patterns [Preview]");\n    System.out.println("JEP 467 - Markdown Documentation Comments");\n    System.out.println("JEP 471 - Deprecación sun.misc.Unsafe");\n    System.out.println("\\n=== Java 24 ===");\n    System.out.println("JEP 484 - Class-File API (GA)");\n    System.out.println("JEP 491 - Sync Virtual Threads sin Pinning (GA)");\n    System.out.println("JEP 493 - Linking sin JMODs");\n    System.out.println("JEP 450 - Compact Object Headers [Experimental]");\n    System.out.println("\\nCiclo semestral: Mar y Sep de cada año.");\n  }\n}`
+ "import java.util.List;\nimport java.util.stream.Gatherers;\n\npublic class Java2224Demo {\n  record Pedido(String id, double total) {}\n\n  public static void main(String[] args) {\n    var pedidos = List.of(new Pedido(\"A1\", 120.5), new Pedido(\"B2\", 80.0), new Pedido(\"C3\", 45.9));\n\n    // Java 22 (JEP 456): _ para lo que no vas a usar\n    int cantidad = 0;\n    for (Pedido _ : pedidos) cantidad++;\n    System.out.println(\"Pedidos: \" + cantidad);\n\n    for (Object o : pedidos) {\n      if (o instanceof Pedido(_, double total) && total > 100) {\n        System.out.println(\"Pedido grande: \" + total);\n      }\n    }\n\n    // Java 24 (JEP 485): Stream Gatherers, operaciones intermedias a medida\n    var lotes = List.of(1, 2, 3, 4, 5, 6, 7).stream()\n        .gather(Gatherers.windowFixed(3))\n        .toList();\n    System.out.println(\"Lotes de 3: \" + lotes);\n  }\n}",
+ "import module java.base;\n\npublic class Java25Demo {\n  // JEP 506: Scoped Values, una alternativa más segura a ThreadLocal\n  static final ScopedValue<String> USUARIO = ScopedValue.newInstance();\n\n  static class Cuenta {\n    final String titular;\n    Cuenta(String titular) { this.titular = titular; }\n  }\n\n  static class CuentaAhorro extends Cuenta {\n    CuentaAhorro(String titular) {\n      // JEP 513: validar antes de llamar a super(...)\n      if (titular.isBlank()) throw new IllegalArgumentException(\"Titular vacío\");\n      super(titular);\n    }\n  }\n\n  static void procesar() {\n    IO.println(\"Procesando para: \" + USUARIO.get());\n  }\n\n  public static void main(String[] args) {\n    // JEP 512: la clase IO para leer y escribir en consola\n    IO.println(\"Cuenta de \" + new CuentaAhorro(\"Ana\").titular);\n\n    ScopedValue.where(USUARIO, \"ana@ejemplo.com\").run(Java25Demo::procesar);\n\n    // JEP 511: Map viene de \"import module java.base\", sin import java.util\n    var saldos = Map.of(\"Ana\", 1200, \"Luis\", 800);\n    IO.println(\"Total: \" + saldos.values().stream().mapToInt(Integer::intValue).sum());\n\n    try {\n      new CuentaAhorro(\" \");\n    } catch (IllegalArgumentException e) {\n      IO.println(\"Error: \" + e.getMessage());\n    }\n  }\n}",
+ "import java.lang.management.ManagementFactory;\nimport java.net.http.HttpClient;\n\npublic class Java2627Demo {\n  public static void main(String[] args) {\n    // Java 26 (JEP 517): HTTP/3 en el cliente HTTP estándar\n    HttpClient client = HttpClient.newBuilder()\n        .version(HttpClient.Version.HTTP_3)\n        .build();\n    System.out.println(\"Versión HTTP preferida: \" + client.version());\n\n    // Java 27 (JEP 523): G1 es el recolector por defecto en todos los entornos\n    for (var gc : ManagementFactory.getGarbageCollectorMXBeans()) {\n      System.out.println(\"GC: \" + gc.getName());\n    }\n  }\n}",
   ];
+
+  needsNewerJdk(id: number): boolean {
+    return NEWER_JDK_EXAMPLES.has(id);
+  }
 
   highlight(code: string): string {
     return code.split('\n').map(l => this.highlightLine(l)).join('\n');
@@ -270,6 +279,13 @@ export class CursoJava extends CourseBase {
     const normalize = (s: string) => s.replace(/\r/g, '').trimEnd();
     const untouched = normalize(textarea.value) === normalize(this.DEFAULTS[id] ?? '') && PLAYGROUND_OUTPUTS[id] !== undefined;
 
+    // El compilador en línea llega hasta Java 22: los ejemplos de Java 24 en adelante muestran la salida real
+    // grabada con OpenJDK 26, pero si se modifican no se pueden ejecutar aquí.
+    if (!untouched && NEWER_JDK_EXAMPLES.has(id)) {
+      this.showOutput(outId, 'unsupported', 'Este ejemplo usa novedades de Java 24 o posterior y el compilador en línea solo llega a Java 22. Para probar tus cambios, copia el código y ejecútalo con JDK 25 o superior: java ' + file);
+      return;
+    }
+
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     const label = button.querySelector('.run-label');
@@ -296,6 +312,7 @@ export class CursoJava extends CourseBase {
       'runtime-error': 'Error en ejecución',
       busy: 'Servicio ocupado',
       offline: 'Sin respuesta',
+      unsupported: 'Necesita Java 24 o superior',
     };
     const failed = kind !== 'ok' && kind !== 'running';
     box?.classList.add('visible');

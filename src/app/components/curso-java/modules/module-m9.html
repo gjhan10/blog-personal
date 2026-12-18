@@ -70,7 +70,7 @@
         <h2 class="lesson-title">Text Blocks &amp; String Templates</h2>
         <p class="lesson-sub">Los <strong>Text Blocks</strong> (Java 15+) permiten strings multilínea con sangría automática usando <code>""" ... """</code>. <code>.formatted()</code> es el mecanismo de interpolación moderno.</p>
       </div>
-      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Java 21 introduce los <strong>String Templates</strong> (JEP 430 preview). La sintaxis definitiva (<code>STR."\{{ '{' }}expr{{ '}' }}"</code>) se revisa en Java 22–24 para mayor seguridad.</div>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Los <strong>String Templates</strong> (<code>STR."..."</code>) fueron preview en Java 21 y 22 y se retiraron en Java 23: hoy no forman parte del lenguaje. Para interpolar, usa <code>.formatted()</code> o <code>String.format()</code>.</div>
       <ng-container *ngTemplateOutlet="playground; context:{id:48, file:'TextBlocksDemo.java', hint:'Prueba el text block con JSON'}"></ng-container>
     </div>
 
@@ -78,32 +78,111 @@
       <div class="lesson-header">
         <div class="lesson-meta"><span class="lesson-num">50</span><span class="lesson-mod">Java 22–24</span></div>
         <h2 class="lesson-title">Novedades Java 22, 23 y 24</h2>
-        <p class="lesson-sub">Java sigue el ciclo semestral de lanzamiento GA en marzo y septiembre. Las JEPs relevantes para Java SE.</p>
+        <p class="lesson-sub">Java publica una versión en marzo y otra en septiembre. Estas son las novedades de 22, 23 y 24 que más vas a usar; todas llegan estables a Java 25.</p>
       </div>
       <div class="theory-grid">
         <div class="theory-card">
           <div class="tc-icon">22</div>
-          <div class="tc-title">Java 22 (Mar 2024)</div>
-          <div class="tc-body"><strong>JEP 454</strong> Foreign Function &amp; Memory API (GA) · <strong>JEP 447</strong> Statements before <code>super()</code> (Preview) · <strong>JEP 423</strong> Region Pinning for G1.</div>
+          <div class="tc-title">Java 22 (mar 2024)</div>
+          <div class="tc-body"><strong>JEP 456</strong> Variables y patrones sin nombre con <code>_</code> · <strong>JEP 454</strong> Foreign Function &amp; Memory API, para llamar a código nativo sin JNI · <strong>JEP 458</strong> <code>java Main.java</code> ejecuta programas de varios archivos sin compilar.</div>
         </div>
         <div class="theory-card">
           <div class="tc-icon">23</div>
-          <div class="tc-title">Java 23 (Sep 2024)</div>
-          <div class="tc-body"><strong>JEP 455</strong> Primitivos en Patterns (Preview) · <strong>JEP 467</strong> Markdown en Javadoc · <strong>JEP 471</strong> Deprecación de métodos en <code>sun.misc.Unsafe</code>.</div>
+          <div class="tc-title">Java 23 (sep 2024)</div>
+          <div class="tc-body"><strong>JEP 467</strong> Markdown en los comentarios de documentación · <strong>JEP 474</strong> ZGC generacional por defecto · En preview: primitivos en patrones e <code>import module</code>.</div>
         </div>
         <div class="theory-card">
           <div class="tc-icon">24</div>
-          <div class="tc-title">Java 24 (Mar 2025)</div>
-          <div class="tc-body"><strong>JEP 484</strong> Class-File API (GA) · <strong>JEP 491</strong> Sync Virtual Threads sin Pinning (GA) · <strong>JEP 493</strong> Linking sin JMODs · <strong>JEP 450</strong> Compact Object Headers.</div>
+          <div class="tc-title">Java 24 (mar 2025)</div>
+          <div class="tc-body"><strong>JEP 485</strong> Stream Gatherers · <strong>JEP 491</strong> <code>synchronized</code> ya no fija los virtual threads · <strong>JEP 484</strong> Class-File API · <strong>JEP 496 y 497</strong> criptografía resistente a computación cuántica · <strong>JEP 483</strong> carga anticipada de clases (AOT).</div>
         </div>
       </div>
-      <ng-container *ngTemplateOutlet="playground; context:{id:49, file:'Java2224Demo.java', hint:'Ejecuta para ver todas las novedades'}"></ng-container>
-
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> El ejemplo usa <code>_</code> (Java 22) y <code>Gatherers.windowFixed</code> (Java 24). La salida es real, ejecutada con OpenJDK 26.</div>
+      <ng-container *ngTemplateOutlet="playground; context:{id:49, file:'Java2224Demo.java', hint:'Cambia windowFixed(3) por windowSliding(2)'}"></ng-container>
     </div>
+
+    <div class="lesson-card" *ngIf="globalLesson===50">
+      <div class="lesson-header">
+        <div class="lesson-meta"><span class="lesson-num">51</span><span class="lesson-mod">Java 25 LTS</span></div>
+        <h2 class="lesson-title">Java 25: la nueva versión LTS</h2>
+        <p class="lesson-sub">Java 25 salió en septiembre de 2025 y es la versión de soporte extendido (LTS) que sucede a Java 21. Es la que las empresas adoptan para los próximos años, y trae estable todo lo que fue preview en 22, 23 y 24.</p>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-col">
+          <div class="compare-label bad">Hasta Java 24</div>
+          <div class="compare-code">public class Hola {{ '{' }}<br>&nbsp;&nbsp;public static void main(String[] args) {{ '{' }}<br>&nbsp;&nbsp;&nbsp;&nbsp;System.out.println("Hola");<br>&nbsp;&nbsp;{{ '}' }}<br>{{ '}' }}</div>
+        </div>
+        <div class="compare-col">
+          <div class="compare-label good">Java 25 (JEP 512)</div>
+          <div class="compare-code">void main() {{ '{' }}<br>&nbsp;&nbsp;IO.println("Hola");<br>{{ '}' }}</div>
+        </div>
+      </div>
+      <div class="theory-grid">
+        <div class="theory-card">
+          <div class="tc-icon">512</div>
+          <div class="tc-title">Archivos compactos y main de instancia</div>
+          <div class="tc-body">Un programa puede ser solo un <code>void main()</code>, sin clase ni <code>static</code>. La nueva clase <code>IO</code> lee y escribe en consola. Ideal para aprender y para scripts.</div>
+        </div>
+        <div class="theory-card">
+          <div class="tc-icon">511</div>
+          <div class="tc-title">Import de módulos</div>
+          <div class="tc-body"><code>import module java.base;</code> importa de una vez todos los paquetes que exporta el módulo: <code>List</code>, <code>Map</code>, <code>Path</code>…</div>
+        </div>
+        <div class="theory-card">
+          <div class="tc-icon">513</div>
+          <div class="tc-title">Constructores flexibles</div>
+          <div class="tc-body">Puedes validar argumentos o preparar valores <strong>antes</strong> de <code>super(...)</code>, siempre que no uses <code>this</code> todavía.</div>
+        </div>
+        <div class="theory-card">
+          <div class="tc-icon">506</div>
+          <div class="tc-title">Scoped Values</div>
+          <div class="tc-body">Comparten un dato de solo lectura con todo lo que se ejecuta dentro de un bloque. Más seguros y baratos que <code>ThreadLocal</code>, sobre todo con virtual threads.</div>
+        </div>
+        <div class="theory-card">
+          <div class="tc-icon">519</div>
+          <div class="tc-title">Compact Object Headers</div>
+          <div class="tc-body">La cabecera de cada objeto baja de 12 a 8 bytes: menos memoria en el heap. Se activa con <code>-XX:+UseCompactObjectHeaders</code>.</div>
+        </div>
+        <div class="theory-card">
+          <div class="tc-icon">514</div>
+          <div class="tc-title">Arranque más rápido (AOT)</div>
+          <div class="tc-body">Las JEP 514 y 515 simplifican crear la caché AOT y guardan perfiles de métodos: la aplicación arranca y alcanza su mejor rendimiento antes.</div>
+        </div>
+      </div>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Si tu proyecto está en Java 21, lo habitual es saltar de LTS a LTS: de 21 a 25. También llega estable la <strong>API de derivación de claves</strong> (JEP 510) para criptografía.</div>
+      <ng-container *ngTemplateOutlet="playground; context:{id:50, file:'Java25Demo.java', hint:'Cambia el valor del ScopedValue'}"></ng-container>
+    </div>
+
+    <div class="lesson-card" *ngIf="globalLesson===51">
+      <div class="lesson-header">
+        <div class="lesson-meta"><span class="lesson-num">52</span><span class="lesson-mod">Java 26–27</span></div>
+        <h2 class="lesson-title">Novedades Java 26 y 27</h2>
+        <p class="lesson-sub">Java 26 (marzo de 2026) y Java 27 (septiembre de 2026) no son LTS: tienen seis meses de soporte. Sirven para adelantar lo que llegará a la próxima LTS, prevista para Java 29.</p>
+      </div>
+      <div class="theory-grid">
+        <div class="theory-card">
+          <div class="tc-icon">26</div>
+          <div class="tc-title">Java 26 (mar 2026)</div>
+          <div class="tc-body"><strong>JEP 517</strong> HTTP/3 en el <code>HttpClient</code> estándar · <strong>JEP 500</strong> avisos al modificar campos <code>final</code> por reflexión, el primer paso para que <code>final</code> sea realmente final · <strong>JEP 516</strong> caché AOT de objetos con cualquier GC · <strong>JEP 522</strong> G1 con más rendimiento · <strong>JEP 504</strong> se elimina la API de Applets.</div>
+        </div>
+        <div class="theory-card">
+          <div class="tc-icon">27</div>
+          <div class="tc-title">Java 27 (sep 2026)</div>
+          <div class="tc-body"><strong>JEP 523</strong> G1 es el GC por defecto en todos los entornos, también en máquinas pequeñas · <strong>JEP 534</strong> Compact Object Headers activados por defecto · <strong>JEP 527</strong> intercambio de claves híbrido post-cuántico en TLS 1.3 · <strong>JEP 536</strong> ocultar datos sensibles en las grabaciones de JFR.</div>
+        </div>
+        <div class="theory-card">
+          <div class="tc-icon">β</div>
+          <div class="tc-title">Todavía en preview</div>
+          <div class="tc-body">Aún no son estables y necesitan <code>--enable-preview</code>: Lazy Constants, Structured Concurrency, tipos primitivos en patrones, codificación PEM y la Vector API (incubadora).</div>
+        </div>
+      </div>
+      <ng-container *ngTemplateOutlet="playground; context:{id:51, file:'Java2627Demo.java', hint:'Prueba HttpClient.Version.HTTP_2'}"></ng-container>
+    </div>
+
     <div class="quiz-section" id="eval-m9" *ngIf="isEval">
         <div class="quiz-title"><i class="ico ico-check" aria-hidden="true"></i> Evaluación Módulo 9 — Java Moderno</div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 1 de 20</div>
+          <div class="quiz-label">Pregunta 1 de 24</div>
           <div class="quiz-q">¿En qué versión de Java se estabilizaron los Records de forma definitiva (GA)?</div>
           <div class="quiz-options" id="em9q01">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q01',false)"><div class="quiz-letter">A</div> Java 14</div>
@@ -115,7 +194,7 @@
           <div class="quiz-feedback fail" id="em9q01-fail">✗ Records se estabilizaron en Java 16 (JEP 395). Fueron preview en Java 14 (JEP 359) y Java 15 (JEP 384).</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 2 de 20</div>
+          <div class="quiz-label">Pregunta 2 de 24</div>
           <div class="quiz-q">¿Qué genera automáticamente el compilador para un <code>record</code>?</div>
           <div class="quiz-options" id="em9q02">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q02',false)"><div class="quiz-letter">A</div> Solo el constructor canónico</div>
@@ -127,7 +206,7 @@
           <div class="quiz-feedback fail" id="em9q02-fail">✗ Un record genera: constructor canónico, accessors (getters sin prefijo), equals, hashCode y toString.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 3 de 20</div>
+          <div class="quiz-label">Pregunta 3 de 24</div>
           <div class="quiz-q">¿Pueden modificarse los campos de un <code>record</code> después de crearlo?</div>
           <div class="quiz-options" id="em9q03">
             <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q03',true)"><div class="quiz-letter">A</div> No, son implícitamente <code>final</code></div>
@@ -139,7 +218,7 @@
           <div class="quiz-feedback fail" id="em9q03-fail">✗ Los records son inmutables por diseño: todos sus componentes son <code>private final</code>. No se generan setters.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 4 de 20</div>
+          <div class="quiz-label">Pregunta 4 de 24</div>
           <div class="quiz-q">¿Puede un <code>record</code> extender otra clase con <code>extends</code>?</div>
           <div class="quiz-options" id="em9q04">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q04',false)"><div class="quiz-letter">A</div> Sí, con <code>extends</code> como cualquier clase</div>
@@ -151,7 +230,7 @@
           <div class="quiz-feedback fail" id="em9q04-fail">✗ Un record no puede extender otra clase porque ya hereda de <code>java.lang.Record</code>. Puede implementar interfaces.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 5 de 20</div>
+          <div class="quiz-label">Pregunta 5 de 24</div>
           <div class="quiz-q">¿Qué hace una <code>sealed interface</code> con la cláusula <code>permits</code>?</div>
           <div class="quiz-options" id="em9q05">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q05',false)"><div class="quiz-letter">A</div> Impide la creación de instancias de la interfaz</div>
@@ -163,7 +242,7 @@
           <div class="quiz-feedback fail" id="em9q05-fail">✗ <code>sealed ... permits A, B, C</code> limita las implementaciones a A, B y C. Cualquier otra clase genera error de compilación.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 6 de 20</div>
+          <div class="quiz-label">Pregunta 6 de 24</div>
           <div class="quiz-q">En un <code>switch</code> de pattern matching, ¿qué hace la cláusula <code>when</code>?</div>
           <div class="quiz-options" id="em9q06">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q06',false)"><div class="quiz-letter">A</div> Inicia el bloque switch</div>
@@ -175,7 +254,7 @@
           <div class="quiz-feedback fail" id="em9q06-fail">✗ <code>when</code> es un guard en pattern matching: <code>case Type t when t.condicion() -> ...</code>.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 7 de 20</div>
+          <div class="quiz-label">Pregunta 7 de 24</div>
           <div class="quiz-q">¿Qué son los Text Blocks introducidos en Java 15?</div>
           <div class="quiz-options" id="em9q07">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q07',false)"><div class="quiz-letter">A</div> Anotaciones de documentación multilínea</div>
@@ -187,7 +266,7 @@
           <div class="quiz-feedback fail" id="em9q07-fail">✗ Text Blocks (JEP 378) son literales de String multilínea con <code>"""</code>. Muy útiles para JSON, HTML o SQL embebidos.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 8 de 20</div>
+          <div class="quiz-label">Pregunta 8 de 24</div>
           <div class="quiz-q">¿Qué ventaja principal tienen los Virtual Threads sobre los hilos de plataforma?</div>
           <div class="quiz-options" id="em9q08">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q08',false)"><div class="quiz-letter">A</div> Tienen mayor prioridad de ejecución</div>
@@ -199,7 +278,7 @@
           <div class="quiz-feedback fail" id="em9q08-fail">✗ Los Virtual Threads son ligeros (administrados por la JVM), permitiendo millones de ellos frente a los miles que admite el OS.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 9 de 20</div>
+          <div class="quiz-label">Pregunta 9 de 24</div>
           <div class="quiz-q">¿Qué JEP introdujo las Sealed Classes de forma estable (GA) en Java 17?</div>
           <div class="quiz-options" id="em9q09">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q09',false)"><div class="quiz-letter">A</div> JEP 395</div>
@@ -211,7 +290,7 @@
           <div class="quiz-feedback fail" id="em9q09-fail">✗ Sealed Classes fueron GA en Java 17 con JEP 409. Preview en Java 15 (JEP 360) y 16 (JEP 397).</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 10 de 20</div>
+          <div class="quiz-label">Pregunta 10 de 24</div>
           <div class="quiz-q">¿Qué significa declarar una subclase como <code>non-sealed</code> en una jerarquía <code>sealed</code>?</div>
           <div class="quiz-options" id="em9q10">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q10',false)"><div class="quiz-letter">A</div> La clase no puede instanciarse</div>
@@ -223,7 +302,7 @@
           <div class="quiz-feedback fail" id="em9q10-fail">✗ <code>non-sealed</code> significa: esta clase es parte de la jerarquía sellada pero acepta extensión libre sin restricciones.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 11 de 20</div>
+          <div class="quiz-label">Pregunta 11 de 24</div>
           <div class="quiz-q">Dado <code>record Persona(String nombre, int edad)</code>, ¿cómo se accede al campo <code>nombre</code>?</div>
           <div class="quiz-options" id="em9q11">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><div class="quiz-letter">A</div> <code>persona.nombre</code></div>
@@ -235,7 +314,7 @@
           <div class="quiz-feedback fail" id="em9q11-fail">✗ Los accessors de records son métodos sin prefijo: <code>persona.nombre()</code>. Diferente a los JavaBeans que usan <code>getNombre()</code>.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 12 de 20</div>
+          <div class="quiz-label">Pregunta 12 de 24</div>
           <div class="quiz-q">¿Cuál es el ciclo de lanzamiento de versiones GA de Java?</div>
           <div class="quiz-options" id="em9q12">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><div class="quiz-letter">A</div> Anual</div>
@@ -247,7 +326,7 @@
           <div class="quiz-feedback fail" id="em9q12-fail">✗ Java tiene un ciclo semestral desde 2018: nueva versión en marzo y en septiembre de cada año.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 13 de 20</div>
+          <div class="quiz-label">Pregunta 13 de 24</div>
           <div class="quiz-q">¿Qué hace <code>String::formatted()</code> introducido en Java 15?</div>
           <div class="quiz-options" id="em9q13">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q13',false)"><div class="quiz-letter">A</div> Parsea el string a número formateado</div>
@@ -259,7 +338,7 @@
           <div class="quiz-feedback fail" id="em9q13-fail">✗ <code>formatted()</code> es el método de instancia de <code>String.format()</code>. Muy útil junto a text blocks.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 14 de 20</div>
+          <div class="quiz-label">Pregunta 14 de 24</div>
           <div class="quiz-q">¿Qué JEP en Java 24 elimina la necesidad de instalar JMODs para realizar linking?</div>
           <div class="quiz-options" id="em9q14">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q14',false)"><div class="quiz-letter">A</div> JEP 484</div>
@@ -271,7 +350,7 @@
           <div class="quiz-feedback fail" id="em9q14-fail">✗ JEP 493 en Java 24 permite vincular aplicaciones sin necesitar los JMODs del JDK.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 15 de 20</div>
+          <div class="quiz-label">Pregunta 15 de 24</div>
           <div class="quiz-q">¿Qué garantizan las <code>sealed classes</code> al usarse con pattern matching en <code>switch</code>?</div>
           <div class="quiz-options" id="em9q15">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q15',false)"><div class="quiz-letter">A</div> Mayor velocidad de ejecución del switch</div>
@@ -283,7 +362,7 @@
           <div class="quiz-feedback fail" id="em9q15-fail">✗ Sealed classes + pattern matching = exhaustividad garantizada en compilación. El compilador sabe todos los subtipos posibles.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 16 de 20</div>
+          <div class="quiz-label">Pregunta 16 de 24</div>
           <div class="quiz-q">¿Cuáles son las palabras clave principales de <code>module-info.java</code>?</div>
           <div class="quiz-options" id="em9q16">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q16',false)"><div class="quiz-letter">A</div> <code>import</code>, <code>export</code>, <code>use</code></div>
@@ -295,7 +374,7 @@
           <div class="quiz-feedback fail" id="em9q16-fail">✗ <code>module-info.java</code> usa: <code>requires</code> (dependencias), <code>exports pkg</code> (acceso compile-time), <code>opens pkg</code> (reflexión runtime), <code>provides Svc with Impl</code> (SPI), <code>uses Svc</code> (consumidor SPI). Estas son las palabras clave del sistema de módulos Java 9+.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 17 de 20</div>
+          <div class="quiz-label">Pregunta 17 de 24</div>
           <div class="quiz-q">¿Qué genera automáticamente el compilador para un <code>record</code> en Java 16+?</div>
           <div class="quiz-options" id="em9q17">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><div class="quiz-letter">A</div> Solo getters con prefijo <code>get</code></div>
@@ -307,7 +386,7 @@
           <div class="quiz-feedback fail" id="em9q17-fail">✗ Los records auto-generan: constructor canónico, accessors <code>campo()</code> (sin <code>get</code>), <code>equals()</code> basado en todos los campos, <code>hashCode()</code> consistente con equals, y <code>toString()</code>. Campos son <code>private final</code> implícitamente.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 18 de 20</div>
+          <div class="quiz-label">Pregunta 18 de 24</div>
           <div class="quiz-q">¿Qué es el <em>virtual thread pinning</em> y cuándo ocurría antes de Java 24?</div>
           <div class="quiz-options" id="em9q18">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q18',false)"><div class="quiz-letter">A</div> Cuando un virtual thread ejecuta operaciones de I/O asíncronas</div>
@@ -319,19 +398,19 @@
           <div class="quiz-feedback fail" id="em9q18-fail">✗ Pinning = el virtual thread queda fijado al carrier (OS thread) cuando bloquea dentro de <code>synchronized</code>. Esto anulaba el beneficio de los virtual threads. Solución antes de Java 24: usar <code>ReentrantLock</code> en lugar de <code>synchronized</code>. Java 24 lo arregló.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 19 de 20</div>
+          <div class="quiz-label">Pregunta 19 de 24</div>
           <div class="quiz-q">¿Cuál es el ciclo de releases de Java?</div>
           <div class="quiz-options" id="em9q19">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q19',false)"><div class="quiz-letter">A</div> Una versión mayor por año, LTS cada 2 años</div>
-            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q19',true)"><div class="quiz-letter">B</div> Release cada 6 meses (marzo y septiembre); LTS aproximadamente cada 3 años</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q19',true)"><div class="quiz-letter">B</div> Release cada 6 meses (marzo y septiembre); LTS cada 2 años</div>
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q19',false)"><div class="quiz-letter">C</div> Sin ciclo fijo, releases cuando hay suficientes features</div>
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q19',false)"><div class="quiz-letter">D</div> Cuatro releases por año, LTS anual</div>
           </div>
-          <div class="quiz-feedback ok" id="em9q19-ok">✓ Desde Java 9 (2017), el modelo es time-based: release cada 6 meses (marzo y septiembre). Las versiones LTS (Long-Term Support) tienen soporte extendido (~8 años con Oracle): Java 11, 17, 21 y próximamente 25. Las versiones no-LTS solo tienen 6 meses de soporte.</div>
-          <div class="quiz-feedback fail" id="em9q19-fail">✗ Ciclo de Java: release cada 6 meses (marzo + septiembre). LTS cada ~3 releases (aprox. 3 años entre LTS): Java 11, 17, 21, (25). Versiones no-LTS tienen soporte de solo 6 meses — en producción usa siempre LTS.</div>
+          <div class="quiz-feedback ok" id="em9q19-ok">✓ Desde Java 9 (2017), el modelo es time-based: release cada 6 meses (marzo y septiembre). Las versiones LTS (Long-Term Support) tienen soporte extendido (~8 años con Oracle): Java 11, 17, 21 y 25. Desde Java 17 hay una LTS cada 2 años. Las versiones no-LTS solo tienen 6 meses de soporte.</div>
+          <div class="quiz-feedback fail" id="em9q19-fail">✗ Ciclo de Java: release cada 6 meses (marzo + septiembre). Desde Java 17, una LTS cada 2 años (cada 4 versiones): 17, 21 y 25. Versiones no-LTS tienen soporte de solo 6 meses — en producción usa siempre LTS.</div>
         </div>
         <div class="quiz-box">
-          <div class="quiz-label">Pregunta 20 de 20</div>
+          <div class="quiz-label">Pregunta 20 de 24</div>
           <div class="quiz-q">¿Qué característica del Pattern Matching en <code>switch</code> (Java 21 GA) permite manejar jerarquías <code>sealed</code> sin <code>default</code>?</div>
           <div class="quiz-options" id="em9q20">
             <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q20',false)"><div class="quiz-letter">A</div> El compilador agrega un <code>default</code> invisible automáticamente</div>
@@ -341,6 +420,54 @@
           </div>
           <div class="quiz-feedback ok" id="em9q20-ok">✓ La combinación <code>sealed</code> + pattern matching en <code>switch</code> permite <strong>exhaustividad verificada en compilación</strong>. Si la clase <code>sealed</code> tiene <code>permits A, B, C</code> y el switch cubre los tres, no necesitas <code>default</code>. Si añades <code>D</code> a <code>permits</code>, el switch falla en compilación hasta que lo cubras — protección total contra casos olvidados.</div>
           <div class="quiz-feedback fail" id="em9q20-fail">✗ El compilador puede verificar exhaustividad cuando el tipo es <code>sealed</code>: conoce todos los subtipos posibles. Si el switch cubre todos los <code>permits</code>, no requiere <code>default</code>. Es una de las principales ventajas de combinar sealed classes con pattern matching.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 21 de 24</div>
+          <div class="quiz-q">¿Cuál es la versión LTS de Java más reciente a finales de 2026?</div>
+          <div class="quiz-options" id="em9q21">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q21',false)"><div class="quiz-letter">A</div> Java 21</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q21',false)"><div class="quiz-letter">B</div> Java 24</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q21',true)"><div class="quiz-letter">C</div> Java 25</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q21',false)"><div class="quiz-letter">D</div> Java 27</div>
+          </div>
+          <div class="quiz-feedback ok" id="em9q21-ok">✓ Java 25 (septiembre de 2025) es la LTS vigente. Java 26 y 27 son versiones de seis meses.</div>
+          <div class="quiz-feedback fail" id="em9q21-fail">✗ La LTS más reciente es Java 25. Java 27 es la última versión publicada, pero no es LTS.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 22 de 24</div>
+          <div class="quiz-q">¿Qué permite la JEP 512 (Java 25)?</div>
+          <div class="quiz-options" id="em9q22">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q22',false)"><div class="quiz-letter">A</div> Compilar Java a código nativo sin GraalVM</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q22',true)"><div class="quiz-letter">B</div> Escribir un programa con solo <code>void main()</code>, sin declarar la clase, y usar <code>IO.println</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q22',false)"><div class="quiz-letter">C</div> Ejecutar Java en el navegador</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q22',false)"><div class="quiz-letter">D</div> Omitir los tipos en los parámetros de los métodos</div>
+          </div>
+          <div class="quiz-feedback ok" id="em9q22-ok">✓ Con los archivos compactos y el main de instancia, <code>void main() {{ '{' }} IO.println("Hola"); {{ '}' }}</code> es un programa válido.</div>
+          <div class="quiz-feedback fail" id="em9q22-fail">✗ La JEP 512 permite archivos compactos: un <code>void main()</code> sin clase ni <code>static</code>, con la clase <code>IO</code> para la consola.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 23 de 24</div>
+          <div class="quiz-q">¿Qué cambia con los constructores flexibles (JEP 513)?</div>
+          <div class="quiz-options" id="em9q23">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q23',false)"><div class="quiz-letter">A</div> Los constructores pueden devolver un valor</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q23',false)"><div class="quiz-letter">B</div> Ya no hace falta llamar a <code>super(...)</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q23',true)"><div class="quiz-letter">C</div> Se puede ejecutar código, como validaciones, antes de <code>super(...)</code> siempre que no use <code>this</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q23',false)"><div class="quiz-letter">D</div> Un constructor puede llamar a dos constructores padre</div>
+          </div>
+          <div class="quiz-feedback ok" id="em9q23-ok">✓ Ahora puedes validar argumentos antes de <code>super(...)</code>. Lo que no puedes es usar <code>this</code> antes de esa llamada.</div>
+          <div class="quiz-feedback fail" id="em9q23-fail">✗ La JEP 513 permite instrucciones antes de <code>super(...)</code>, por ejemplo para validar, mientras no se use <code>this</code>.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 24 de 24</div>
+          <div class="quiz-q">¿Qué hace la JEP 523 de Java 27?</div>
+          <div class="quiz-options" id="em9q24">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q24',false)"><div class="quiz-letter">A</div> Elimina el recolector ZGC</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q24',true)"><div class="quiz-letter">B</div> Hace que G1 sea el recolector por defecto en todos los entornos</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q24',false)"><div class="quiz-letter">C</div> Activa Shenandoah por defecto</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q24',false)"><div class="quiz-letter">D</div> Obliga a elegir el GC manualmente</div>
+          </div>
+          <div class="quiz-feedback ok" id="em9q24-ok">✓ Antes, en máquinas pequeñas (pocos núcleos o poca memoria) la JVM elegía Serial GC. Desde Java 27, G1 es el predeterminado siempre.</div>
+          <div class="quiz-feedback fail" id="em9q24-fail">✗ La JEP 523 hace de G1 el GC por defecto en todos los entornos: antes, en equipos pequeños se elegía Serial.</div>
         </div>
       </div>
 

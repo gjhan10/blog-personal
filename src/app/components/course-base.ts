@@ -5,7 +5,7 @@ import { combineLatest } from 'rxjs';
 import { CourseProgress, loadProgress, saveProgress, QuizScore } from '../core/course-progress';
 import { Seo } from '../core/seo.service';
 import { SITE } from '../core/site.config';
-import { Course, CourseModule, courseRoute, findLesson, isEvalTitle, LessonRef, lessonPath } from '../data/courses.data';
+import { Course, CourseModule, courseRoute, findLesson, isEvalTitle, LessonRef, lessonPath, moduleSlug } from '../data/courses.data';
 
 export type { CourseModule } from '../data/courses.data';
 
@@ -213,6 +213,11 @@ export abstract class CourseBase implements OnInit {
       const ref = findLesson(this.data, params.get('modulo') ?? '', params.get('leccion') ?? '');
       if (!ref) {
         this.router.navigateByUrl(this.route, { replaceUrl: true });
+        return;
+      }
+      // Si llegó por el nombre antiguo del módulo, se cambia a la URL actual.
+      if (params.get('modulo') !== moduleSlug(this.data.modules[ref.m])) {
+        this.goToLesson(ref.m, ref.l, true);
         return;
       }
       this.openLesson(ref);

@@ -54,7 +54,11 @@
       <button class="btn-reset" (click)="resetCode('c'+id,'h'+id,'g'+id,id)">↺ Reiniciar</button>
       <span class="play-hint">{{ hint }}</span>
     </div>
-    <p class="play-note">El ejemplo original muestra la salida obtenida con OpenJDK 21. Si cambias el código, se compila y ejecuta en Wandbox, un compilador público en línea.</p>
+    @if (needsNewerJdk(id)) {
+      <p class="play-note">El ejemplo original muestra la salida obtenida con OpenJDK 26. El compilador en línea llega hasta Java 22, así que para probar cambios ejecútalo en tu equipo con JDK 25 o superior.</p>
+    } @else {
+      <p class="play-note">El ejemplo original muestra la salida obtenida con OpenJDK 21. Si cambias el código, se compila y ejecuta en Wandbox, un compilador público en línea.</p>
+    }
     <div class="play-output" [id]="'o'+id" aria-live="polite">
       <div class="out-header"><div class="out-dot" [id]="'o'+id+'d'"></div><span [id]="'o'+id+'l'">Salida</span></div>
       <div class="out-text ok" [id]="'o'+id+'t'"></div>
