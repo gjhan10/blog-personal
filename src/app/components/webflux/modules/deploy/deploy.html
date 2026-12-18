@@ -108,7 +108,7 @@
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
         <div class="tc-title">Kubernetes probes</div>
-        <div class="tc-body">Spring Actuator con WebFlux expone endpoints reactivos. <code>/actuator/health/liveness</code> — el pod puede recibir tráfico. <code>/actuator/health/readiness</code> — la app está lista. Configura en K8s livenessProbe y readinessProbe.</div>
+        <div class="tc-body">Spring Actuator con WebFlux expone endpoints reactivos. <code>/actuator/health/liveness</code> — el proceso está vivo (si falla, K8s reinicia el pod). <code>/actuator/health/readiness</code> — la app puede recibir tráfico (si falla, se retira del balanceo). Configura en K8s livenessProbe y readinessProbe.</div>
       </div>
       <div class="theory-card">
         <div class="tc-icon"><i class="ico ico-chart" aria-hidden="true"></i></div>

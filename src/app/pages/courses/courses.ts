@@ -47,7 +47,7 @@ export class Courses {
 
   protected readonly howTo: FlowStep[] = [
     { name: 'Elige una ruta', body: 'Cada ficha indica el nivel y lo que conviene saber antes.' },
-    { name: 'Lee las lecciones', body: 'Cada lección trae ejemplos de código. En la ruta de Java puedes editarlos y ejecutarlos con el botón «Ejecutar».' },
+    { name: 'Lee las lecciones', body: 'Cada lección trae ejemplos de código.' },
     { name: 'Haz la evaluación', body: 'Al final de cada módulo hay preguntas con la respuesta explicada y tu resultado.' },
   ];
 

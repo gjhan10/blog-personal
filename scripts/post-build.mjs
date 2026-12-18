@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 // Node 24 ejecuta TypeScript borrando los tipos: se reutilizan los datos de las notas sin duplicarlos.
 import { NOTES } from '../src/app/data/notes.data.ts';
@@ -20,7 +20,8 @@ const routes = [];
   for (const name of readdirSync(d)) {
     const p = join(d, name);
     if (statSync(p).isDirectory()) walk(p);
-    else if (name === 'index.html') routes.push(relative(dir, d).split(sep).join('/'));
+    // Las rutas que solo redirigen (p. ej. /aprendizaje) no van al sitemap.
+    else if (name === 'index.html' && !readFileSync(p, 'utf8').includes('http-equiv="refresh"')) routes.push(relative(dir, d).split(sep).join('/'));
   }
 })(dir);
 routes.sort();

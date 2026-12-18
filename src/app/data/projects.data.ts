@@ -71,10 +71,10 @@ export const PROJECTS: Project[] = [
     kind: 'Personal',
     status: 'Publicado',
     year: '2026',
-    summary: 'Sitio estático en Angular 20 con prerender, notas técnicas y despliegue gratuito en GitHub Pages.',
+    summary: 'Sitio estático en Angular 21 con prerender, notas técnicas y despliegue gratuito en GitHub Pages.',
     media: 'assets/projects/portfolio-inicio.webp',
     mediaAlt: 'Página de inicio de este portfolio',
-    stack: ['Angular 20', 'TypeScript', 'SCSS', 'Prerender estático', 'GitHub Actions'],
+    stack: ['Angular 21', 'TypeScript', 'SCSS', 'Prerender estático', 'GitHub Actions'],
     problem: 'Quería un lugar propio que cuente con honestidad qué sé, qué construyo y qué estoy aprendiendo, sin pagar infraestructura.',
     solution:
       'Un sitio 100 % estático: rutas prerenderizadas, contenido versionado en el repositorio y un despliegue automático a GitHub Pages.',

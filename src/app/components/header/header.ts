@@ -18,7 +18,6 @@ export class Header {
   protected readonly links = [
     { path: '/java-backend', label: 'Cursos' },
     { path: '/proyectos', label: 'Proyectos' },
-    { path: '/aprendizaje', label: 'Aprendizaje' },
     { path: '/notas', label: 'Notas' },
     { path: '/sobre-mi', label: 'Sobre mí' },
     { path: '/contacto', label: 'Contacto' },

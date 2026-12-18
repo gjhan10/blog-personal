@@ -10,7 +10,8 @@ export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home').then((m) => m.Home), title: 'Jhan Gutierrez' },
   { path: 'proyectos', loadComponent: () => import('./pages/projects/projects').then((m) => m.Projects) },
   { path: 'proyectos/:slug', loadComponent: () => import('./pages/project-detail/project-detail').then((m) => m.ProjectDetail) },
-  { path: 'aprendizaje', loadComponent: () => import('./pages/learning/learning').then((m) => m.Learning) },
+  // Aprendizaje repetía Cursos y Proyectos: la URL antigua lleva a los cursos.
+  { path: 'aprendizaje', redirectTo: 'java-backend' },
   { path: 'notas', loadComponent: () => import('./pages/notes/notes').then((m) => m.Notes) },
   { path: 'notas/:slug', loadComponent: () => import('./pages/note-detail/note-detail').then((m) => m.NoteDetail) },
   { path: 'sobre-mi', loadComponent: () => import('./pages/about/about').then((m) => m.About) },
