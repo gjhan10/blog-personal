@@ -1,9 +1,14 @@
 ﻿import { Component, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { CourseBase } from '../course-base';
 import { course } from '../../data/courses.data';
 import { CourseLayout } from '../course-layout/course-layout';
 import { runJava, RunResult } from '../../core/java-runner';
 import { PLAYGROUND_OUTPUTS } from './playground-outputs';
+import { EXERCISES, LESSON_EXERCISES, matchesExpected } from './exercises';
+
+/** Un editor se identifica por el índice de su lección (ejemplos) o por el id de un ejercicio. */
+type EditorId = number | string;
 
 /** Ejemplos que necesitan un JDK más nuevo que el del compilador en línea (Novedades 22–24, Java 25, Java 26 y 27). */
 const NEWER_JDK_EXAMPLES = new Set([50, 51, 52]);
@@ -16,11 +21,12 @@ import { ModuleM6Component } from './modules/genericosLamdas/genericos';
 import { ModuleM7Component } from './modules/archivos/archivos';
 import { ModuleM8Component } from './modules/concurrencia/concurrencia';
 import { ModuleM9Component } from './modules/module-m9';
+import { ModuleM10Component } from './modules/herramientas/herramientas';
 
 @Component({
   selector: 'curso-java',
   standalone: true,
-  imports: [CourseLayout, ModuleM1Component, ModuleM2Component, ModuleM3Component, ModuleM4Component, ModuleM5Component, ModuleM6Component, ModuleM7Component, ModuleM8Component, ModuleM9Component],
+  imports: [CourseLayout, NgTemplateOutlet, ModuleM1Component, ModuleM2Component, ModuleM3Component, ModuleM4Component, ModuleM5Component, ModuleM6Component, ModuleM7Component, ModuleM8Component, ModuleM9Component, ModuleM10Component],
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./curso-java.scss'],
   templateUrl: './curso-java.html'
@@ -29,6 +35,9 @@ export class CursoJava extends CourseBase {
   readonly data = course('curso-java');
 
   @ViewChild('playgroundTpl', { static: true }) playgroundTpl!: TemplateRef<unknown>;
+  @ViewChild('exerciseTpl', { static: true }) exerciseTpl!: TemplateRef<unknown>;
+
+  readonly exercises = EXERCISES;
 
   private readonly OOP_PILLARS: Record<string, string> = {
     'Abstracción':      '1. Abstracción',
@@ -50,7 +59,9 @@ export class CursoJava extends CourseBase {
     if (typeof window === 'undefined') return;
     const gl = this.globalLesson;
     setTimeout(() => {
-      if (gl >= 0) this.setupEditor('c' + gl, 'h' + gl, 'g' + gl, gl);
+      if (gl < 0) return;
+      this.setupEditor(gl);
+      for (const id of LESSON_EXERCISES[gl] ?? []) this.setupEditor(id);
     });
   }
 
@@ -147,6 +158,12 @@ export class CursoJava extends CourseBase {
  "import java.util.List;\nimport java.util.stream.Gatherers;\n\npublic class Java2224Demo {\n  record Pedido(String id, double total) {}\n\n  public static void main(String[] args) {\n    var pedidos = List.of(new Pedido(\"A1\", 120.5), new Pedido(\"B2\", 80.0), new Pedido(\"C3\", 45.9));\n\n    // Java 22 (JEP 456): _ para lo que no vas a usar\n    int cantidad = 0;\n    for (Pedido _ : pedidos) cantidad++;\n    System.out.println(\"Pedidos: \" + cantidad);\n\n    for (Object o : pedidos) {\n      if (o instanceof Pedido(_, double total) && total > 100) {\n        System.out.println(\"Pedido grande: \" + total);\n      }\n    }\n\n    // Java 24 (JEP 485): Stream Gatherers, operaciones intermedias a medida\n    var lotes = List.of(1, 2, 3, 4, 5, 6, 7).stream()\n        .gather(Gatherers.windowFixed(3))\n        .toList();\n    System.out.println(\"Lotes de 3: \" + lotes);\n  }\n}",
  "import module java.base;\n\npublic class Java25Demo {\n  // JEP 506: Scoped Values, una alternativa más segura a ThreadLocal\n  static final ScopedValue<String> USUARIO = ScopedValue.newInstance();\n\n  static class Cuenta {\n    final String titular;\n    Cuenta(String titular) { this.titular = titular; }\n  }\n\n  static class CuentaAhorro extends Cuenta {\n    CuentaAhorro(String titular) {\n      // JEP 513: validar antes de llamar a super(...)\n      if (titular.isBlank()) throw new IllegalArgumentException(\"Titular vacío\");\n      super(titular);\n    }\n  }\n\n  static void procesar() {\n    IO.println(\"Procesando para: \" + USUARIO.get());\n  }\n\n  public static void main(String[] args) {\n    // JEP 512: la clase IO para leer y escribir en consola\n    IO.println(\"Cuenta de \" + new CuentaAhorro(\"Ana\").titular);\n\n    ScopedValue.where(USUARIO, \"ana@ejemplo.com\").run(Java25Demo::procesar);\n\n    // JEP 511: Map viene de \"import module java.base\", sin import java.util\n    var saldos = Map.of(\"Ana\", 1200, \"Luis\", 800);\n    IO.println(\"Total: \" + saldos.values().stream().mapToInt(Integer::intValue).sum());\n\n    try {\n      new CuentaAhorro(\" \");\n    } catch (IllegalArgumentException e) {\n      IO.println(\"Error: \" + e.getMessage());\n    }\n  }\n}",
  "import java.lang.management.ManagementFactory;\nimport java.net.http.HttpClient;\n\npublic class Java2627Demo {\n  public static void main(String[] args) {\n    // Java 26 (JEP 517): HTTP/3 en el cliente HTTP estándar\n    HttpClient client = HttpClient.newBuilder()\n        .version(HttpClient.Version.HTTP_3)\n        .build();\n    System.out.println(\"Versión HTTP preferida: \" + client.version());\n\n    // Java 27 (JEP 523): G1 es el recolector por defecto en todos los entornos\n    for (var gc : ManagementFactory.getGarbageCollectorMXBeans()) {\n      System.out.println(\"GC: \" + gc.getName());\n    }\n  }\n}",
+ "public class StringsDemo {\n  public static void main(String[] args) {\n    String a = \"hola\";\n    String b = \"hola\";\n    String c = new String(\"hola\");\n    System.out.println(\"a == b      : \" + (a == b));\n    System.out.println(\"a == c      : \" + (a == c));\n    System.out.println(\"a.equals(c) : \" + a.equals(c));\n\n    String texto = \"  Java es genial  \";\n    System.out.println(\"[\" + texto.strip() + \"]\");\n    System.out.println(\"¿En blanco? \" + \"   \".isBlank());\n    System.out.println(\"=\".repeat(12));\n    System.out.println(\"Líneas: \" + \"uno\\ndos\\ntres\".lines().count());\n\n    StringBuilder sb = new StringBuilder();\n    for (int i = 1; i <= 5; i++) {\n      sb.append(i);\n      if (i < 5) sb.append(\", \");\n    }\n    System.out.println(\"Builder: \" + sb);\n    System.out.println(\"Al revés: \" + new StringBuilder(\"Java\").reverse());\n    System.out.println(String.join(\" | \", \"Ana\", \"Luis\", \"Eva\"));\n    System.out.println(\"%s tiene %d años\".formatted(\"Ana\", 28));\n  }\n}",
+ "import java.util.*;\n\npublic class OrdenDemo {\n  static class Producto {\n    final String codigo;\n    final String nombre;\n    Producto(String codigo, String nombre) { this.codigo = codigo; this.nombre = nombre; }\n\n    @Override\n    public boolean equals(Object o) {\n      if (this == o) return true;\n      if (!(o instanceof Producto p)) return false;\n      return codigo.equals(p.codigo);\n    }\n\n    @Override\n    public int hashCode() { return Objects.hash(codigo); }\n  }\n\n  record Alumno(String nombre, int nota) implements Comparable<Alumno> {\n    public int compareTo(Alumno otro) { return nombre.compareTo(otro.nombre); }\n  }\n\n  public static void main(String[] args) {\n    var p1 = new Producto(\"A-1\", \"Teclado\");\n    var p2 = new Producto(\"A-1\", \"Teclado USB\");\n    Set<Producto> set = new HashSet<>();\n    set.add(p1);\n    set.add(p2);\n    System.out.println(\"p1.equals(p2): \" + p1.equals(p2));\n    System.out.println(\"En el Set:     \" + set.size());\n\n    var r1 = new Alumno(\"Ana\", 18);\n    var r2 = new Alumno(\"Ana\", 18);\n    System.out.println(\"Records iguales: \" + r1.equals(r2) + \", mismo hash: \" + (r1.hashCode() == r2.hashCode()));\n\n    List<Alumno> alumnos = new ArrayList<>(List.of(\n        new Alumno(\"Luis\", 15), new Alumno(\"Ana\", 18),\n        new Alumno(\"Eva\", 15), new Alumno(\"Carla\", 18)));\n\n    Collections.sort(alumnos);  // orden natural: compareTo (por nombre)\n    System.out.println(\"Por nombre: \" + alumnos.stream().map(Alumno::nombre).toList());\n\n    alumnos.sort(Comparator.comparingInt(Alumno::nota).reversed()\n        .thenComparing(Alumno::nombre));\n    for (Alumno al : alumnos) System.out.println(\"  \" + al.nota() + \" \" + al.nombre());\n  }\n}",
+ "import java.time.*;\nimport java.time.format.DateTimeFormatter;\nimport java.time.temporal.ChronoUnit;\nimport java.util.Locale;\n\npublic class FechasDemo {\n  public static void main(String[] args) {\n    LocalDate inicio = LocalDate.of(2026, 3, 15);\n    LocalDate fin = inicio.plusMonths(2).plusDays(10);\n    System.out.println(\"Inicio: \" + inicio + \"   Fin: \" + fin);\n    System.out.println(\"Día de la semana: \" + inicio.getDayOfWeek());\n\n    Period p = Period.between(inicio, fin);\n    System.out.println(\"Periodo: \" + p.getMonths() + \" meses y \" + p.getDays() + \" días\");\n    System.out.println(\"Días totales: \" + ChronoUnit.DAYS.between(inicio, fin));\n\n    LocalDateTime reunion = LocalDateTime.of(2026, 12, 18, 9, 30);\n    Duration duracion = Duration.ofMinutes(95);\n    System.out.println(\"Termina a las \" + reunion.plus(duracion).toLocalTime());\n\n    var fmt = DateTimeFormatter.ofPattern(\"dd/MM/yyyy HH:mm\");\n    ZonedDateTime lima = reunion.atZone(ZoneId.of(\"America/Lima\"));\n    ZonedDateTime madrid = lima.withZoneSameInstant(ZoneId.of(\"Europe/Madrid\"));\n    System.out.println(\"Lima:   \" + lima.format(fmt));\n    System.out.println(\"Madrid: \" + madrid.format(fmt));\n    System.out.println(\"Instant (UTC): \" + lima.toInstant());\n\n    var largo = DateTimeFormatter.ofPattern(\"EEEE d 'de' MMMM 'de' yyyy\", Locale.forLanguageTag(\"es\"));\n    System.out.println(inicio.format(largo));\n  }\n}",
+  '',
+  '',
+  '',
   ];
 
   needsNewerJdk(id: number): boolean {
@@ -237,11 +254,17 @@ export class CursoJava extends CourseBase {
     ta.style.height = ta.scrollHeight + 'px';
   }
 
-  setupEditor(codeId: string, highlightId: string, gutterId: string, defaultIdx: number) {
+  /** Código inicial de un editor: el ejemplo de la lección (id numérico) o el punto de partida de un ejercicio. */
+  private sourceFor(id: EditorId): string {
+    return typeof id === 'number' ? this.DEFAULTS[id] ?? '' : EXERCISES[id]?.starter ?? '';
+  }
+
+  /** Prepara el editor cuyos elementos tienen los ids c{id}, h{id} y g{id}. */
+  setupEditor(id: EditorId) {
+    const codeId = 'c' + id, highlightId = 'h' + id, gutterId = 'g' + id;
     const ta = document.getElementById(codeId) as HTMLTextAreaElement;
     if (!ta) return;
-    const raw = this.DEFAULTS[defaultIdx] ?? '';
-    ta.value = raw;
+    ta.value = this.sourceFor(id);
     const sync = () => this.syncEditor(codeId, highlightId, gutterId);
     ta.addEventListener('input', sync);
     ta.addEventListener('scroll', () => {
@@ -260,29 +283,30 @@ export class CursoJava extends CourseBase {
     sync();
   }
 
-  resetCode(codeId: string, highlightId: string, gutterId: string, idx: number) {
-    const ta = document.getElementById(codeId) as HTMLTextAreaElement;
+  resetCode(id: EditorId) {
+    const ta = document.getElementById('c' + id) as HTMLTextAreaElement;
     if (!ta) return;
-    const raw = this.DEFAULTS[idx] ?? '';
-    ta.value = raw;
-    this.syncEditor(codeId, highlightId, gutterId);
-    const num = codeId.replace('c', '');
-    const out = document.getElementById('o' + num);
-    if (out) out.classList.remove('visible');
+    ta.value = this.sourceFor(id);
+    this.syncEditor('c' + id, 'h' + id, 'g' + id);
+    document.getElementById('o' + id)?.classList.remove('visible');
+    this.showVerdict(id, null);
   }
 
-  async runCode(codeId: string, outId: string, event: Event): Promise<void> {
-    const id = Number(codeId.slice(1));
-    const textarea = document.getElementById(codeId) as HTMLTextAreaElement | null;
+  async runCode(id: EditorId, event: Event): Promise<void> {
+    const outId = 'o' + id;
+    const textarea = document.getElementById('c' + id) as HTMLTextAreaElement | null;
     const button = event.currentTarget as HTMLButtonElement;
     if (!textarea) return;
+    const exercise = typeof id === 'string' ? EXERCISES[id] : undefined;
     const file = textarea.closest('.playground')?.querySelector('.play-filename')?.textContent?.trim() || 'Main.java';
     const normalize = (s: string) => s.replace(/\r/g, '').trimEnd();
-    const untouched = normalize(textarea.value) === normalize(this.DEFAULTS[id] ?? '') && PLAYGROUND_OUTPUTS[id] !== undefined;
+    // Los ejemplos sin modificar muestran la salida grabada; los ejercicios siempre se ejecutan.
+    const recorded = typeof id === 'number' ? PLAYGROUND_OUTPUTS[id] : undefined;
+    const untouched = recorded !== undefined && normalize(textarea.value) === normalize(this.sourceFor(id));
 
     // El compilador en línea llega hasta Java 22: los ejemplos de Java 24 en adelante muestran la salida real
     // grabada con OpenJDK 26, pero si se modifican no se pueden ejecutar aquí.
-    if (!untouched && NEWER_JDK_EXAMPLES.has(id)) {
+    if (!untouched && typeof id === 'number' && NEWER_JDK_EXAMPLES.has(id)) {
       this.showOutput(outId, 'unsupported', 'Este ejemplo usa novedades de Java 24 o posterior y el compilador en línea solo llega a Java 22. Para probar tus cambios, copia el código y ejecútalo con JDK 25 o superior: java ' + file);
       return;
     }
@@ -292,13 +316,27 @@ export class CursoJava extends CourseBase {
     const label = button.querySelector('.run-label');
     if (label) label.textContent = untouched ? 'Ejecutar' : 'Ejecutando…';
     if (!untouched) this.showOutput(outId, 'running', 'Compilando y ejecutando en OpenJDK 21…');
+    if (exercise) this.showVerdict(id, null);
 
-    const result: RunResult = untouched ? { kind: 'ok', output: PLAYGROUND_OUTPUTS[id] } : await runJava(file, textarea.value);
+    const result: RunResult = untouched ? { kind: 'ok', output: recorded ?? '' } : await runJava(file, textarea.value);
 
     button.disabled = false;
     button.removeAttribute('aria-busy');
     if (label) label.textContent = 'Ejecutar';
     this.showOutput(outId, result.kind, result.output || '(el programa no imprimió nada)');
+    // Solo se califica si el programa llegó a ejecutarse: un fallo del servicio no cuenta como respuesta.
+    if (exercise && result.kind !== 'busy' && result.kind !== 'offline') {
+      this.showVerdict(id, result.kind === 'ok' && matchesExpected(result.output, exercise.expected));
+    }
+  }
+
+  /** Muestra (true/false) u oculta (null) el resultado de comparar la salida de un ejercicio con la esperada. */
+  private showVerdict(id: EditorId, passed: boolean | null): void {
+    const box = document.getElementById('v' + id);
+    if (!box) return;
+    box.hidden = passed === null;
+    box.className = 'ex-verdict' + (passed ? ' ok' : ' fail');
+    box.textContent = passed ? '✓ ¡Correcto! La salida coincide con la esperada.' : '✗ Aún no: compara tu salida con la esperada.';
   }
 
   private showOutput(outId: string, kind: RunResult['kind'] | 'running', text: string): void {

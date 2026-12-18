@@ -9,6 +9,8 @@ export interface CourseModule {
   lessons: string[];
   /** Slugs anteriores del módulo, para que los enlaces viejos sigan llevando a la lección. */
   formerSlugs?: string[];
+  /** Slugs anteriores de lecciones renombradas → título actual. */
+  formerLessonSlugs?: Record<string, string>;
 }
 
 export interface Course {
@@ -34,12 +36,12 @@ export const COURSES: Course[] = [
     id: 'curso-java',
     badge: 'JAVA',
     title: 'Java: de cero a experto',
-    desc: 'Fundamentos, OOP, colecciones, lambdas, concurrencia y novedades hasta Java 27.',
-    intro: 'Java desde los fundamentos hasta las novedades de Java 27: OOP, colecciones, lambdas, concurrencia y Java moderno, con un editor para ejecutar los ejemplos.',
-    completeText: 'Recorriste Java desde «Hola, mundo» hasta las novedades de Java 27: fundamentos, OOP, colecciones, lambdas, concurrencia y Java moderno.',
+    desc: 'Fundamentos, OOP, colecciones, lambdas, concurrencia, novedades hasta Java 27, pruebas y herramientas de build.',
+    intro: 'Java desde los fundamentos hasta las novedades de Java 27: OOP, colecciones, lambdas, concurrencia, Java moderno, Maven, Gradle y pruebas con JUnit, con un editor para ejecutar los ejemplos y ejercicios que se corrigen solos.',
+    completeText: 'Recorriste Java desde «Hola, mundo» hasta las novedades de Java 27: fundamentos, OOP, colecciones, lambdas, concurrencia, Java moderno, herramientas de build y pruebas.',
     level: 'Fundamentos → Avanzado',
     requires: 'Ninguno: empieza desde cero.',
-    tags: ['JDK', 'OOP', 'Stream API', 'Concurrencia', 'Java 25 LTS'],
+    tags: ['JDK', 'OOP', 'Stream API', 'Concurrencia', 'JUnit 5', 'Java 25 LTS'],
     modules: [
       {
         badge: 'M1', title: 'Fundamentos', offset: 0,
@@ -84,7 +86,13 @@ export const COURSES: Course[] = [
       {
         badge: 'M9', title: 'Java moderno', offset: 44, formerSlugs: ['java-9-24'],
         desc: 'De Java 8 a 17, Records, Sealed Classes, Pattern Matching, Virtual Threads y las novedades de Java 22 a 27.',
-        lessons: ['De Java 8 a 17', 'Records (Java 16)', 'Sealed Classes (Java 17)', 'Pattern Matching (Java 21)', 'Virtual Threads (Java 21)', 'Text Blocks & Templates', 'Novedades Java 22–24', 'Java 25 (LTS)', 'Java 26 y 27', 'Evaluación'],
+        lessons: ['De Java 8 a 17', 'Records (Java 16)', 'Sealed Classes (Java 17)', 'Pattern Matching (Java 21)', 'Virtual Threads (Java 21)', 'Text Blocks y formatted()', 'Novedades Java 22–24', 'Java 25 (LTS)', 'Java 26 y 27', 'Evaluación'],
+        formerLessonSlugs: { 'text-blocks-templates': 'Text Blocks y formatted()' },
+      },
+      {
+        badge: 'M10', title: 'Herramientas y buenas prácticas', offset: 53,
+        desc: 'Strings, equals y hashCode, ordenación, fechas con java.time, Maven y Gradle, pruebas con JUnit 5 y Mockito, y ejercicios corregidos automáticamente.',
+        lessons: ['Strings y StringBuilder', 'equals, hashCode y Comparable', 'Fechas con java.time', 'Maven y Gradle', 'Pruebas con JUnit 5 y Mockito', 'Práctica: ejercicios', 'Evaluación'],
       },
     ],
   },
@@ -92,17 +100,18 @@ export const COURSES: Course[] = [
     id: 'springboot',
     badge: 'SB',
     title: 'Spring Boot: principiante a avanzado',
-    desc: 'IoC, Spring MVC REST, Spring Data JPA, Spring Security, Testing y despliegue con Docker.',
-    intro: 'Spring Boot desde el primer proyecto hasta el despliegue con Docker: IoC, APIs REST, JPA, seguridad, testing y observabilidad.',
+    desc: 'IoC, Spring MVC REST, Spring Data JPA, Spring Security, testing, despliegue con Docker y lo nuevo de Spring Boot 4.',
+    intro: 'Spring Boot desde el primer proyecto hasta el despliegue con Docker: IoC, APIs REST, JPA, seguridad, testing, observabilidad y las novedades de Spring Boot 4.',
     completeText: 'Recorriste Spring Boot desde el primer proyecto hasta el despliegue con Docker y CI/CD.',
     level: 'Principiante → Avanzado',
     requires: 'Java con OOP, colecciones y lambdas (la ruta de Java).',
-    tags: ['IoC/DI', 'REST', 'JPA', 'JWT', 'Docker'],
+    tags: ['Spring Boot 4', 'IoC/DI', 'REST', 'JPA', 'JWT', 'Docker'],
     modules: [
       {
         badge: 'M1', title: 'Introducción & Setup', offset: 0,
-        desc: 'Spring Initializr, starters, autoconfiguration y tu primera API REST.',
-        lessons: ['¿Qué es Spring Boot?', 'Spring Initializr', 'Starters & Autoconfiguration', 'application.properties', '@SpringBootApplication', 'Primera API REST', 'Evaluación'],
+        desc: 'Spring Initializr, starters, autoconfiguración y tu primera API REST.',
+        lessons: ['¿Qué es Spring Boot?', 'Spring Initializr', 'Starters y autoconfiguración', 'application.properties', '@SpringBootApplication', 'Primera API REST', 'Evaluación'],
+        formerLessonSlugs: { 'starters-autoconfiguration': 'Starters y autoconfiguración' },
       },
       {
         badge: 'M2', title: 'IoC & Dependency Injection', offset: 6,
@@ -117,7 +126,8 @@ export const COURSES: Course[] = [
       {
         badge: 'M4', title: 'Spring Data JPA', offset: 19,
         desc: 'Entities, repositorios, JPQL, relaciones, paginación y transacciones.',
-        lessons: ['JPA & Hibernate', '@Entity & @Table', 'CrudRepository & JpaRepository', 'JPQL & @Query', 'Relaciones @OneToMany & @ManyToMany', 'Pagination & Sorting', '@Transactional', 'Evaluación'],
+        lessons: ['JPA & Hibernate', '@Entity & @Table', 'CrudRepository & JpaRepository', 'JPQL & @Query', 'Relaciones @OneToMany & @ManyToMany', 'Paginación y ordenación', '@Transactional', 'Evaluación'],
+        formerLessonSlugs: { 'pagination-sorting': 'Paginación y ordenación' },
       },
       {
         badge: 'M5', title: 'Spring Security', offset: 26,
@@ -138,6 +148,11 @@ export const COURSES: Course[] = [
         badge: 'M8', title: 'Despliegue', offset: 41,
         desc: 'Profiles, logging, Dockerfile, docker-compose y CI/CD básico.',
         lessons: ['Profiles', 'Docker', 'docker-compose', 'Kubernetes Basics', 'CI/CD con GitHub Actions', 'Evaluación'],
+      },
+      {
+        badge: 'M9', title: 'Spring Boot moderno', offset: 46,
+        desc: 'Spring Boot 4, clientes HTTP declarativos, hilos virtuales, ProblemDetail y Testcontainers.',
+        lessons: ['Novedades de Spring Boot 4', 'Clientes HTTP: RestClient y @HttpExchange', 'Hilos virtuales en Spring Boot', 'Errores con ProblemDetail', 'Pruebas con Testcontainers', 'Evaluación'],
       },
     ],
   },
@@ -160,7 +175,8 @@ export const COURSES: Course[] = [
       {
         badge: 'M2', title: 'Flux & Mono', offset: 7,
         desc: 'Operadores esenciales de Project Reactor para transformar y combinar flujos.',
-        lessons: ['Mono: creación y suscripción', 'Flux: creación y suscripción', 'map & flatMap', 'filter, take & skip', 'zip, merge & concat', 'onError & retry', 'Testing con StepVerifier', 'Evaluación'],
+        lessons: ['Mono: creación y suscripción', 'Flux: creación y suscripción', 'map, flatMap y switchMap', 'filter, take & skip', 'zip, merge & concat', 'onError & retry', 'Testing con StepVerifier', 'Evaluación'],
+        formerLessonSlugs: { 'map-flatmap': 'map, flatMap y switchMap' },
       },
       {
         badge: 'M3', title: 'WebFlux Controllers', offset: 15,
@@ -236,7 +252,8 @@ export const COURSES: Course[] = [
       {
         badge: 'M1', title: 'Fundamentos y Descomposición', offset: 0,
         desc: 'Qué son los microservicios, Bounded Context, DDD, patrones de descomposición y comunicación.',
-        lessons: ['¿Qué son los Microservicios?', 'Bounded Context & DDD', 'Patrones de Descomposición', 'Comunicación síncrona vs asíncrona', 'API Design First', 'Challenges & Anti-patrones', 'Evaluación'],
+        lessons: ['¿Qué son los Microservicios?', 'Bounded Context & DDD', 'Patrones de Descomposición', 'Comunicación síncrona vs asíncrona', 'API Design First', 'Desafíos y anti-patrones', 'Evaluación'],
+        formerLessonSlugs: { 'challenges-anti-patrones': 'Desafíos y anti-patrones' },
       },
       {
         badge: 'M2', title: 'Comunicación entre Servicios', offset: 6,
@@ -289,7 +306,9 @@ export function lessonPath(c: Course, m: number, l: number): string {
 export function findLesson(c: Course, modSlug: string, lessonSlug: string): LessonRef | null {
   const m = c.modules.findIndex((x) => moduleSlug(x) === modSlug || x.formerSlugs?.includes(modSlug));
   if (m < 0) return null;
-  const l = c.modules[m].lessons.findIndex((x) => slugify(x) === lessonSlug);
+  const mod = c.modules[m];
+  const wanted = mod.formerLessonSlugs?.[lessonSlug];
+  const l = mod.lessons.findIndex((x) => slugify(x) === lessonSlug || x === wanted);
   return l < 0 ? null : { m, l };
 }
 

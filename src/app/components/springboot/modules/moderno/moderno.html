@@ -1,0 +1,700 @@
+﻿<ng-container>
+
+  <div class="lesson-card" *ngIf="globalLesson===46">
+    <div class="lesson-header">
+      <div class="lesson-meta"><span class="lesson-num">Lección 47</span><span class="lesson-mod">Módulo 9 · Spring Boot moderno</span></div>
+      <h2 class="lesson-title">Novedades de Spring Boot 4</h2>
+      <p class="lesson-sub">Qué cambió con Spring Boot 4.0 (noviembre de 2025) y cómo migrar un proyecto que hoy está en 3.5.</p>
+    </div>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-layers" aria-hidden="true"></i></div>
+        <div class="tc-title">Nueva base</div>
+        <div class="tc-body">Boot 4 se apoya en <strong>Spring Framework 7</strong>, <strong>Spring Security 7</strong> y <strong>Jakarta EE 11</strong> (Servlet 6.1, JPA 3.2 con <strong>Hibernate 7</strong>). El mínimo sigue siendo <strong>Java 17</strong>, pero lo recomendable es <strong>Java 25</strong>, la LTS actual, con soporte de primera clase.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-file" aria-hidden="true"></i></div>
+        <div class="tc-title">Jackson 3</div>
+        <div class="tc-body">El JSON pasa a Jackson 3: grupo y paquetes <code>tools.jackson</code> (antes <code>com.fasterxml.jackson</code>). Las anotaciones (<code>&#64;JsonProperty</code>…) siguen en <code>com.fasterxml.jackson.annotation</code>. Para personalizar se usa un bean <code>JsonMapper</code> o un <code>JsonMapperBuilderCustomizer</code>; <code>&#64;JsonComponent</code> pasa a <code>&#64;JacksonComponent</code>. Si aún dependes de Jackson 2, existe el módulo obsoleto <code>spring-boot-jackson2</code> (propiedades <code>spring.jackson2.*</code>) como puente temporal.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-puzzle" aria-hidden="true"></i></div>
+        <div class="tc-title">Módulos y starters granulares</div>
+        <div class="tc-body">El antiguo <code>spring-boot-autoconfigure</code> monolítico se divide en módulos por tecnología (<code>spring-boot-webmvc</code>, <code>spring-boot-jdbc</code>, <code>spring-boot-health</code>…), cada uno con su starter y su starter de test: <code>spring-boot-starter-webmvc</code> + <code>spring-boot-starter-webmvc-test</code>. <code>spring-boot-starter-web</code> queda obsoleto y <code>-aop</code> pasa a <code>-aspectj</code>. Los starters <code>-classic</code> ayudan a migrar sin tocar todo de golpe.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-shield" aria-hidden="true"></i></div>
+        <div class="tc-title">Null-safety con JSpecify</div>
+        <div class="tc-body">Todo el portfolio de Spring anota sus APIs con <strong>JSpecify</strong> (<code>&#64;NullMarked</code>, <code>org.jspecify.annotations.Nullable</code>), que sustituye a las anotaciones propias de <code>org.springframework.lang</code>. Kotlin y herramientas como NullAway detectan en compilación posibles <code>NullPointerException</code>.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-tag" aria-hidden="true"></i></div>
+        <div class="tc-title">Versionado de API nativo</div>
+        <div class="tc-body">Framework 7 añade el atributo <code>version</code> a <code>&#64;RequestMapping</code> y sus variantes. Boot lo configura con propiedades: la versión puede llegar en una cabecera, un parámetro, el path o el media type. <code>"1.1+"</code> significa «1.1 o posterior», así no duplicas endpoints que no cambian.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-flask" aria-hidden="true"></i></div>
+        <div class="tc-title">Testing</div>
+        <div class="tc-body"><code>&#64;MockBean</code> y <code>&#64;SpyBean</code> se eliminan: usa <code>&#64;MockitoBean</code> y <code>&#64;MockitoSpyBean</code> (Framework 6.2+). Llega <strong>RestTestClient</strong>, un cliente de pruebas con la API fluida de <code>RestClient</code> que sirve contra MockMvc o contra un servidor real (<code>&#64;AutoConfigureRestTestClient</code>), alternativa a <code>TestRestTemplate</code>.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-trash" aria-hidden="true"></i></div>
+        <div class="tc-title">Lo que desaparece</div>
+        <div class="tc-body"><strong>Undertow</strong> ya no está soportado (no es compatible con Servlet 6.1): elige Tomcat (por defecto) o Jetty. Se eliminan también las APIs marcadas como obsoletas en 3.x, y Spring Security 7 retira <code>and()</code> y la configuración sin lambdas.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-send" aria-hidden="true"></i></div>
+        <div class="tc-title">Clientes HTTP declarativos</div>
+        <div class="tc-body">Las interfaces <code>&#64;HttpExchange</code> se registran con <code>&#64;ImportHttpServices</code> y se configuran por propiedades (<code>spring.http.serviceclient.*</code>). Lo verás en la siguiente lección.</div>
+      </div>
+    </div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">&#64;RestController</span></div>
+  <div class="anatomy-line"><span class="a-kw">&#64;RequestMapping</span>(<span class="a-str">"/pedidos"</span>)</div>
+  <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">PedidoController</span> {{ '{' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;GetMapping</span>(path = <span class="a-str">"/{{ '{' }}id{{ '}' }}"</span>, version = <span class="a-str">"1.0"</span>)</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">PedidoV1</span> obtenerV1(<span class="a-kw">&#64;PathVariable</span> <span class="a-type">Long</span> id) {{ '{' }} <span class="a-kw">return</span> servicio.buscarV1(id); {{ '}' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;GetMapping</span>(path = <span class="a-str">"/{{ '{' }}id{{ '}' }}"</span>, version = <span class="a-str">"1.1+"</span>)   <span class="a-cm">// 1.1 y cualquier versión posterior</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">PedidoV2</span> obtener(<span class="a-kw">&#64;PathVariable</span> <span class="a-type">Long</span> id) {{ '{' }} <span class="a-kw">return</span> servicio.buscar(id); {{ '}' }}</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+</div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-cm"># application.properties: la versión llega en la cabecera API-Version</span></div>
+  <div class="anatomy-line"><span class="a-kw">spring.mvc.apiversion.use.header</span><span class="a-cm">=</span><span class="a-str">API-Version</span></div>
+</div>
+    <div class="compare-grid">
+      <div class="compare-col">
+        <div class="compare-label bad">Spring Boot 3.5</div>
+        <div class="compare-code">spring-boot-starter-web
+spring-boot-starter-test
+import com.fasterxml.jackson.databind.ObjectMapper;
+&#64;MockBean PedidoRepository repo;</div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-label good">Spring Boot 4</div>
+        <div class="compare-code">spring-boot-starter-webmvc
+spring-boot-starter-webmvc-test
+import tools.jackson.databind.json.JsonMapper;
+&#64;MockitoBean PedidoRepository repo;</div>
+      </div>
+    </div>
+    <div class="tc-title">Cómo migrar desde 3.5</div>
+    <div class="steps-list">
+      <div class="step"><span class="step-n">1</span><div>Sube primero a la <strong>última 3.5.x</strong> y elimina todos los avisos de APIs obsoletas: lo que estaba deprecado en 3.x ya no existe en 4.</div></div>
+      <div class="step"><span class="step-n">2</span><div>Confirma que compilas con Java 17 o superior (idealmente 25) y que tus librerías tienen versiones para Jakarta EE 11 y Jackson 3.</div></div>
+      <div class="step"><span class="step-n">3</span><div>Ejecuta la receta de <strong>OpenRewrite</strong> <code>org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0</code> (artefacto <code>rewrite-spring</code>): cambia versiones, renombra starters, migra propiedades y APIs. Revisa el diff como revisarías el de un compañero.</div></div>
+      <div class="step"><span class="step-n">4</span><div>Añade temporalmente <code>spring-boot-properties-migrator</code> como dependencia <em>runtime</em>: al arrancar informa de las propiedades renombradas o eliminadas y las traduce mientras tanto. Quítalo al terminar.</div></div>
+      <div class="step"><span class="step-n">5</span><div>Pasa la batería de tests completa (incluidos los de integración) antes de desplegar; si algo se resiste, los starters <code>-classic</code> te dan margen para migrar por partes.</div></div>
+    </div>
+    <div class="info-box">Boot 3.5 sigue muy presente en producción. No hace falta migrar el mismo día, pero cada versión obsoleta que arrastras hace más grande el salto. Planifícalo como una tarea con sus propios tests, no como un cambio de número en el <code>pom.xml</code>.</div>
+  </div>
+
+  <div class="lesson-card" *ngIf="globalLesson===47">
+    <div class="lesson-header">
+      <div class="lesson-meta"><span class="lesson-num">Lección 48</span><span class="lesson-mod">Módulo 9 · Spring Boot moderno</span></div>
+      <h2 class="lesson-title">Clientes HTTP: RestClient y &#64;HttpExchange</h2>
+      <p class="lesson-sub">Consume APIs externas con un cliente síncrono fluido o, mejor aún, con interfaces declarativas.</p>
+    </div>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-link" aria-hidden="true"></i></div>
+        <div class="tc-title">RestClient</div>
+        <div class="tc-body">Cliente HTTP <strong>síncrono</strong> con API fluida (Framework 6.1+). Boot expone un bean prototipo <code>RestClient.Builder</code> ya configurado con los conversores de mensajes y la factoría de peticiones: inyéctalo en lugar de llamar a <code>RestClient.create()</code>.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-alert" aria-hidden="true"></i></div>
+        <div class="tc-title">Errores con onStatus</div>
+        <div class="tc-body">Por defecto, un 4xx o 5xx lanza una subclase de <code>RestClientResponseException</code>. Con <code>.onStatus(HttpStatusCode::is4xxClientError, (req, res) -&gt; ...)</code> traduces la respuesta a tu propia excepción; <code>defaultStatusHandler</code> lo hace para todas las peticiones de ese cliente.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-clipboard" aria-hidden="true"></i></div>
+        <div class="tc-title">Interfaces &#64;HttpExchange</div>
+        <div class="tc-body">Declaras una interfaz con <code>&#64;GetExchange</code>, <code>&#64;PostExchange</code>, <code>&#64;PutExchange</code>, <code>&#64;DeleteExchange</code>… y Spring genera la implementación. Los parámetros usan las anotaciones de siempre: <code>&#64;PathVariable</code>, <code>&#64;RequestParam</code>, <code>&#64;RequestBody</code>, <code>&#64;RequestHeader</code>.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
+        <div class="tc-title">Registro en Boot 4</div>
+        <div class="tc-body"><code>&#64;ImportHttpServices(group = "catalogo", types = CatalogoClient.class)</code> (o <code>basePackages</code>) crea el proxy como bean. La URL base, timeouts, cabeceras y SSL de cada grupo van en <code>spring.http.serviceclient.&lt;grupo&gt;.*</code>.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-wrench" aria-hidden="true"></i></div>
+        <div class="tc-title">En Boot 3.x</div>
+        <div class="tc-body">Sin <code>&#64;ImportHttpServices</code>, el proxy se crea a mano en un <code>&#64;Bean</code>: <code>HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient)).build().createClient(CatalogoClient.class)</code>. Sigue funcionando en Boot 4.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-hourglass" aria-hidden="true"></i></div>
+        <div class="tc-title">¿Y RestTemplate?</div>
+        <div class="tc-body">Lleva años solo en mantenimiento y, con Spring Framework 7, el equipo de Spring lo da por obsoleto en favor de <code>RestClient</code>, con eliminación prevista en una versión futura. No lo uses en código nuevo; para migrar poco a poco, <code>RestClient.create(restTemplate)</code> reutiliza su configuración.</div>
+      </div>
+    </div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">&#64;Service</span></div>
+  <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">CatalogoService</span> {{ '{' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">private</span> <span class="a-kw">final</span> <span class="a-type">RestClient</span> restClient;</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">CatalogoService</span>(<span class="a-type">RestClient</span>.<span class="a-type">Builder</span> builder) {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">this</span>.restClient = builder.baseUrl(<span class="a-str">"https://catalogo.interno"</span>).build();</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">Producto</span> buscar(<span class="a-kw">long</span> id) {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return</span> restClient.get()</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.uri(<span class="a-str">"/productos/{{ '{' }}id{{ '}' }}"</span>, id)</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.retrieve()</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.onStatus(status -&gt; status.value() == <span class="a-num">404</span>, (req, res) -&gt; {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">throw</span> <span class="a-kw">new</span> <span class="a-type">ProductoNoEncontradoException</span>(id);</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }})</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.body(<span class="a-type">Producto</span>.<span class="a-kw">class</span>);</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+</div>
+    <div class="tc-title">La misma llamada, declarativa</div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">&#64;HttpExchange</span>(<span class="a-str">"/productos"</span>)</div>
+  <div class="anatomy-line"><span class="a-kw">public</span> <span class="a-kw">interface</span> <span class="a-type">CatalogoClient</span> {{ '{' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;GetExchange</span>(<span class="a-str">"/{{ '{' }}id{{ '}' }}"</span>)</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">Producto</span> buscar(<span class="a-kw">&#64;PathVariable</span> <span class="a-kw">long</span> id);</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;PostExchange</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">Producto</span> crear(<span class="a-kw">&#64;RequestBody</span> <span class="a-type">NuevoProducto</span> producto);</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line"><span class="a-cm">// Boot 4: registra el proxy como bean del grupo "catalogo"</span></div>
+  <div class="anatomy-line"><span class="a-kw">&#64;Configuration</span></div>
+  <div class="anatomy-line"><span class="a-kw">&#64;ImportHttpServices</span>(group = <span class="a-str">"catalogo"</span>, types = <span class="a-type">CatalogoClient</span>.<span class="a-kw">class</span>)</div>
+  <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">ClientesConfig</span> {{ '{' }} {{ '}' }}</div>
+</div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">spring.http.serviceclient.catalogo.base-url</span><span class="a-cm">=</span><span class="a-str">https://catalogo.interno</span></div>
+  <div class="anatomy-line"><span class="a-kw">spring.http.serviceclient.catalogo.read-timeout</span><span class="a-cm">=</span><span class="a-str">2s</span></div>
+</div>
+    <div class="tc-title">En Spring Boot 3.x</div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">&#64;Bean</span></div>
+  <div class="anatomy-line"><span class="a-type">CatalogoClient</span> catalogoClient(<span class="a-type">RestClient</span>.<span class="a-type">Builder</span> builder) {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">RestClient</span> restClient = builder.baseUrl(<span class="a-str">"https://catalogo.interno"</span>).build();</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return</span> <span class="a-type">HttpServiceProxyFactory</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.builderFor(<span class="a-type">RestClientAdapter</span>.create(restClient))</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.build()</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.createClient(<span class="a-type">CatalogoClient</span>.<span class="a-kw">class</span>);</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+</div>
+    <div class="info-box">Para personalizar todos los clientes de un grupo (interceptores, manejo de errores) declara un bean <code>RestClientHttpServiceGroupConfigurer</code>: <code>groups -&gt; groups.filterByName("catalogo").forEachClient((group, builder) -&gt; builder.defaultStatusHandler(...))</code>.</div>
+    <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> Un cliente HTTP sin timeouts puede bloquear un hilo indefinidamente si el otro servicio no responde. Configura siempre <code>connect-timeout</code> y <code>read-timeout</code>.</div>
+  </div>
+
+  <div class="lesson-card" *ngIf="globalLesson===48">
+    <div class="lesson-header">
+      <div class="lesson-meta"><span class="lesson-num">Lección 49</span><span class="lesson-mod">Módulo 9 · Spring Boot moderno</span></div>
+      <h2 class="lesson-title">Hilos virtuales en Spring Boot</h2>
+      <p class="lesson-sub">Miles de peticiones bloqueantes concurrentes con código imperativo normal, activando una sola propiedad.</p>
+    </div>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-bolt" aria-hidden="true"></i></div>
+        <div class="tc-title">Una propiedad</div>
+        <div class="tc-body"><code>spring.threads.virtual.enabled=true</code> (Boot 3.2+ y Java 21+). Cada petición se atiende en un hilo virtual: cuando bloquea esperando a la base de datos o a otra API, libera el hilo de plataforma (<em>carrier</em>) para otro trabajo.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-globe" aria-hidden="true"></i></div>
+        <div class="tc-title">Servidor web</div>
+        <div class="tc-body">Tomcat y Jetty procesan las peticiones en hilos virtuales; el límite de <code>server.tomcat.threads.max</code> deja de ser el techo de concurrencia.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-shuffle" aria-hidden="true"></i></div>
+        <div class="tc-title">&#64;Async y tareas</div>
+        <div class="tc-body">El <code>applicationTaskExecutor</code> pasa a ser un <code>SimpleAsyncTaskExecutor</code> que crea un hilo virtual por tarea: lo usan <code>&#64;Async</code>, las peticiones asíncronas de MVC y otros componentes. Ya no hay pool que dimensionar.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-timer" aria-hidden="true"></i></div>
+        <div class="tc-title">&#64;Scheduled</div>
+        <div class="tc-body">El planificador también usa hilos virtuales. Como son hilos <em>daemon</em>, si tu app solo tiene tareas programadas (sin servidor web) añade <code>spring.main.keep-alive=true</code> para que la JVM no termine.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-pin" aria-hidden="true"></i></div>
+        <div class="tc-title">Pinning</div>
+        <div class="tc-body">Un hilo virtual queda <strong>anclado</strong> a su carrier si bloquea dentro de ciertas zonas. Hasta Java 23 el caso típico era bloquear dentro de <code>synchronized</code>. <strong>JEP 491 (Java 24)</strong> lo resuelve: <code>synchronized</code> ya no ancla. Siguen anclando las llamadas nativas (JNI) y los inicializadores de clase. Se detecta con el evento JFR <code>jdk.VirtualThreadPinned</code>.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-database" aria-hidden="true"></i></div>
+        <div class="tc-title">El cuello de botella se mueve</div>
+        <div class="tc-body">Con miles de peticiones concurrentes, el límite pasa a ser el pool de conexiones (HikariCP) o la API remota. Limita la concurrencia hacia recursos escasos con un <code>Semaphore</code>, no con un pool de hilos. Nunca agrupes hilos virtuales en un pool: son baratos, crea uno por tarea.</div>
+      </div>
+    </div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">spring.threads.virtual.enabled</span><span class="a-cm">=</span><span class="a-str">true</span></div>
+  <div class="anatomy-line"><span class="a-cm"># solo si la app no tiene servidor web y vive de tareas &#64;Scheduled</span></div>
+  <div class="anatomy-line"><span class="a-kw">spring.main.keep-alive</span><span class="a-cm">=</span><span class="a-str">true</span></div>
+</div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">&#64;Service</span></div>
+  <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">InformeService</span> {{ '{' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">private</span> <span class="a-kw">final</span> <span class="a-type">Semaphore</span> llamadasExternas = <span class="a-kw">new</span> <span class="a-type">Semaphore</span>(<span class="a-num">20</span>);  <span class="a-cm">// máx. 20 a la vez</span></div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">Informe</span> generar(<span class="a-kw">long</span> clienteId) <span class="a-kw">throws</span> <span class="a-type">InterruptedException</span> {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;llamadasExternas.acquire();</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">try</span> {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return</span> clienteRemoto.obtenerInforme(clienteId);  <span class="a-cm">// bloquea, pero en un hilo virtual</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }} finally {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;llamadasExternas.release();</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+</div>
+    <div class="compare-grid">
+      <div class="compare-col">
+        <div class="compare-label good">Hilos virtuales (MVC)</div>
+        <div class="compare-code">Código imperativo y bloqueante de siempre
+JDBC, JPA y RestClient sin cambios
+Stack traces y depuración legibles
+Ideal: apps I/O-bound que ya son MVC</div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-label good">WebFlux</div>
+        <div class="compare-code">Mono/Flux de extremo a extremo
+Necesita drivers reactivos (R2DBC)
+Backpressure y streaming nativos
+Ideal: streaming, SSE, flujos de eventos</div>
+      </div>
+    </div>
+    <div class="info-box">Los hilos virtuales mejoran el <strong>rendimiento bajo concurrencia</strong> en trabajo de E/S, no la latencia de una petición individual ni el trabajo intensivo de CPU. Mide con una prueba de carga antes y después de activarlos.</div>
+    <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> Cuidado con los <code>ThreadLocal</code> que guardan objetos pesados: con un hilo por petición se crean millones de copias. Para contexto por petición, valora <code>ScopedValue</code> (final en Java 25).</div>
+  </div>
+
+  <div class="lesson-card" *ngIf="globalLesson===49">
+    <div class="lesson-header">
+      <div class="lesson-meta"><span class="lesson-num">Lección 50</span><span class="lesson-mod">Módulo 9 · Spring Boot moderno</span></div>
+      <h2 class="lesson-title">Errores con ProblemDetail</h2>
+      <p class="lesson-sub">Respuestas de error estándar en formato <code>application/problem+json</code> según el RFC 9457.</p>
+    </div>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-book" aria-hidden="true"></i></div>
+        <div class="tc-title">RFC 9457</div>
+        <div class="tc-body">Estándar de la IETF (sustituye al RFC 7807) para describir errores HTTP: campos <code>type</code> (URI del tipo de error), <code>title</code>, <code>status</code>, <code>detail</code> e <code>instance</code>, más las propiedades extra que necesites. Media type: <code>application/problem+json</code>.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-gear" aria-hidden="true"></i></div>
+        <div class="tc-title">Activarlo en Boot</div>
+        <div class="tc-body"><code>spring.mvc.problemdetails.enabled=true</code> (en WebFlux, <code>spring.webflux.problemdetails.enabled</code>) registra un manejador global que devuelve las excepciones propias de Spring MVC (400 por validación, 405, 415…) como ProblemDetail.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-file" aria-hidden="true"></i></div>
+        <div class="tc-title">ProblemDetail</div>
+        <div class="tc-body">La clase que representa el cuerpo: <code>ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "...")</code>, luego <code>setTitle</code>, <code>setType(URI)</code> y <code>setProperty("clave", valor)</code>. Un <code>&#64;ExceptionHandler</code> puede devolverla directamente.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-x" aria-hidden="true"></i></div>
+        <div class="tc-title">ErrorResponseException</div>
+        <div class="tc-body">Excepción base que ya lleva un <code>ProblemDetail</code> dentro (implementa <code>ErrorResponse</code>). Si tus excepciones de negocio la extienden, Spring MVC las convierte en problem+json sin handler adicional.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-building" aria-hidden="true"></i></div>
+        <div class="tc-title">ResponseEntityExceptionHandler</div>
+        <div class="tc-body">Extiende esta clase en tu <code>&#64;RestControllerAdvice</code> para heredar el manejo de todas las excepciones de MVC y sobrescribir solo lo que quieras (por ejemplo <code>handleMethodArgumentNotValid</code>). Si declaras el tuyo, el de Boot se retira.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-lock" aria-hidden="true"></i></div>
+        <div class="tc-title">Qué no incluir</div>
+        <div class="tc-body">Ni stack traces, ni mensajes de SQL, ni nombres de clases internas en <code>detail</code>. El cliente necesita saber qué hizo mal y cómo corregirlo; el detalle técnico va al log con el mismo <code>traceId</code>.</div>
+      </div>
+    </div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">public</span> <span class="a-kw">class</span> <span class="a-type">PedidoNoEncontradoException</span> <span class="a-kw">extends</span> <span class="a-type">ErrorResponseException</span> {{ '{' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">public</span> <span class="a-type">PedidoNoEncontradoException</span>(<span class="a-kw">long</span> id) {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">super</span>(<span class="a-type">HttpStatus</span>.<span class="a-type">NOT_FOUND</span>, problema(id), <span class="a-kw">null</span>);</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">private</span> <span class="a-kw">static</span> <span class="a-type">ProblemDetail</span> problema(<span class="a-kw">long</span> id) {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">ProblemDetail</span> pd = <span class="a-type">ProblemDetail</span>.forStatusAndDetail(</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">HttpStatus</span>.<span class="a-type">NOT_FOUND</span>, <span class="a-str">"No existe el pedido "</span> + id);</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pd.setTitle(<span class="a-str">"Pedido no encontrado"</span>);</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pd.setType(<span class="a-type">URI</span>.create(<span class="a-str">"https://api.tienda.com/errores/pedido-no-encontrado"</span>));</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pd.setProperty(<span class="a-str">"pedidoId"</span>, id);</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return</span> pd;</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+</div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">&#64;RestControllerAdvice</span></div>
+  <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">ErroresApi</span> <span class="a-kw">extends</span> <span class="a-type">ResponseEntityExceptionHandler</span> {{ '{' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;ExceptionHandler</span>(<span class="a-type">StockInsuficienteException</span>.<span class="a-kw">class</span>)</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">ProblemDetail</span> stock(<span class="a-type">StockInsuficienteException</span> ex) {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">ProblemDetail</span> pd = <span class="a-type">ProblemDetail</span>.forStatusAndDetail(<span class="a-type">HttpStatus</span>.<span class="a-type">CONFLICT</span>, ex.getMessage());</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pd.setTitle(<span class="a-str">"Stock insuficiente"</span>);</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return</span> pd;</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;Override</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">protected</span> <span class="a-type">ResponseEntity</span>&lt;<span class="a-type">Object</span>&gt; handleMethodArgumentNotValid(</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">MethodArgumentNotValidException</span> ex, <span class="a-type">HttpHeaders</span> headers,</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">HttpStatusCode</span> status, <span class="a-type">WebRequest</span> request) {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">ProblemDetail</span> pd = ex.getBody();               <span class="a-cm">// ya es un ProblemDetail</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pd.setProperty(<span class="a-str">"errores"</span>, ex.getFieldErrors().stream()</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.map(e -&gt; e.getField() + <span class="a-str">": "</span> + e.getDefaultMessage()).toList());</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return</span> handleExceptionInternal(ex, pd, headers, status, request);</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+</div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-cm"># Respuesta HTTP 404 · Content-Type: application/problem+json</span></div>
+  <div class="anatomy-line">{{ '{' }} "type": "https://api.tienda.com/errores/pedido-no-encontrado",</div>
+  <div class="anatomy-line">&nbsp;&nbsp;"title": "Pedido no encontrado", "status": 404,</div>
+  <div class="anatomy-line">&nbsp;&nbsp;"detail": "No existe el pedido 42", "instance": "/pedidos/42", "pedidoId": 42 {{ '}' }}</div>
+</div>
+    <div class="info-box">Spring rellena <code>instance</code> con la ruta de la petición si no lo haces tú. Los textos de <code>title</code> y <code>detail</code> pueden internacionalizarse con un <code>MessageSource</code> usando códigos como <code>problemDetail.title.&lt;excepción&gt;</code>.</div>
+  </div>
+
+  <div class="lesson-card" *ngIf="globalLesson===50">
+    <div class="lesson-header">
+      <div class="lesson-meta"><span class="lesson-num">Lección 51</span><span class="lesson-mod">Módulo 9 · Spring Boot moderno</span></div>
+      <h2 class="lesson-title">Pruebas con Testcontainers</h2>
+      <p class="lesson-sub">Tests de integración contra una base de datos real en Docker, sin configurar URLs ni credenciales a mano.</p>
+    </div>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-box" aria-hidden="true"></i></div>
+        <div class="tc-title">Por qué no H2</div>
+        <div class="tc-body">H2 no es PostgreSQL: tipos, funciones, índices y SQL nativo difieren, así que un test verde en H2 puede fallar en producción. Testcontainers arranca la base de datos <strong>real</strong> en un contenedor desechable.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-play" aria-hidden="true"></i></div>
+        <div class="tc-title">&#64;Testcontainers y &#64;Container</div>
+        <div class="tc-body">La extensión de JUnit 5 <code>&#64;Testcontainers</code> gestiona el ciclo de vida de los campos <code>&#64;Container</code>: si el campo es <code>static</code>, el contenedor arranca una vez por clase; si no, uno por test.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-plug" aria-hidden="true"></i></div>
+        <div class="tc-title">&#64;ServiceConnection</div>
+        <div class="tc-body">Boot 3.1+ (módulo <code>spring-boot-testcontainers</code>) lee la URL, el usuario y la contraseña del contenedor y crea los <em>connection details</em>: no necesitas <code>&#64;DynamicPropertySource</code> ni <code>spring.datasource.*</code>. Funciona con PostgreSQL, MySQL, Redis, Kafka, RabbitMQ, MongoDB…</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-refresh" aria-hidden="true"></i></div>
+        <div class="tc-title">Reutilizar contenedores</div>
+        <div class="tc-body">Entre clases de test: un contenedor <code>static</code> compartido en una clase base o en una <code>&#64;TestConfiguration</code> importada, para que el contexto cacheado de Spring y el contenedor vivan juntos. Entre ejecuciones: <code>.withReuse(true)</code> más <code>testcontainers.reuse.enable=true</code> en <code>~/.testcontainers.properties</code> (pensado para local, no para CI).</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-wrench" aria-hidden="true"></i></div>
+        <div class="tc-title">Testcontainers en desarrollo</div>
+        <div class="tc-body">Un <code>main</code> en <code>src/test/java</code> con <code>SpringApplication.from(App::main).with(ContenedoresConfig.class).run(args)</code> arranca tu app con los contenedores de los tests. Se lanza con <code>./mvnw spring-boot:test-run</code> o <code>./gradlew bootTestRun</code>: sin instalar PostgreSQL ni mantener un docker-compose aparte.</div>
+      </div>
+      <div class="theory-card">
+        <div class="tc-icon"><i class="ico ico-tag" aria-hidden="true"></i></div>
+        <div class="tc-title">Testcontainers 2</div>
+        <div class="tc-body">Con Boot 4 llega Testcontainers 2: los artefactos llevan prefijo (<code>testcontainers-postgresql</code>, <code>testcontainers-junit-jupiter</code>) y las clases cambian de paquete, p. ej. <code>org.testcontainers.postgresql.PostgreSQLContainer</code>, ya sin genérico. En 1.x era <code>org.testcontainers.containers.PostgreSQLContainer&lt;?&gt;</code>.</div>
+      </div>
+    </div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-kw">&#64;SpringBootTest</span></div>
+  <div class="anatomy-line"><span class="a-kw">&#64;Testcontainers</span></div>
+  <div class="anatomy-line"><span class="a-kw">class</span> <span class="a-type">PedidoRepositoryIT</span> {{ '{' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;Container</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;ServiceConnection</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">static</span> <span class="a-type">PostgreSQLContainer</span> postgres = <span class="a-kw">new</span> <span class="a-type">PostgreSQLContainer</span>(<span class="a-str">"postgres:17-alpine"</span>);</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;Autowired</span> <span class="a-type">PedidoRepository</span> repo;</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;Test</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">void</span> guardaYRecuperaUnPedido() {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">Pedido</span> guardado = repo.save(<span class="a-kw">new</span> <span class="a-type">Pedido</span>(<span class="a-str">"ana&#64;example.com"</span>, <span class="a-num">3</span>));</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assertThat(repo.findById(guardado.getId())).isPresent();</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+</div>
+    <div class="tc-title">Los mismos contenedores para desarrollar</div>
+<div class="code-anatomy">
+  <div class="anatomy-line"><span class="a-cm">// src/test/java/.../ContenedoresConfig.java</span></div>
+  <div class="anatomy-line"><span class="a-kw">&#64;TestConfiguration</span>(proxyBeanMethods = <span class="a-kw">false</span>)</div>
+  <div class="anatomy-line"><span class="a-kw">public</span> <span class="a-kw">class</span> <span class="a-type">ContenedoresConfig</span> {{ '{' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;Bean</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">&#64;ServiceConnection</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">PostgreSQLContainer</span> postgres() {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">return</span> <span class="a-kw">new</span> <span class="a-type">PostgreSQLContainer</span>(<span class="a-str">"postgres:17-alpine"</span>);  <span class="a-cm">// Spring lo arranca y lo para</span></div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+  <div class="anatomy-line"></div>
+  <div class="anatomy-line"><span class="a-cm">// src/test/java/.../TestTiendaApplication.java</span></div>
+  <div class="anatomy-line"><span class="a-kw">public</span> <span class="a-kw">class</span> <span class="a-type">TestTiendaApplication</span> {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-kw">public</span> <span class="a-kw">static</span> <span class="a-kw">void</span> main(<span class="a-type">String</span>[] args) {{ '{' }}</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="a-type">SpringApplication</span>.from(<span class="a-type">TiendaApplication</span>::main)</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.with(<span class="a-type">ContenedoresConfig</span>.<span class="a-kw">class</span>)</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.run(args);</div>
+  <div class="anatomy-line">&nbsp;&nbsp;&nbsp;&nbsp;{{ '}' }}</div>
+  <div class="anatomy-line">{{ '}' }}</div>
+</div>
+    <div class="info-box">Los tests pueden importar la misma configuración con <code>&#64;Import(ContenedoresConfig.class)</code>: un único sitio define la infraestructura de tests y de desarrollo. Cuando el contenedor es un <code>&#64;Bean</code>, es Spring quien lo arranca y lo detiene con el contexto.</div>
+    <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> Fija la versión de la imagen (<code>postgres:17-alpine</code>, no <code>postgres:latest</code>) y usa la misma que en producción: un test que cambia de comportamiento cuando publican una imagen nueva no es reproducible.</div>
+  </div>
+
+  <div class="quiz-section" *ngIf="isEval">
+    <div class="quiz-title">Evaluación — Módulo 9</div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 1 de 20</div>
+      <div class="quiz-q">¿Cuál es la versión mínima de Java para Spring Boot 4?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q01',false)"><span class="quiz-letter">A</span> Java 21, porque los hilos virtuales son obligatorios</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q01',false)"><span class="quiz-letter">B</span> Java 25, la LTS publicada en septiembre de 2025</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q01',true)"><span class="quiz-letter">C</span> Java 17, aunque se recomienda Java 25 como LTS actual</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q01',false)"><span class="quiz-letter">D</span> Java 11, igual que en la rama 2.x de Spring Boot</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q01-ok">Correcto — Boot 4 mantiene la base de Java 17 de la rama 3.x, pero aprovecha y recomienda Java 25 (hilos virtuales sin pinning en synchronized, ScopedValue…).</div>
+      <div class="quiz-feedback fail" id="em9q01-fail">Incorrecto — el mínimo sigue siendo Java 17. Java 25 es lo recomendable, pero no obligatorio; Java 11 quedó atrás con Boot 3.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 2 de 20</div>
+      <div class="quiz-q">Migras a Boot 4 y el compilador ya no encuentra <code>com.fasterxml.jackson.databind.ObjectMapper</code>. ¿Por qué?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q02',true)"><span class="quiz-letter">A</span> Boot 4 usa Jackson 3, cuyos paquetes pasan a <code>tools.jackson</code></div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q02',false)"><span class="quiz-letter">B</span> Boot 4 sustituye Jackson por JSON-B como librería por defecto</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q02',false)"><span class="quiz-letter">C</span> Jackson ahora solo se incluye con el starter de WebFlux</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q02',false)"><span class="quiz-letter">D</span> ObjectMapper pasa a llamarse JsonComponent en Jackson 3</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q02-ok">Correcto — Jackson 3 cambia grupo y paquetes a tools.jackson y Boot configura un JsonMapper. Las anotaciones como &#64;JsonProperty se quedan en com.fasterxml.jackson.annotation.</div>
+      <div class="quiz-feedback fail" id="em9q02-fail">Incorrecto — Jackson sigue siendo la librería JSON, pero en su versión 3, con paquetes tools.jackson. Si aún necesitas Jackson 2 existe el módulo obsoleto spring-boot-jackson2.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 3 de 20</div>
+      <div class="quiz-q">En un test de Boot 4 tienes <code>&#64;MockBean PedidoRepository repo;</code>. ¿Qué ocurre?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q03',false)"><span class="quiz-letter">A</span> Funciona igual, solo muestra un aviso de obsolescencia</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q03',false)"><span class="quiz-letter">B</span> Funciona, pero crea un mock nuevo en cada test del contexto</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q03',false)"><span class="quiz-letter">C</span> Se convierte automáticamente en un &#64;SpyBean al arrancar</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q03',true)"><span class="quiz-letter">D</span> No compila: se eliminó y su sustituto es &#64;MockitoBean</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q03-ok">Correcto — &#64;MockBean y &#64;SpyBean, obsoletos desde Boot 3.4, desaparecen en Boot 4. Sus sustitutos son &#64;MockitoBean y &#64;MockitoSpyBean de Spring Framework.</div>
+      <div class="quiz-feedback fail" id="em9q03-fail">Incorrecto — la anotación ya no existe en Boot 4. Cámbiala por &#64;MockitoBean (y &#64;SpyBean por &#64;MockitoSpyBean).</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 4 de 20</div>
+      <div class="quiz-q">¿Qué servidor embebido ya no está soportado en Spring Boot 4?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q04',false)"><span class="quiz-letter">A</span> Jetty, sustituido por Tomcat en todos los casos</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q04',true)"><span class="quiz-letter">B</span> Undertow, porque no es compatible con Servlet 6.1</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q04',false)"><span class="quiz-letter">C</span> Tomcat, sustituido por Netty como servidor por defecto</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q04',false)"><span class="quiz-letter">D</span> Netty, que pasa a ser exclusivo de Spring Cloud Gateway</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q04-ok">Correcto — Boot 4 se basa en Jakarta EE 11 (Servlet 6.1) y Undertow no lo soporta, así que se retiraron su starter y su servidor embebido. Tomcat sigue siendo el predeterminado y Jetty una alternativa.</div>
+      <div class="quiz-feedback fail" id="em9q04-fail">Incorrecto — el eliminado es Undertow. Tomcat sigue por defecto en MVC, Jetty sigue disponible y Netty continúa siendo el servidor de WebFlux.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 5 de 20</div>
+      <div class="quiz-q">¿Qué indica <code>&#64;GetMapping(path = "/{{ '{' }}id{{ '}' }}", version = "1.1+")</code>?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q05',false)"><span class="quiz-letter">A</span> Que el endpoint solo responde a la versión 1.1 exacta</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q05',false)"><span class="quiz-letter">B</span> Que la ruta se publica bajo el prefijo /v1.1 automáticamente</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q05',true)"><span class="quiz-letter">C</span> Que atiende la versión 1.1 y cualquier versión posterior</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q05',false)"><span class="quiz-letter">D</span> Que requiere Spring Boot 1.1 o superior para compilar</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q05-ok">Correcto — el sufijo + marca una versión base: el endpoint sirve 1.1, 1.2… hasta que otro mapeo declare una versión más específica. Evita duplicar endpoints que no cambian.</div>
+      <div class="quiz-feedback fail" id="em9q05-fail">Incorrecto — "1.1+" es una versión base: 1.1 o posterior. Dónde viaja la versión (cabecera, parámetro, path…) se configura aparte, p. ej. con spring.mvc.apiversion.use.header.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 6 de 20</div>
+      <div class="quiz-q">¿Para qué sirve <code>spring-boot-properties-migrator</code> durante una migración?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q06',false)"><span class="quiz-letter">A</span> Reescribe el código Java a las nuevas APIs de Framework 7</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q06',false)"><span class="quiz-letter">B</span> Convierte application.properties a YAML de forma permanente</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q06',false)"><span class="quiz-letter">C</span> Actualiza las versiones del pom.xml a la última de Boot 4</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q06',true)"><span class="quiz-letter">D</span> Informa al arrancar de propiedades renombradas y las traduce</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q06-ok">Correcto — se añade como dependencia runtime, avisa de cada propiedad renombrada o eliminada y aplica el nuevo nombre temporalmente. Cuando corriges tu configuración, lo quitas.</div>
+      <div class="quiz-feedback fail" id="em9q06-fail">Incorrecto — reescribir código y versiones es trabajo de OpenRewrite. El migrator solo se ocupa de propiedades: las detecta al arrancar y las traduce mientras las corriges.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 7 de 20</div>
+      <div class="quiz-q">¿Cuál es el primer paso recomendado para migrar una aplicación de Boot 3.3 a Boot 4?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q07',true)"><span class="quiz-letter">A</span> Subir a la última 3.5.x y eliminar los usos de APIs obsoletas</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q07',false)"><span class="quiz-letter">B</span> Cambiar la versión del parent a 4.0 y corregir lo que falle</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q07',false)"><span class="quiz-letter">C</span> Pasar todos los controladores a WebFlux antes de migrar</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q07',false)"><span class="quiz-letter">D</span> Sustituir Jackson por Gson para evitar el cambio de paquete</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q07-ok">Correcto — lo que estaba deprecado en 3.x se elimina en 4. Si en 3.5 compilas sin avisos, el salto es mucho menor; después aplicas la receta de OpenRewrite y el properties migrator.</div>
+      <div class="quiz-feedback fail" id="em9q07-fail">Incorrecto — saltar directamente multiplica los errores a la vez. Primero la última 3.5.x sin APIs obsoletas, luego OpenRewrite, el properties migrator y los tests.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 8 de 20</div>
+      <div class="quiz-q">¿Por qué conviene inyectar <code>RestClient.Builder</code> en lugar de usar <code>RestClient.create()</code>?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q08',false)"><span class="quiz-letter">A</span> Porque RestClient.create() solo existe en aplicaciones WebFlux</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q08',true)"><span class="quiz-letter">B</span> Porque Boot lo preconfigura con conversores, factoría y observabilidad</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q08',false)"><span class="quiz-letter">C</span> Porque el builder es un singleton compartido por todos los clientes</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q08',false)"><span class="quiz-letter">D</span> Porque RestClient.create() no permite indicar una URL base</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q08-ok">Correcto — el builder de Boot trae los HttpMessageConverters, la ClientHttpRequestFactory adecuada y la instrumentación de métricas y trazas. Es un bean prototipo: cada inyección recibe una copia, así que modificarlo no afecta a otros clientes.</div>
+      <div class="quiz-feedback fail" id="em9q08-fail">Incorrecto — create() funciona, pero pierdes la configuración de Boot (conversores, factoría, observabilidad). El builder es prototipo, no singleton.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 9 de 20</div>
+      <div class="quiz-q">Con <code>RestClient</code>, ¿cómo conviertes un 404 de la API remota en tu propia <code>ProductoNoEncontradoException</code>?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q09',false)"><span class="quiz-letter">A</span> Envolviendo cada llamada en un try/catch de IOException</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q09',false)"><span class="quiz-letter">B</span> Comprobando si body() devuelve null tras cada petición</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q09',true)"><span class="quiz-letter">C</span> Con onStatus tras retrieve(), lanzando la excepción propia</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q09',false)"><span class="quiz-letter">D</span> Anotando el método con &#64;ResponseStatus(NOT_FOUND)</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q09-ok">Correcto — onStatus recibe un predicado sobre el código y un manejador con la petición y la respuesta; ahí lanzas tu excepción. Para todo el cliente, usa defaultStatusHandler en el builder.</div>
+      <div class="quiz-feedback fail" id="em9q09-fail">Incorrecto — por defecto un 4xx lanza RestClientResponseException, no devuelve null. onStatus(...) después de retrieve() te permite traducirlo a tu excepción de dominio.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 10 de 20</div>
+      <div class="quiz-q">En Spring Boot 4, ¿cómo registras como bean una interfaz anotada con <code>&#64;HttpExchange</code>?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q10',false)"><span class="quiz-letter">A</span> Anotando la interfaz con &#64;Service para que el escaneo la detecte</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q10',false)"><span class="quiz-letter">B</span> Con &#64;EnableFeignClients, que ahora forma parte del Framework</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q10',false)"><span class="quiz-letter">C</span> Implementando la interfaz a mano con RestClient en una clase</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q10',true)"><span class="quiz-letter">D</span> Con &#64;ImportHttpServices, indicando el grupo y los tipos</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q10-ok">Correcto — &#64;ImportHttpServices(group = "catalogo", types = CatalogoClient.class) crea el proxy como bean, y la URL base y los timeouts del grupo van en spring.http.serviceclient.catalogo.*.</div>
+      <div class="quiz-feedback fail" id="em9q10-fail">Incorrecto — una interfaz no se instancia con &#64;Service. En Boot 4 se usa &#64;ImportHttpServices; en 3.x, HttpServiceProxyFactory dentro de un &#64;Bean.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 11 de 20</div>
+      <div class="quiz-q">¿Qué papel cumple <code>HttpServiceProxyFactory</code>?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q11',true)"><span class="quiz-letter">A</span> Crea la implementación de una interfaz &#64;HttpExchange sobre un cliente</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><span class="quiz-letter">B</span> Configura un proxy HTTP corporativo para todas las peticiones salientes</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><span class="quiz-letter">C</span> Genera controladores REST a partir de interfaces anotadas</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q11',false)"><span class="quiz-letter">D</span> Cachea las respuestas HTTP según las cabeceras Cache-Control</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q11-ok">Correcto — recibe un adaptador (RestClientAdapter, WebClientAdapter…) y con createClient(Interfaz.class) devuelve un proxy que traduce cada método en una petición HTTP. Es lo que &#64;ImportHttpServices hace por ti en Boot 4.</div>
+      <div class="quiz-feedback fail" id="em9q11-fail">Incorrecto — "proxy" aquí es un proxy de Java: una implementación generada de tu interfaz cliente, no un proxy de red ni un controlador.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 12 de 20</div>
+      <div class="quiz-q">Para código nuevo que hace llamadas HTTP síncronas, ¿qué opción recomienda hoy Spring?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><span class="quiz-letter">A</span> RestTemplate, porque es el cliente más probado del ecosistema</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q12',true)"><span class="quiz-letter">B</span> RestClient o interfaces &#64;HttpExchange respaldadas por RestClient</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><span class="quiz-letter">C</span> WebClient seguido de block() en cada llamada que se haga</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q12',false)"><span class="quiz-letter">D</span> HttpURLConnection, para no depender de ninguna librería</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q12-ok">Correcto — RestTemplate lleva años en mantenimiento y Spring lo da por obsoleto en la línea 7. WebClient + block() arrastra Reactor sin necesidad; RestClient es el cliente síncrono moderno.</div>
+      <div class="quiz-feedback fail" id="em9q12-fail">Incorrecto — para llamadas síncronas lo recomendado es RestClient (directo o detrás de &#64;HttpExchange). WebClient tiene sentido en código reactivo o de streaming.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 13 de 20</div>
+      <div class="quiz-q">Activas <code>spring.threads.virtual.enabled=true</code>. ¿Qué cambia en una aplicación Spring MVC?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q13',false)"><span class="quiz-letter">A</span> Los controladores deben devolver Mono o Flux para aprovecharlo</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q13',false)"><span class="quiz-letter">B</span> Tomcat se sustituye por Netty para gestionar los hilos virtuales</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q13',true)"><span class="quiz-letter">C</span> Peticiones, &#64;Async y tareas programadas corren en hilos virtuales</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q13',false)"><span class="quiz-letter">D</span> Solo los métodos anotados con &#64;Async pasan a hilos virtuales</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q13-ok">Correcto — Tomcat/Jetty atienden cada petición en un hilo virtual, el applicationTaskExecutor (&#64;Async) crea uno por tarea y el planificador de &#64;Scheduled también los usa. El código del controlador no cambia.</div>
+      <div class="quiz-feedback fail" id="em9q13-fail">Incorrecto — el código imperativo se queda igual y Tomcat sigue siendo el servidor. Lo que cambia es el tipo de hilo: peticiones, &#64;Async y &#64;Scheduled pasan a hilos virtuales.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 14 de 20</div>
+      <div class="quiz-q">¿Qué cambió en Java 24 con la JEP 491 respecto a los hilos virtuales?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q14',false)"><span class="quiz-letter">A</span> Los hilos virtuales pasaron a ser la opción por defecto de la JVM</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q14',false)"><span class="quiz-letter">B</span> Se eliminó synchronized y hay que usar ReentrantLock siempre</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q14',false)"><span class="quiz-letter">C</span> Las llamadas nativas JNI dejaron de anclar el hilo a su carrier</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q14',true)"><span class="quiz-letter">D</span> Bloquear dentro de synchronized ya no ancla el hilo a su carrier</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q14-ok">Correcto — antes de Java 24, bloquear dentro de synchronized dejaba el hilo de plataforma ocupado (pinning). La JEP 491 lo resolvió; siguen anclando las llamadas nativas y los inicializadores de clase.</div>
+      <div class="quiz-feedback fail" id="em9q14-fail">Incorrecto — la JEP 491 hizo que synchronized deje de provocar pinning. Las llamadas nativas (JNI) siguen anclando, y synchronized sigue existiendo con normalidad.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 15 de 20</div>
+      <div class="quiz-q">Con hilos virtuales, 5 000 peticiones concurrentes consultan una base de datos con un pool de 20 conexiones. ¿Qué pasa?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q15',true)"><span class="quiz-letter">A</span> El pool pasa a ser el cuello de botella y las peticiones esperan conexión</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q15',false)"><span class="quiz-letter">B</span> HikariCP crea conexiones nuevas para cada hilo virtual sin límite</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q15',false)"><span class="quiz-letter">C</span> La JVM rechaza los hilos que superen el tamaño del pool configurado</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q15',false)"><span class="quiz-letter">D</span> Las consultas pasan a ejecutarse de forma reactiva y sin bloqueo</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q15-ok">Correcto — los hilos virtuales eliminan el límite de hilos del servidor, pero no crean recursos. Las peticiones esperarán conexión (hasta el timeout de Hikari); dimensiona el pool y limita la concurrencia hacia recursos escasos con un Semaphore.</div>
+      <div class="quiz-feedback fail" id="em9q15-fail">Incorrecto — el pool sigue teniendo 20 conexiones y JDBC sigue bloqueando. El cuello de botella se desplaza del pool de hilos al pool de conexiones.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 16 de 20</div>
+      <div class="quiz-q">¿Qué hace <code>spring.mvc.problemdetails.enabled=true</code>?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q16',false)"><span class="quiz-letter">A</span> Añade el stack trace completo a todas las respuestas de error</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q16',true)"><span class="quiz-letter">B</span> Devuelve las excepciones de Spring MVC como problem+json</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q16',false)"><span class="quiz-letter">C</span> Convierte cualquier excepción de negocio en un HTTP 400</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q16',false)"><span class="quiz-letter">D</span> Activa la página de error HTML de Whitelabel con más detalle</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q16-ok">Correcto — Boot registra un manejador basado en ResponseEntityExceptionHandler que traduce las excepciones propias de MVC (validación, método no permitido, media type…) al formato RFC 9457. Tus excepciones siguen necesitando su handler o extender ErrorResponseException.</div>
+      <div class="quiz-feedback fail" id="em9q16-fail">Incorrecto — la propiedad no expone stack traces ni cambia tus códigos: hace que las excepciones estándar de Spring MVC respondan con application/problem+json.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 17 de 20</div>
+      <div class="quiz-q">¿Qué ventaja tiene que tu excepción de negocio extienda <code>ErrorResponseException</code>?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><span class="quiz-letter">A</span> Que se registra en el log como ERROR con su stack trace completo</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><span class="quiz-letter">B</span> Que deja de ser una excepción unchecked y obliga a capturarla</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q17',true)"><span class="quiz-letter">C</span> Que lleva su ProblemDetail y MVC la responde sin handler extra</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q17',false)"><span class="quiz-letter">D</span> Que Spring reintenta la petición automáticamente al lanzarla</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q17-ok">Correcto — ErrorResponseException implementa ErrorResponse: lleva el estado, las cabeceras y un ProblemDetail. Spring MVC sabe renderizarla como problem+json sin que escribas un &#64;ExceptionHandler.</div>
+      <div class="quiz-feedback fail" id="em9q17-fail">Incorrecto — sigue siendo una RuntimeException normal. Su ventaja es que ya contiene el ProblemDetail, y Spring MVC la convierte en la respuesta de error por sí solo.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 18 de 20</div>
+      <div class="quiz-q">En un test con PostgreSQL de Testcontainers, ¿qué aporta <code>&#64;ServiceConnection</code> sobre el campo del contenedor?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q18',false)"><span class="quiz-letter">A</span> Arranca el contenedor antes que la extensión &#64;Testcontainers</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q18',false)"><span class="quiz-letter">B</span> Crea el esquema de la base de datos a partir de las entidades</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q18',false)"><span class="quiz-letter">C</span> Reutiliza el contenedor entre ejecuciones de Maven distintas</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q18',true)"><span class="quiz-letter">D</span> Configura el DataSource con la URL y credenciales del contenedor</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q18-ok">Correcto — Boot lee del contenedor la URL JDBC, el usuario y la contraseña y crea los connection details. Sustituye al bloque &#64;DynamicPropertySource que había que escribir antes de Boot 3.1.</div>
+      <div class="quiz-feedback fail" id="em9q18-fail">Incorrecto — el arranque lo gestiona &#64;Testcontainers/&#64;Container y la reutilización, withReuse. &#64;ServiceConnection conecta Spring al contenedor sin propiedades manuales.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 19 de 20</div>
+      <div class="quiz-q">Un campo <code>&#64;Container</code> está declarado <code>static</code>. ¿Cuándo arranca y se detiene el contenedor?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q19',true)"><span class="quiz-letter">A</span> Una vez por clase de test, compartido por todos sus métodos</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q19',false)"><span class="quiz-letter">B</span> Una vez por método de test, para aislar cada caso por completo</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q19',false)"><span class="quiz-letter">C</span> Una vez por ejecución de Maven, compartido entre todas las clases</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q19',false)"><span class="quiz-letter">D</span> Nunca se detiene: queda en Docker hasta borrarlo a mano</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q19-ok">Correcto — static significa ciclo de vida de clase; un campo de instancia arrancaría un contenedor por test. Para compartirlo entre clases, usa una clase base o una &#64;TestConfiguration con el contenedor como &#64;Bean.</div>
+      <div class="quiz-feedback fail" id="em9q19-fail">Incorrecto — con static la extensión &#64;Testcontainers lo arranca antes del primer test de la clase y lo para después del último. Uno por método sería un campo no static.</div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-label">Pregunta 20 de 20</div>
+      <div class="quiz-q">¿Para qué sirve <code>SpringApplication.from(TiendaApplication::main).with(ContenedoresConfig.class)</code> en <code>src/test/java</code>?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q20',false)"><span class="quiz-letter">A</span> Para ejecutar todos los tests de integración en paralelo</div>
+        <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em9q20',true)"><span class="quiz-letter">B</span> Para arrancar la app en local con los contenedores de los tests</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q20',false)"><span class="quiz-letter">C</span> Para empaquetar los contenedores dentro del jar de producción</div>
+        <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em9q20',false)"><span class="quiz-letter">D</span> Para generar un docker-compose.yml a partir de la configuración</div>
+      </div>
+      <div class="quiz-feedback ok" id="em9q20-ok">Correcto — es Testcontainers en tiempo de desarrollo: lanzas ese main (o spring-boot:test-run / bootTestRun) y la app arranca conectada a contenedores reales vía &#64;ServiceConnection. Al estar en src/test, nada de esto llega al jar.</div>
+      <div class="quiz-feedback fail" id="em9q20-fail">Incorrecto — from(...).with(...) arranca tu aplicación real añadiendo la configuración de contenedores. Vive en src/test, así que no se empaqueta en producción.</div>
+    </div>
+  </div>
+
+</ng-container>

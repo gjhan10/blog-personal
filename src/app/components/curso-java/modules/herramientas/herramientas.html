@@ -1,0 +1,658 @@
+﻿<ng-container>
+    <div class="lesson-card" *ngIf="globalLesson===53">
+      <div class="lesson-header">
+        <div class="lesson-meta"><span class="lesson-num">54</span><span class="lesson-mod">Strings</span></div>
+        <h2 class="lesson-title">Strings y StringBuilder</h2>
+        <p class="lesson-sub"><code>String</code> es la clase que más usarás en Java. Entender que es inmutable, cómo funciona el pool de cadenas y cuándo conviene <code>StringBuilder</code> evita errores sutiles y código lento.</p>
+      </div>
+      <div class="theory-grid">
+        <div class="theory-card">
+          <div class="tc-icon">1</div>
+          <div class="tc-title">Inmutabilidad</div>
+          <div class="tc-body">Un <code>String</code> nunca cambia. <code>toUpperCase()</code>, <code>replace()</code> o <code>concat()</code> devuelven una cadena <strong>nueva</strong>; si no guardas el resultado, se pierde. Por eso los strings se pueden compartir entre hilos sin riesgo.</div>
+        </div>
+        <div class="theory-card">
+          <div class="tc-icon">2</div>
+          <div class="tc-title">El pool de cadenas</div>
+          <div class="tc-body">Los literales como <code>"hola"</code> se guardan una sola vez en el <strong>pool</strong> de la JVM: dos literales iguales apuntan al mismo objeto. <code>new String("hola")</code>, en cambio, crea siempre un objeto distinto.</div>
+        </div>
+        <div class="theory-card">
+          <div class="tc-icon">3</div>
+          <div class="tc-title">equals frente a ==</div>
+          <div class="tc-body"><code>==</code> compara <strong>referencias</strong>: si son el mismo objeto. <code>equals()</code> compara el <strong>contenido</strong>. Para comparar textos usa siempre <code>equals()</code> o <code>equalsIgnoreCase()</code>.</div>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-col">
+          <div class="compare-label bad">Funciona por casualidad</div>
+          <div class="compare-code">String a = "hola";
+String b = leerDelTeclado(); // "hola"
+if (a == b) &#123; ... &#125; // casi siempre false</div>
+        </div>
+        <div class="compare-col">
+          <div class="compare-label good">Correcto</div>
+          <div class="compare-code">String a = "hola";
+String b = leerDelTeclado(); // "hola"
+if (a.equals(b)) &#123; ... &#125; // true
+// Si a puede ser null, invierte el orden:
+if ("hola".equals(b)) &#123; ... &#125;</div>
+        </div>
+      </div>
+
+      <h3 class="var-h3">Métodos útiles</h3>
+      <table class="ref-table">
+        <tr><th>Método</th><th>Qué hace</th><th>Ejemplo</th></tr>
+        <tr><td><code>length()</code>, <code>charAt(i)</code></td><td>Longitud y carácter en una posición</td><td><code>"Java".charAt(0)</code> → <code>'J'</code></td></tr>
+        <tr><td><code>substring(ini, fin)</code></td><td>Trozo desde <code>ini</code> hasta <code>fin</code> (excluido)</td><td><code>"Java".substring(1, 3)</code> → <code>"av"</code></td></tr>
+        <tr><td><code>indexOf</code>, <code>contains</code></td><td>Buscar un texto dentro de otro</td><td><code>"Java".indexOf("va")</code> → <code>2</code></td></tr>
+        <tr><td><code>startsWith</code>, <code>endsWith</code></td><td>Comprobar prefijo o sufijo</td><td><code>"foto.png".endsWith(".png")</code></td></tr>
+        <tr><td><code>split(regex)</code></td><td>Partir en un arreglo</td><td><code>"a,b,c".split(",")</code></td></tr>
+        <tr><td><code>strip()</code> (Java 11)</td><td>Quita espacios al inicio y al final, incluidos los espacios Unicode que <code>trim()</code> no reconoce</td><td><code>"  hola ".strip()</code></td></tr>
+        <tr><td><code>isBlank()</code> (Java 11)</td><td><code>true</code> si está vacía o solo tiene espacios; <code>isEmpty()</code> solo mira si la longitud es 0</td><td><code>"   ".isBlank()</code> → <code>true</code></td></tr>
+        <tr><td><code>repeat(n)</code> (Java 11)</td><td>Repite la cadena n veces</td><td><code>"=".repeat(10)</code></td></tr>
+        <tr><td><code>lines()</code> (Java 11)</td><td>Stream con cada línea del texto</td><td><code>texto.lines().count()</code></td></tr>
+      </table>
+
+      <h3 class="var-h3">StringBuilder: construir texto paso a paso</h3>
+      <p>Como un <code>String</code> no cambia, concatenar con <code>+</code> dentro de un bucle crea una cadena nueva en cada vuelta y copia todo lo anterior. <code>StringBuilder</code> mantiene un búfer que sí se modifica: <code>append()</code>, <code>insert()</code>, <code>reverse()</code> y <code>deleteCharAt()</code> trabajan sobre el mismo objeto, y al final <code>toString()</code> devuelve el resultado.</p>
+      <div class="compare-grid">
+        <div class="compare-col">
+          <div class="compare-label bad">Crea una cadena por vuelta</div>
+          <div class="compare-code">String csv = "";
+for (String n : nombres) &#123;
+  csv += n + ";";
+&#125;</div>
+        </div>
+        <div class="compare-col">
+          <div class="compare-label good">Un solo búfer</div>
+          <div class="compare-code">StringBuilder sb = new StringBuilder();
+for (String n : nombres) &#123;
+  sb.append(n).append(';');
+&#125;
+String csv = sb.toString();</div>
+        </div>
+      </div>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Fuera de los bucles, <code>"Hola " + nombre + "!"</code> está bien: el compilador lo optimiza. Para unir elementos con un separador, <code>String.join(", ", lista)</code> o <code>Collectors.joining(", ")</code> son más claros que un <code>StringBuilder</code>. Y para plantillas, <code>"%s tiene %d años".formatted(nombre, edad)</code>; los textos de varias líneas se escriben con los text blocks <code>"""</code> que viste en el módulo 9.</div>
+      <ng-container *ngTemplateOutlet="playground; context:{id:53, file:'StringsDemo.java', hint:'Prueba a == c.intern()'}"></ng-container>
+    </div>
+
+    <div class="lesson-card" *ngIf="globalLesson===54">
+      <div class="lesson-header">
+        <div class="lesson-meta"><span class="lesson-num">55</span><span class="lesson-mod">Igualdad y orden</span></div>
+        <h2 class="lesson-title">equals, hashCode y Comparable</h2>
+        <p class="lesson-sub">Las colecciones necesitan saber cuándo dos objetos son iguales y en qué orden van. <code>equals</code> y <code>hashCode</code> responden lo primero; <code>Comparable</code> y <code>Comparator</code>, lo segundo.</p>
+      </div>
+
+      <h3 class="var-h3">El contrato de equals y hashCode</h3>
+      <ul class="lesson-intro-list">
+        <li><strong>Reflexivo</strong>: <code>x.equals(x)</code> es <code>true</code>. <strong>Simétrico</strong>: si <code>x.equals(y)</code>, entonces <code>y.equals(x)</code>. <strong>Transitivo</strong>: si x es igual a y, e y a z, x es igual a z.</li>
+        <li><strong>Consistente</strong>: mientras los objetos no cambien, la respuesta es siempre la misma. Y <code>x.equals(null)</code> devuelve <code>false</code>, sin lanzar excepciones.</li>
+        <li>Si dos objetos son iguales según <code>equals</code>, <strong>deben</strong> tener el mismo <code>hashCode</code>. Al revés no hace falta: dos objetos distintos pueden compartir hash (una colisión).</li>
+      </ul>
+      <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> Si sobrescribes <code>equals</code> y olvidas <code>hashCode</code>, <code>HashMap</code> y <code>HashSet</code> fallan en silencio: buscan primero por hash, así que dos objetos «iguales» acaban en cubetas distintas y el conjunto guarda duplicados o no encuentra una clave que sí está.</div>
+      <div class="compare-grid" style="grid-template-columns:1fr">
+        <div class="compare-col">
+          <div class="compare-label good">Producto igual si coincide el código</div>
+          <div class="compare-code">class Producto &#123;
+  private final String codigo;
+  private final String nombre;
+
+  &#64;Override
+  public boolean equals(Object o) &#123;
+    if (this == o) return true;
+    if (!(o instanceof Producto p)) return false;
+    return codigo.equals(p.codigo);
+  &#125;
+
+  &#64;Override
+  public int hashCode() &#123;
+    return Objects.hash(codigo); // los mismos campos que equals
+  &#125;
+&#125;</div>
+        </div>
+      </div>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Un <code>record</code> genera <code>equals</code> y <code>hashCode</code> a partir de <strong>todos</strong> sus componentes, y además es inmutable. Para datos sencillos es la opción más segura: no hay que escribir ni mantener nada.</div>
+
+      <h3 class="var-h3">Comparable y Comparator</h3>
+      <table class="ref-table">
+        <tr><th></th><th><code>Comparable&lt;T&gt;</code></th><th><code>Comparator&lt;T&gt;</code></th></tr>
+        <tr><td>Dónde se define</td><td>Dentro de la propia clase</td><td>Fuera de la clase, como objeto aparte</td></tr>
+        <tr><td>Método</td><td><code>compareTo(T otro)</code></td><td><code>compare(T a, T b)</code></td></tr>
+        <tr><td>Cuántos órdenes</td><td>Uno: el orden natural</td><td>Todos los que necesites</td></tr>
+        <tr><td>Uso típico</td><td><code>Collections.sort(lista)</code>, <code>TreeSet</code></td><td><code>lista.sort(comparador)</code>, <code>stream.sorted(comparador)</code></td></tr>
+      </table>
+      <p>Ambos devuelven un número <strong>negativo</strong> si el primero va antes, <strong>cero</strong> si empatan y <strong>positivo</strong> si va después. Desde Java 8 casi nunca hace falta escribir un comparador a mano: se componen con métodos de fábrica.</p>
+      <div class="compare-grid" style="grid-template-columns:1fr">
+        <div class="compare-col">
+          <div class="compare-label good">Comparadores compuestos</div>
+          <div class="compare-code">// Por nota de mayor a menor y, si empatan, por nombre
+Comparator&lt;Alumno&gt; orden = Comparator
+    .comparingInt(Alumno::nota).reversed()
+    .thenComparing(Alumno::nombre);
+alumnos.sort(orden);
+
+// Otros útiles
+Comparator.comparing(Persona::apellido, String.CASE_INSENSITIVE_ORDER);
+Comparator.nullsLast(Comparator.&lt;String&gt;naturalOrder());</div>
+        </div>
+      </div>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Evita <code>return a.edad - b.edad;</code> en un comparador: con números grandes la resta se desborda y el signo sale al revés. Usa <code>Integer.compare(a.edad, b.edad)</code> o <code>Comparator.comparingInt</code>. Y procura que <code>compareTo</code> sea coherente con <code>equals</code>: un <code>TreeSet</code> trata como duplicados a los elementos cuya comparación da cero.</div>
+      <ng-container *ngTemplateOutlet="playground; context:{id:54, file:'OrdenDemo.java', hint:'Ordena por nombre al revés con reversed()'}"></ng-container>
+    </div>
+
+    <div class="lesson-card" *ngIf="globalLesson===55">
+      <div class="lesson-header">
+        <div class="lesson-meta"><span class="lesson-num">56</span><span class="lesson-mod">java.time</span></div>
+        <h2 class="lesson-title">Fechas con java.time</h2>
+        <p class="lesson-sub">Desde Java 8, el paquete <code>java.time</code> es la forma correcta de trabajar con fechas, horas, zonas horarias y duraciones. Todos sus tipos son inmutables y seguros entre hilos.</p>
+      </div>
+      <div class="warn-box"><i class="ico ico-alert" aria-hidden="true"></i> <strong>Por qué no usar <code>Date</code> ni <code>Calendar</code></strong>: son mutables (cualquiera puede cambiar una fecha que compartiste), los meses de <code>Calendar</code> empiezan en 0, <code>SimpleDateFormat</code> no es seguro entre hilos y <code>Date</code> mezcla instante y zona horaria de forma confusa. Solo deberías verlos al integrar código antiguo; para convertir existen <code>date.toInstant()</code> y <code>Date.from(instant)</code>.</div>
+
+      <h3 class="var-h3">Los tipos principales</h3>
+      <table class="ref-table">
+        <tr><th>Tipo</th><th>Representa</th><th>Ejemplo</th></tr>
+        <tr><td><code>LocalDate</code></td><td>Una fecha sin hora ni zona: un cumpleaños, un vencimiento</td><td><code>2026-03-15</code></td></tr>
+        <tr><td><code>LocalTime</code></td><td>Una hora del día</td><td><code>09:30</code></td></tr>
+        <tr><td><code>LocalDateTime</code></td><td>Fecha y hora sin zona: «la reunión es a las 9:30»</td><td><code>2026-12-18T09:30</code></td></tr>
+        <tr><td><code>ZonedDateTime</code></td><td>Fecha y hora en una zona concreta, con sus reglas de horario de verano</td><td><code>2026-12-18T09:30-05:00[America/Lima]</code></td></tr>
+        <tr><td><code>Instant</code></td><td>Un punto exacto en la línea del tiempo, en UTC</td><td><code>2026-12-18T14:30:00Z</code></td></tr>
+        <tr><td><code>Duration</code></td><td>Cantidad de tiempo en horas, minutos y segundos</td><td><code>Duration.ofMinutes(95)</code></td></tr>
+        <tr><td><code>Period</code></td><td>Cantidad de tiempo en años, meses y días</td><td><code>Period.ofMonths(2)</code></td></tr>
+      </table>
+      <div class="compare-grid" style="grid-template-columns:1fr">
+        <div class="compare-col">
+          <div class="compare-label good">Crear, sumar y comparar</div>
+          <div class="compare-code">LocalDate vence = LocalDate.of(2026, 3, 15);
+LocalDate aviso = vence.minusDays(7);           // devuelve una fecha nueva
+boolean tarde   = hoy.isAfter(vence);
+long dias       = ChronoUnit.DAYS.between(aviso, vence);  // 7
+LocalDate leida = LocalDate.parse("2026-03-15");         // formato ISO</div>
+        </div>
+      </div>
+
+      <h3 class="var-h3">Zonas horarias</h3>
+      <p>Una zona se identifica con su nombre de la base de datos IANA, como <code>ZoneId.of("America/Lima")</code>. Perú está en UTC−5 todo el año porque no aplica horario de verano, pero otras zonas sí cambian: por eso es mejor usar el nombre de la zona y no un desfase fijo como <code>-05:00</code>. La práctica habitual es <strong>guardar instantes en UTC</strong> (<code>Instant</code>) y convertirlos a la zona del usuario solo al mostrarlos.</p>
+
+      <h3 class="var-h3">Formatear y analizar con DateTimeFormatter</h3>
+      <table class="ref-table">
+        <tr><th>Patrón</th><th>Significado</th><th>Cuidado con</th></tr>
+        <tr><td><code>dd/MM/yyyy</code></td><td>Día, mes y año: <code>15/03/2026</code></td><td><code>MM</code> es mes y <code>mm</code>, minutos</td></tr>
+        <tr><td><code>HH:mm</code></td><td>Hora de 0 a 23 y minutos</td><td><code>hh</code> es la hora de 1 a 12 y necesita <code>a</code> (a. m./p. m.)</td></tr>
+        <tr><td><code>EEEE d 'de' MMMM</code></td><td>Día de la semana y mes con nombre</td><td>Indica el idioma: <code>Locale.forLanguageTag("es")</code></td></tr>
+      </table>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> <code>LocalDate.now()</code> depende del reloj del sistema y hace que las pruebas den resultados distintos cada día. En código que quieras probar, recibe un <code>Clock</code> y llama a <code>LocalDate.now(clock)</code>; en las pruebas pasas un <code>Clock.fixed(...)</code>. El ejemplo usa fechas fijas por la misma razón.</div>
+      <ng-container *ngTemplateOutlet="playground; context:{id:55, file:'FechasDemo.java', hint:'Cambia Europe/Madrid por Asia/Tokyo'}"></ng-container>
+    </div>
+
+    <div class="lesson-card" *ngIf="globalLesson===56">
+      <div class="lesson-header">
+        <div class="lesson-meta"><span class="lesson-num">57</span><span class="lesson-mod">Build</span></div>
+        <h2 class="lesson-title">Maven y Gradle</h2>
+        <p class="lesson-sub">Un proyecto real no se compila con <code>javac</code> a mano. Maven y Gradle descargan las dependencias, compilan, ejecutan las pruebas y empaquetan la aplicación con un solo comando, igual en tu equipo que en el servidor de integración continua.</p>
+      </div>
+
+      <h3 class="var-h3">Estructura estándar de un proyecto</h3>
+      <p>Las dos herramientas siguen la misma convención de carpetas, así que un proyecto se entiende sin leer su configuración:</p>
+      <div class="compare-grid" style="grid-template-columns:1fr">
+        <div class="compare-col">
+          <div class="compare-label">Estructura</div>
+          <div class="compare-code">mi-app/
+├── pom.xml               (o build.gradle.kts con Gradle)
+├── mvnw, mvnw.cmd        (el wrapper)
+└── src/
+    ├── main/
+    │   ├── java/         código de la aplicación
+    │   └── resources/    configuración, plantillas…
+    └── test/
+        └── java/         pruebas
+target/ (Maven) o build/ (Gradle): lo que se genera; no va al repositorio</div>
+        </div>
+      </div>
+
+      <h3 class="var-h3">Un pom.xml mínimo</h3>
+      <p>Cada proyecto y cada dependencia se identifican con sus <strong>coordenadas</strong>: <code>groupId</code> (la organización), <code>artifactId</code> (el nombre) y <code>version</code>. Maven descarga las dependencias de Maven Central y las guarda en <code>~/.m2</code>.</p>
+      <div class="compare-grid" style="grid-template-columns:1fr">
+        <div class="compare-col">
+          <div class="compare-label good">pom.xml</div>
+          <div class="compare-code">&lt;project xmlns="http://maven.apache.org/POM/4.0.0"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+  &lt;groupId&gt;pe.ejemplo&lt;/groupId&gt;
+  &lt;artifactId&gt;mi-app&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+
+  &lt;properties&gt;
+    &lt;maven.compiler.release&gt;25&lt;/maven.compiler.release&gt;
+    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+  &lt;/properties&gt;
+
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+      &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+      &lt;version&gt;5.13.4&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/project&gt;</div>
+        </div>
+      </div>
+      <table class="ref-table">
+        <tr><th>Scope</th><th>Cuándo está disponible</th><th>Ejemplo</th></tr>
+        <tr><td><code>compile</code> (por defecto)</td><td>Al compilar, probar y ejecutar</td><td>Jackson, Guava</td></tr>
+        <tr><td><code>test</code></td><td>Solo al compilar y ejecutar las pruebas</td><td>JUnit, Mockito, AssertJ</td></tr>
+        <tr><td><code>runtime</code></td><td>Al ejecutar, pero no al compilar</td><td>El driver JDBC de la base de datos</td></tr>
+        <tr><td><code>provided</code></td><td>Al compilar; en ejecución lo aporta el servidor</td><td>La API de Servlets en un servidor de aplicaciones</td></tr>
+      </table>
+
+      <h3 class="var-h3">El ciclo de vida de Maven</h3>
+      <div class="steps-list">
+        <div class="step"><span class="step-n">1</span><div><code>validate</code> y <code>compile</code>: comprueba el proyecto y compila <code>src/main/java</code>.</div></div>
+        <div class="step"><span class="step-n">2</span><div><code>test</code>: compila y ejecuta las pruebas de <code>src/test/java</code>. Si alguna falla, el proceso se detiene.</div></div>
+        <div class="step"><span class="step-n">3</span><div><code>package</code>: genera el <code>.jar</code> (o <code>.war</code>) en <code>target/</code>.</div></div>
+        <div class="step"><span class="step-n">4</span><div><code>verify</code>, <code>install</code> y <code>deploy</code>: comprobaciones extra, copia al repositorio local <code>~/.m2</code> y publicación en un repositorio remoto.</div></div>
+      </div>
+      <p>Pedir una fase ejecuta también todas las anteriores: <code>mvn package</code> compila y pasa las pruebas antes de empaquetar. <code>mvn clean package</code> borra antes la carpeta <code>target/</code>.</p>
+
+      <h3 class="var-h3">El mismo proyecto con Gradle (Kotlin DSL)</h3>
+      <div class="compare-grid" style="grid-template-columns:1fr">
+        <div class="compare-col">
+          <div class="compare-label good">build.gradle.kts</div>
+          <div class="compare-code">plugins &#123;
+    java
+&#125;
+
+group = "pe.ejemplo"
+version = "1.0.0"
+
+java &#123;
+    toolchain &#123;
+        languageVersion = JavaLanguageVersion.of(25)
+    &#125;
+&#125;
+
+repositories &#123;
+    mavenCentral()
+&#125;
+
+dependencies &#123;
+    testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+&#125;
+
+tasks.test &#123;
+    useJUnitPlatform()
+&#125;</div>
+        </div>
+      </div>
+      <table class="ref-table">
+        <tr><th>Tarea</th><th>Maven</th><th>Gradle</th></tr>
+        <tr><td>Compilar y probar</td><td><code>./mvnw test</code></td><td><code>./gradlew test</code></td></tr>
+        <tr><td>Generar el jar</td><td><code>./mvnw package</code></td><td><code>./gradlew build</code></td></tr>
+        <tr><td>Ver dependencias</td><td><code>./mvnw dependency:tree</code></td><td><code>./gradlew dependencies</code></td></tr>
+        <tr><td>Configuración</td><td>XML declarativo y muy uniforme</td><td>Código Kotlin o Groovy, más flexible, con caché de compilación</td></tr>
+      </table>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Usa siempre el <strong>wrapper</strong> (<code>mvnw</code> o <code>gradlew</code>) y súbelo al repositorio: fija la versión exacta de la herramienta, la descarga si no está instalada y hace que todo el equipo y la integración continua compilen igual. Spring Initializr lo incluye en los proyectos que genera. Las versiones de las dependencias cambian a menudo: consulta la última en Maven Central.</div>
+    </div>
+
+    <div class="lesson-card" *ngIf="globalLesson===57">
+      <div class="lesson-header">
+        <div class="lesson-meta"><span class="lesson-num">58</span><span class="lesson-mod">Testing</span></div>
+        <h2 class="lesson-title">Pruebas con JUnit 5 y Mockito</h2>
+        <p class="lesson-sub">Las pruebas automáticas comprueban tu código cada vez que compilas. JUnit 5 (Jupiter) es el estándar para escribirlas y Mockito permite sustituir las dependencias de una clase por objetos simulados.</p>
+      </div>
+
+      <h3 class="var-h3">Una prueba con JUnit 5</h3>
+      <p>Una prueba es un método anotado con <code>&#64;Test</code> que sigue tres pasos: <strong>preparar</strong> los datos, <strong>ejecutar</strong> el código y <strong>comprobar</strong> el resultado con una aserción. Las clases de prueba van en <code>src/test/java</code>, en el mismo paquete que la clase que prueban.</p>
+      <div class="compare-grid" style="grid-template-columns:1fr">
+        <div class="compare-col">
+          <div class="compare-label good">CalculadoraTest.java</div>
+          <div class="compare-code">import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CalculadoraTest &#123;
+
+    private final Calculadora calc = new Calculadora();
+
+    &#64;Test
+    void sumaDosNumerosPositivos() &#123;
+        int resultado = calc.sumar(2, 3);   // ejecutar
+        assertEquals(5, resultado);          // comprobar: esperado, real
+    &#125;
+
+    &#64;Test
+    void dividirEntreCeroLanzaExcepcion() &#123;
+        assertThrows(ArithmeticException.class, () -&gt; calc.dividir(1, 0));
+    &#125;
+&#125;</div>
+        </div>
+      </div>
+      <table class="ref-table">
+        <tr><th>Anotación o aserción</th><th>Para qué sirve</th></tr>
+        <tr><td><code>assertEquals(esperado, real)</code></td><td>Compara dos valores. El primer argumento es el esperado</td></tr>
+        <tr><td><code>assertTrue</code>, <code>assertFalse</code>, <code>assertNull</code></td><td>Comprueban una condición o un valor nulo</td></tr>
+        <tr><td><code>assertThrows(Tipo.class, () -&gt; ...)</code></td><td>Exige que el código lance esa excepción y la devuelve para revisarla</td></tr>
+        <tr><td><code>assertAll(...)</code></td><td>Evalúa varias aserciones y muestra todos los fallos juntos</td></tr>
+        <tr><td><code>&#64;BeforeEach</code>, <code>&#64;AfterEach</code></td><td>Código que se ejecuta antes o después de cada prueba</td></tr>
+        <tr><td><code>&#64;DisplayName</code>, <code>&#64;Disabled</code>, <code>&#64;Nested</code></td><td>Nombre legible, desactivar una prueba, agrupar pruebas relacionadas</td></tr>
+      </table>
+
+      <h3 class="var-h3">Pruebas parametrizadas</h3>
+      <p>Con <code>&#64;ParameterizedTest</code> la misma prueba se ejecuta con varios datos, y cada caso aparece por separado en el informe:</p>
+      <div class="compare-grid" style="grid-template-columns:1fr">
+        <div class="compare-col">
+          <div class="compare-label good">Un caso por fila</div>
+          <div class="compare-code">&#64;ParameterizedTest
+&#64;CsvSource(&#123;
+    "2, 3, 5",
+    "-1, 1, 0",
+    "0, 0, 0"
+&#125;)
+void sumaVariosCasos(int a, int b, int esperado) &#123;
+    assertEquals(esperado, calc.sumar(a, b));
+&#125;</div>
+        </div>
+      </div>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> <strong>AssertJ</strong> ofrece aserciones encadenadas que se leen como una frase y dan mensajes de error más claros: <code>assertThat(nombres).hasSize(3).contains("Ana");</code>. Spring Boot la incluye en <code>spring-boot-starter-test</code>. Y JUnit 6, publicado en 2025, mantiene la misma API Jupiter: lo que aprendes aquí sirve igual.</div>
+
+      <h3 class="var-h3">Simular dependencias con Mockito</h3>
+      <p>Si <code>ServicioPedidos</code> usa un repositorio que habla con la base de datos, en una prueba unitaria no quieres una base de datos real. Mockito crea un <strong>mock</strong>: un objeto falso cuyas respuestas defines con <code>when(...).thenReturn(...)</code> y cuyas llamadas compruebas con <code>verify(...)</code>.</p>
+      <div class="compare-grid" style="grid-template-columns:1fr">
+        <div class="compare-col">
+          <div class="compare-label good">ServicioPedidosTest.java</div>
+          <div class="compare-code">&#64;ExtendWith(MockitoExtension.class)
+class ServicioPedidosTest &#123;
+
+    &#64;Mock
+    RepositorioPedidos repo;
+
+    &#64;InjectMocks
+    ServicioPedidos servicio;   // recibe el mock en su constructor
+
+    &#64;Test
+    void confirmarGuardaElPedidoConEstadoConfirmado() &#123;
+        var pedido = new Pedido(1L, "PENDIENTE");
+        when(repo.buscar(1L)).thenReturn(Optional.of(pedido));
+
+        servicio.confirmar(1L);
+
+        verify(repo).guardar(new Pedido(1L, "CONFIRMADO"));
+        verify(repo, never()).borrar(anyLong());
+    &#125;
+&#125;</div>
+        </div>
+      </div>
+
+      <h3 class="var-h3">Buenas prácticas</h3>
+      <ul class="lesson-intro-list">
+        <li><strong>Nombres que describen el comportamiento</strong>: <code>confirmarGuardaElPedidoConEstadoConfirmado</code> dice qué falla sin abrir el código; <code>test1</code> no dice nada. Si prefieres frases, usa <code>&#64;DisplayName</code>.</li>
+        <li><strong>Una idea por prueba</strong>: si una prueba comprueba cinco cosas distintas, al fallar no sabes cuál se rompió.</li>
+        <li><strong>Pruebas deterministas</strong>: nada de fechas actuales, números aleatorios ni orden de hilos sin controlar. Inyecta un <code>Clock</code> o una semilla fija.</li>
+        <li><strong>Simula solo lo que no controlas</strong> (bases de datos, servicios externos). Los objetos de datos sencillos, como los records, se crean directamente.</li>
+      </ul>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Desde Java 21, la JVM avisa cuando un agente se carga en caliente (JEP 451), y Mockito lo hace para poder simular clases. La documentación de Mockito explica cómo declararlo como <code>-javaagent</code> en la configuración de pruebas de Maven o Gradle para que el aviso desaparezca.</div>
+    </div>
+
+    <div class="lesson-card" *ngIf="globalLesson===58">
+      <div class="lesson-header">
+        <div class="lesson-meta"><span class="lesson-num">59</span><span class="lesson-mod">Práctica</span></div>
+        <h2 class="lesson-title">Práctica: ejercicios</h2>
+        <p class="lesson-sub">Cuatro ejercicios para repasar el curso: bucles, arreglos, mapas y streams. Escribe tu solución en el editor y ejecútala: la página compara tu salida con la esperada.</p>
+      </div>
+      <div class="steps-list">
+        <div class="step"><span class="step-n">1</span><div>Lee el enunciado y la <strong>salida esperada</strong>. El código inicial ya compila: complétalo donde indican los comentarios.</div></div>
+        <div class="step"><span class="step-n">2</span><div>Pulsa <strong>Ejecutar</strong>. Tu código se compila con OpenJDK 21 en un servicio en línea, así que necesitas conexión.</div></div>
+        <div class="step"><span class="step-n">3</span><div>Si la salida coincide línea por línea con la esperada, verás <strong>¡Correcto!</strong>. Los espacios al final de una línea no cuentan, pero las mayúsculas y los dos puntos sí.</div></div>
+      </div>
+      <ng-container *ngTemplateOutlet="exercise; context:{id:'ej-fizzbuzz', n:1}"></ng-container>
+      <ng-container *ngTemplateOutlet="exercise; context:{id:'ej-invertir', n:2}"></ng-container>
+      <ng-container *ngTemplateOutlet="exercise; context:{id:'ej-palabras', n:3}"></ng-container>
+      <ng-container *ngTemplateOutlet="exercise; context:{id:'ej-ventas', n:4}"></ng-container>
+      <div class="info-box"><i class="ico ico-bulb" aria-hidden="true"></i> Intenta resolver cada ejercicio antes de abrir «Ver una solución». Hay muchas soluciones válidas: la que se muestra es solo una de ellas.</div>
+    </div>
+
+    <div class="quiz-section" id="eval-m10" *ngIf="isEval">
+        <div class="quiz-title"><i class="ico ico-check" aria-hidden="true"></i> Evaluación Módulo 10 — Herramientas y buenas prácticas</div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 1 de 20</div>
+          <div class="quiz-q">Con <code>String a = "hola";</code> y <code>String c = new String("hola");</code>, ¿por qué <code>a == c</code> da <code>false</code>?</div>
+          <div class="quiz-options" id="em10q01">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q01',false)"><div class="quiz-letter">A</div> Porque <code>new String</code> cambia la codificación del texto</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q01',true)"><div class="quiz-letter">B</div> Porque <code>==</code> compara referencias y son objetos distintos</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q01',false)"><div class="quiz-letter">C</div> Porque los literales no se pueden comparar con <code>==</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q01',false)"><div class="quiz-letter">D</div> Porque <code>c</code> todavía no se ha inicializado</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q01-ok">✓ <code>==</code> compara si es el mismo objeto. El literal está en el pool y <code>new String</code> crea otro objeto con el mismo contenido.</div>
+          <div class="quiz-feedback fail" id="em10q01-fail">✗ <code>==</code> compara referencias: <code>new String("hola")</code> crea un objeto distinto del literal del pool. Para comparar el contenido usa <code>equals()</code>.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 2 de 20</div>
+          <div class="quiz-q">¿Por qué conviene <code>StringBuilder</code> para concatenar dentro de un bucle?</div>
+          <div class="quiz-options" id="em10q02">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q02',false)"><div class="quiz-letter">A</div> Porque ordena el texto automáticamente</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q02',false)"><div class="quiz-letter">B</div> Porque convierte el texto a UTF-8</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q02',false)"><div class="quiz-letter">C</div> Porque es la única forma de unir números</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q02',true)"><div class="quiz-letter">D</div> Porque modifica un búfer en lugar de crear cadenas nuevas</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q02-ok">✓ Con <code>+</code> en un bucle se crea un <code>String</code> nuevo por vuelta y se copia todo lo anterior; <code>StringBuilder</code> reutiliza el mismo búfer.</div>
+          <div class="quiz-feedback fail" id="em10q02-fail">✗ La ventaja es el rendimiento: <code>StringBuilder</code> modifica un único búfer, mientras que <code>+</code> en un bucle crea una cadena nueva en cada vuelta.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 3 de 20</div>
+          <div class="quiz-q">¿Qué diferencia hay entre <code>strip()</code> y <code>trim()</code>?</div>
+          <div class="quiz-options" id="em10q03">
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q03',true)"><div class="quiz-letter">A</div> <code>strip()</code> también quita los espacios Unicode</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q03',false)"><div class="quiz-letter">B</div> <code>strip()</code> quita los espacios intermedios</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q03',false)"><div class="quiz-letter">C</div> <code>trim()</code> modifica la cadena original</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q03',false)"><div class="quiz-letter">D</div> <code>trim()</code> solo quita espacios del final</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q03-ok">✓ <code>trim()</code> solo elimina caracteres con código menor o igual que el espacio; <code>strip()</code> (Java 11) reconoce todos los espacios en blanco de Unicode.</div>
+          <div class="quiz-feedback fail" id="em10q03-fail">✗ Ninguno de los dos toca el interior ni modifica la cadena. La diferencia es que <code>strip()</code> reconoce también los espacios Unicode.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 4 de 20</div>
+          <div class="quiz-q">¿Qué devuelven <code>"   ".isBlank()</code> y <code>"   ".isEmpty()</code>?</div>
+          <div class="quiz-options" id="em10q04">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q04',false)"><div class="quiz-letter">A</div> <code>false</code> y <code>true</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q04',false)"><div class="quiz-letter">B</div> <code>true</code> y <code>true</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q04',true)"><div class="quiz-letter">C</div> <code>true</code> y <code>false</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q04',false)"><div class="quiz-letter">D</div> <code>false</code> y <code>false</code></div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q04-ok">✓ <code>isBlank()</code> es <code>true</code> si solo hay espacios; <code>isEmpty()</code> solo es <code>true</code> si la longitud es 0, y aquí es 3.</div>
+          <div class="quiz-feedback fail" id="em10q04-fail">✗ La cadena tiene tres espacios: no está vacía (<code>isEmpty()</code> da <code>false</code>), pero sí está en blanco (<code>isBlank()</code> da <code>true</code>).</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 5 de 20</div>
+          <div class="quiz-q">Sobrescribes <code>equals</code> en una clase pero no <code>hashCode</code>. ¿Qué puede pasar?</div>
+          <div class="quiz-options" id="em10q05">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q05',false)"><div class="quiz-letter">A</div> El código deja de compilar</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q05',true)"><div class="quiz-letter">B</div> Un <code>HashSet</code> puede guardar objetos iguales dos veces</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q05',false)"><div class="quiz-letter">C</div> La JVM genera <code>hashCode</code> a partir de <code>equals</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q05',false)"><div class="quiz-letter">D</div> Solo falla al ordenar con <code>Collections.sort</code></div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q05-ok">✓ <code>HashSet</code> y <code>HashMap</code> buscan primero por hash: dos objetos iguales con hash distinto caen en cubetas diferentes y no se detectan como duplicados.</div>
+          <div class="quiz-feedback fail" id="em10q05-fail">✗ Compila sin problemas, pero se rompe el contrato: objetos iguales deben tener el mismo hash. Sin eso, <code>HashSet</code> y <code>HashMap</code> fallan en silencio.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 6 de 20</div>
+          <div class="quiz-q">¿Qué hace un <code>record</code> con <code>equals</code> y <code>hashCode</code>?</div>
+          <div class="quiz-options" id="em10q06">
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q06',true)"><div class="quiz-letter">A</div> Los genera usando todos sus componentes</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q06',false)"><div class="quiz-letter">B</div> Los hereda de <code>Object</code> sin cambios</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q06',false)"><div class="quiz-letter">C</div> Genera <code>equals</code>, pero no <code>hashCode</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q06',false)"><div class="quiz-letter">D</div> Obliga a escribirlos a mano</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q06-ok">✓ El compilador genera <code>equals</code>, <code>hashCode</code> y <code>toString</code> a partir de todos los componentes del record.</div>
+          <div class="quiz-feedback fail" id="em10q06-fail">✗ Los records generan <code>equals</code> y <code>hashCode</code> coherentes entre sí a partir de todos sus componentes; no hay que escribirlos.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 7 de 20</div>
+          <div class="quiz-q">¿Cuál es la diferencia entre <code>Comparable</code> y <code>Comparator</code>?</div>
+          <div class="quiz-options" id="em10q07">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q07',false)"><div class="quiz-letter">A</div> <code>Comparable</code> solo sirve para números</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q07',false)"><div class="quiz-letter">B</div> <code>Comparator</code> solo funciona con streams</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q07',false)"><div class="quiz-letter">C</div> Son iguales; <code>Comparator</code> es la versión antigua</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q07',true)"><div class="quiz-letter">D</div> <code>Comparable</code> define el orden natural dentro de la clase</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q07-ok">✓ <code>Comparable</code> se implementa en la propia clase (un único orden natural); un <code>Comparator</code> es un objeto aparte y puedes tener tantos como órdenes necesites.</div>
+          <div class="quiz-feedback fail" id="em10q07-fail">✗ <code>Comparable</code> define el orden natural con <code>compareTo</code> dentro de la clase; <code>Comparator</code> define órdenes externos y se puede combinar.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 8 de 20</div>
+          <div class="quiz-q">¿Cómo ordena <code>comparingInt(Alumno::nota).reversed().thenComparing(Alumno::nombre)</code>?</div>
+          <div class="quiz-options" id="em10q08">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q08',false)"><div class="quiz-letter">A</div> Por nombre y, si empatan, por nota</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q08',false)"><div class="quiz-letter">B</div> Por nota ascendente y nombre descendente</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q08',true)"><div class="quiz-letter">C</div> Por nota de mayor a menor y, si empatan, por nombre</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q08',false)"><div class="quiz-letter">D</div> Solo por nombre, en orden inverso</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q08-ok">✓ <code>reversed()</code> invierte el criterio de la nota (de mayor a menor) y <code>thenComparing</code> desempata por nombre en orden alfabético.</div>
+          <div class="quiz-feedback fail" id="em10q08-fail">✗ El primer criterio es la nota, invertida por <code>reversed()</code>; <code>thenComparing</code> solo se usa para desempatar, por nombre ascendente.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 9 de 20</div>
+          <div class="quiz-q">¿Por qué es mala idea <code>return a.edad - b.edad;</code> en un comparador?</div>
+          <div class="quiz-options" id="em10q09">
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q09',true)"><div class="quiz-letter">A</div> Porque la resta puede desbordarse y dar el signo incorrecto</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q09',false)"><div class="quiz-letter">B</div> Porque <code>compare</code> debe devolver un <code>boolean</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q09',false)"><div class="quiz-letter">C</div> Porque las restas no se permiten en lambdas</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q09',false)"><div class="quiz-letter">D</div> Porque siempre devuelve cero si las edades son pares</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q09-ok">✓ Con valores grandes o negativos la resta de <code>int</code> se desborda. <code>Integer.compare</code> o <code>comparingInt</code> lo evitan.</div>
+          <div class="quiz-feedback fail" id="em10q09-fail">✗ El riesgo es el desbordamiento: la resta puede pasar del máximo de <code>int</code> y cambiar de signo. Usa <code>Integer.compare(a, b)</code>.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 10 de 20</div>
+          <div class="quiz-q">¿Qué tipo de <code>java.time</code> representa un instante exacto en UTC, por ejemplo para guardar cuándo ocurrió algo?</div>
+          <div class="quiz-options" id="em10q10">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q10',false)"><div class="quiz-letter">A</div> <code>LocalDateTime</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q10',true)"><div class="quiz-letter">B</div> <code>Instant</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q10',false)"><div class="quiz-letter">C</div> <code>LocalDate</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q10',false)"><div class="quiz-letter">D</div> <code>Period</code></div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q10-ok">✓ <code>Instant</code> es un punto en la línea del tiempo en UTC, independiente de zonas. Se convierte a la zona del usuario al mostrarlo.</div>
+          <div class="quiz-feedback fail" id="em10q10-fail">✗ Es <code>Instant</code>. <code>LocalDateTime</code> no tiene zona, así que la misma fecha y hora puede ser un instante distinto según el país.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 11 de 20</div>
+          <div class="quiz-q">¿En qué se diferencian <code>Period</code> y <code>Duration</code>?</div>
+          <div class="quiz-options" id="em10q11">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q11',false)"><div class="quiz-letter">A</div> <code>Period</code> mide milisegundos y <code>Duration</code> mide años</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q11',false)"><div class="quiz-letter">B</div> <code>Duration</code> solo admite valores positivos</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q11',false)"><div class="quiz-letter">C</div> Son sinónimos desde Java 11</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q11',true)"><div class="quiz-letter">D</div> <code>Period</code> usa años, meses y días; <code>Duration</code>, horas y segundos</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q11-ok">✓ <code>Period</code> trabaja con fechas (años, meses, días) y <code>Duration</code> con tiempo exacto (horas, minutos, segundos, nanosegundos).</div>
+          <div class="quiz-feedback fail" id="em10q11-fail">✗ <code>Period</code> es una cantidad de calendario (años, meses, días) y <code>Duration</code> una cantidad exacta de tiempo (horas, minutos, segundos).</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 12 de 20</div>
+          <div class="quiz-q">En un patrón de <code>DateTimeFormatter</code>, ¿qué diferencia hay entre <code>MM</code> y <code>mm</code>?</div>
+          <div class="quiz-options" id="em10q12">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q12',false)"><div class="quiz-letter">A</div> Ninguna: el patrón no distingue mayúsculas</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q12',false)"><div class="quiz-letter">B</div> <code>MM</code> es el mes en letras y <code>mm</code> en números</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q12',true)"><div class="quiz-letter">C</div> <code>MM</code> es el mes y <code>mm</code> son los minutos</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q12',false)"><div class="quiz-letter">D</div> <code>MM</code> son los minutos y <code>mm</code> el mes</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q12-ok">✓ Los patrones distinguen mayúsculas: <code>MM</code> es el mes y <code>mm</code> los minutos. Confundirlos es un error muy común.</div>
+          <div class="quiz-feedback fail" id="em10q12-fail">✗ <code>MM</code> es el mes (<code>03</code>) y <code>mm</code> son los minutos. El mes con nombre se escribe <code>MMMM</code>.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 13 de 20</div>
+          <div class="quiz-q">¿Por qué se desaconsejan <code>Date</code> y <code>Calendar</code> en código nuevo?</div>
+          <div class="quiz-options" id="em10q13">
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q13',true)"><div class="quiz-letter">A</div> Son mutables y sus meses de <code>Calendar</code> empiezan en 0</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q13',false)"><div class="quiz-letter">B</div> Se eliminaron del JDK en Java 17</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q13',false)"><div class="quiz-letter">C</div> Solo funcionan en la zona horaria UTC</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q13',false)"><div class="quiz-letter">D</div> No se pueden convertir a <code>java.time</code></div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q13-ok">✓ Son mutables, poco claros (meses desde 0, mezcla de instante y zona) y su formateador no es seguro entre hilos. <code>java.time</code> resuelve todo eso.</div>
+          <div class="quiz-feedback fail" id="em10q13-fail">✗ Siguen en el JDK y se convierten con <code>toInstant()</code>, pero son mutables y confusos: por ejemplo, en <code>Calendar</code> enero es el mes 0.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 14 de 20</div>
+          <div class="quiz-q">¿Qué hace <code>mvn package</code>?</div>
+          <div class="quiz-options" id="em10q14">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q14',false)"><div class="quiz-letter">A</div> Solo copia el jar al repositorio local</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q14',true)"><div class="quiz-letter">B</div> Ejecuta las fases anteriores, incluidas las pruebas, y genera el jar</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q14',false)"><div class="quiz-letter">C</div> Empaqueta el código sin compilarlo</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q14',false)"><div class="quiz-letter">D</div> Publica el proyecto en Maven Central</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q14-ok">✓ Pedir una fase ejecuta las anteriores: <code>validate</code>, <code>compile</code>, <code>test</code> y finalmente <code>package</code>, que deja el jar en <code>target/</code>.</div>
+          <div class="quiz-feedback fail" id="em10q14-fail">✗ <code>package</code> ejecuta antes <code>compile</code> y <code>test</code> y deja el jar en <code>target/</code>. Copiar a <code>~/.m2</code> es <code>install</code> y publicar es <code>deploy</code>.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 15 de 20</div>
+          <div class="quiz-q">¿Para qué sirve el wrapper (<code>mvnw</code> o <code>gradlew</code>)?</div>
+          <div class="quiz-options" id="em10q15">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q15',false)"><div class="quiz-letter">A</div> Para cifrar las dependencias descargadas</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q15',false)"><div class="quiz-letter">B</div> Para ejecutar el proyecto sin la JVM</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q15',false)"><div class="quiz-letter">C</div> Para convertir un proyecto Maven en Gradle</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q15',true)"><div class="quiz-letter">D</div> Para usar una versión fija de la herramienta sin instalarla</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q15-ok">✓ El wrapper descarga y usa la versión exacta de Maven o Gradle del proyecto, así todo el equipo y la integración continua compilan igual.</div>
+          <div class="quiz-feedback fail" id="em10q15-fail">✗ El wrapper fija la versión de Maven o Gradle y la descarga si hace falta. Por eso se sube al repositorio junto con el código.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 16 de 20</div>
+          <div class="quiz-q">En Maven, ¿qué significa que una dependencia tenga <code>&lt;scope&gt;test&lt;/scope&gt;</code>?</div>
+          <div class="quiz-options" id="em10q16">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q16',false)"><div class="quiz-letter">A</div> Que se descarga solo la primera vez</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q16',false)"><div class="quiz-letter">B</div> Que es una versión de prueba de la librería</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q16',true)"><div class="quiz-letter">C</div> Que solo está disponible al compilar y ejecutar las pruebas</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q16',false)"><div class="quiz-letter">D</div> Que se incluye en el jar final para hacer pruebas</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q16-ok">✓ Las dependencias con scope <code>test</code>, como JUnit o Mockito, solo están en el classpath de las pruebas y no viajan con la aplicación.</div>
+          <div class="quiz-feedback fail" id="em10q16-fail">✗ El scope <code>test</code> limita la dependencia a <code>src/test/java</code>: no se usa en el código de la aplicación ni se empaqueta.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 17 de 20</div>
+          <div class="quiz-q">¿Qué permite <code>&#64;ParameterizedTest</code> en JUnit 5?</div>
+          <div class="quiz-options" id="em10q17">
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q17',true)"><div class="quiz-letter">A</div> Ejecutar la misma prueba con varios conjuntos de datos</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q17',false)"><div class="quiz-letter">B</div> Ejecutar las pruebas en paralelo</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q17',false)"><div class="quiz-letter">C</div> Recibir parámetros desde la línea de comandos</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q17',false)"><div class="quiz-letter">D</div> Repetir una prueba hasta que pase</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q17-ok">✓ Con fuentes como <code>&#64;CsvSource</code> o <code>&#64;ValueSource</code>, la prueba se ejecuta una vez por cada fila de datos y cada caso se informa por separado.</div>
+          <div class="quiz-feedback fail" id="em10q17-fail">✗ Una prueba parametrizada se ejecuta una vez por cada dato que le das con <code>&#64;CsvSource</code>, <code>&#64;ValueSource</code> u otra fuente.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 18 de 20</div>
+          <div class="quiz-q">En Mockito, ¿qué hace <code>when(repo.buscar(1L)).thenReturn(Optional.of(pedido))</code>?</div>
+          <div class="quiz-options" id="em10q18">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q18',false)"><div class="quiz-letter">A</div> Comprueba que <code>buscar</code> se llamó una vez</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q18',false)"><div class="quiz-letter">B</div> Llama al repositorio real y guarda el resultado</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q18',false)"><div class="quiz-letter">C</div> Lanza una excepción si no existe el pedido</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q18',true)"><div class="quiz-letter">D</div> Indica qué debe devolver el mock cuando se llame así</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q18-ok">✓ <code>when(...).thenReturn(...)</code> programa la respuesta del mock: cuando el código llame a <code>buscar(1L)</code>, recibirá ese <code>Optional</code>.</div>
+          <div class="quiz-feedback fail" id="em10q18-fail">✗ <code>when</code> define el comportamiento del mock; no llama a nada real. Para comprobar que hubo una llamada se usa <code>verify</code>.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 19 de 20</div>
+          <div class="quiz-q">¿Qué comprueba <code>verify(repo).guardar(pedido)</code>?</div>
+          <div class="quiz-options" id="em10q19">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q19',false)"><div class="quiz-letter">A</div> Que <code>guardar</code> devolvió el pedido</div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q19',true)"><div class="quiz-letter">B</div> Que se llamó a <code>guardar</code> con ese pedido</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q19',false)"><div class="quiz-letter">C</div> Que el pedido existe en la base de datos</div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q19',false)"><div class="quiz-letter">D</div> Que <code>guardar</code> no lanzó excepciones</div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q19-ok">✓ <code>verify</code> comprueba la interacción: que el código probado llamó a <code>guardar</code> con un argumento igual (según <code>equals</code>) a <code>pedido</code>.</div>
+          <div class="quiz-feedback fail" id="em10q19-fail">✗ <code>verify</code> no mira resultados ni bases de datos: comprueba que el mock recibió esa llamada con ese argumento.</div>
+        </div>
+        <div class="quiz-box">
+          <div class="quiz-label">Pregunta 20 de 20</div>
+          <div class="quiz-q">¿Cuál de estos nombres de prueba es más útil?</div>
+          <div class="quiz-options" id="em10q20">
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q20',false)"><div class="quiz-letter">A</div> <code>test1</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q20',false)"><div class="quiz-letter">B</div> <code>pruebaServicio</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" data-correct="true" (click)="answer($event.currentTarget,'em10q20',true)"><div class="quiz-letter">C</div> <code>calculaDescuentoCuandoElClienteEsVip</code></div>
+            <div class="quiz-opt"  role="button" tabindex="0" (click)="answer($event.currentTarget,'em10q20',false)"><div class="quiz-letter">D</div> <code>testMetodoCalcular</code></div>
+          </div>
+          <div class="quiz-feedback ok" id="em10q20-ok">✓ Describe el comportamiento esperado: si falla, el informe ya dice qué regla se rompió sin abrir el código.</div>
+          <div class="quiz-feedback fail" id="em10q20-fail">✗ Un buen nombre describe la situación y el resultado esperado, como <code>calculaDescuentoCuandoElClienteEsVip</code>. Los demás no dicen qué se comprueba.</div>
+        </div>
+      </div>
+
+</ng-container>

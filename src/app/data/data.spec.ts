@@ -1,4 +1,4 @@
-import { allLessons, COURSES, COURSE_TOTALS, courseStats, findLesson, isEvalTitle, lessonPath } from './courses.data';
+import { allLessons, COURSES, COURSE_TOTALS, courseStats, findLesson, isEvalTitle, lessonPath, moduleSlug } from './courses.data';
 import { NOTES } from './notes.data';
 import { PROJECTS } from './projects.data';
 
@@ -34,13 +34,20 @@ describe('contenido', () => {
   it('los totales de cursos salen de los datos', () => {
     expect(COURSE_TOTALS.courses).toBe(COURSES.length);
     expect(COURSE_TOTALS.lessons).toBe(COURSES.reduce((n, c) => n + courseStats(c).lessons, 0));
-    expect(COURSE_TOTALS.lessons).toBe(195);
+    expect(COURSE_TOTALS.lessons).toBe(206);
   });
 
   it('los enlaces con el nombre antiguo del módulo de Java moderno siguen resolviendo', () => {
     const java = COURSES.find((c) => c.id === 'curso-java')!;
     expect(findLesson(java, 'java-9-24', 'records-java-16')).toEqual(findLesson(java, 'java-moderno', 'records-java-16'));
     expect(findLesson(java, 'java-moderno', 'java-25-lts')).not.toBeNull();
+  });
+
+  it('las lecciones renombradas siguen abriendo con su URL antigua', () => {
+    const java = COURSES.find((c) => c.id === 'curso-java')!;
+    const sb = COURSES.find((c) => c.id === 'springboot')!;
+    expect(findLesson(java, 'java-moderno', 'text-blocks-templates')).toEqual(findLesson(java, 'java-moderno', 'text-blocks-y-formatted'));
+    expect(findLesson(sb, moduleSlug(sb.modules[3]), 'pagination-sorting')).not.toBeNull();
   });
 
   it('cada lección tiene una URL única que se puede resolver de vuelta', () => {

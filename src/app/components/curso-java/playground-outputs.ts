@@ -49,4 +49,7 @@ export const PLAYGROUND_OUTPUTS: Record<number, string> = {
   50: "Pedidos: 3\nPedido grande: 120.5\nLotes de 3: [[1, 2, 3], [4, 5, 6], [7]]",
   51: "Cuenta de Ana\nProcesando para: ana@ejemplo.com\nTotal: 2000\nError: Titular vacío",
   52: "Versión HTTP preferida: HTTP_3\nGC: G1 Young Generation\nGC: G1 Concurrent GC\nGC: G1 Old Generation",
+  53: "a == b      : true\na == c      : false\na.equals(c) : true\n[Java es genial]\n¿En blanco? true\n============\nLíneas: 3\nBuilder: 1, 2, 3, 4, 5\nAl revés: avaJ\nAna | Luis | Eva\nAna tiene 28 años",
+  54: "p1.equals(p2): true\nEn el Set:     1\nRecords iguales: true, mismo hash: true\nPor nombre: [Ana, Carla, Eva, Luis]\n  18 Ana\n  18 Carla\n  15 Eva\n  15 Luis",
+  55: "Inicio: 2026-03-15   Fin: 2026-05-25\nDía de la semana: SUNDAY\nPeriodo: 2 meses y 10 días\nDías totales: 71\nTermina a las 11:05\nLima:   18/12/2026 09:30\nMadrid: 18/12/2026 15:30\nInstant (UTC): 2026-12-18T14:30:00Z\ndomingo 15 de marzo de 2026",
 };
