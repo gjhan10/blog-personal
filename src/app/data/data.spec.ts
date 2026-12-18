@@ -34,7 +34,7 @@ describe('contenido', () => {
   it('los totales de cursos salen de los datos', () => {
     expect(COURSE_TOTALS.courses).toBe(COURSES.length);
     expect(COURSE_TOTALS.lessons).toBe(COURSES.reduce((n, c) => n + courseStats(c).lessons, 0));
-    expect(COURSE_TOTALS.lessons).toBe(194);
+    expect(COURSE_TOTALS.lessons).toBe(195);
   });
 
   it('los enlaces con el nombre antiguo del módulo de Java moderno siguen resolviendo', () => {

@@ -83,8 +83,8 @@ export const COURSES: Course[] = [
       },
       {
         badge: 'M9', title: 'Java moderno', offset: 44, formerSlugs: ['java-9-24'],
-        desc: 'Records, Sealed Classes, Pattern Matching, Virtual Threads y las novedades de Java 22 a 27.',
-        lessons: ['Records (Java 16)', 'Sealed Classes (Java 17)', 'Pattern Matching (Java 21)', 'Virtual Threads (Java 21)', 'Text Blocks & Templates', 'Novedades Java 22–24', 'Java 25 (LTS)', 'Java 26 y 27', 'Evaluación'],
+        desc: 'De Java 8 a 17, Records, Sealed Classes, Pattern Matching, Virtual Threads y las novedades de Java 22 a 27.',
+        lessons: ['De Java 8 a 17', 'Records (Java 16)', 'Sealed Classes (Java 17)', 'Pattern Matching (Java 21)', 'Virtual Threads (Java 21)', 'Text Blocks & Templates', 'Novedades Java 22–24', 'Java 25 (LTS)', 'Java 26 y 27', 'Evaluación'],
       },
     ],
   },
