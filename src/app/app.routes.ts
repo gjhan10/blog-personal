@@ -15,7 +15,7 @@ export const routes: Routes = [
   { path: 'notas', loadComponent: () => import('./pages/notes/notes').then((m) => m.Notes) },
   { path: 'notas/:slug', loadComponent: () => import('./pages/note-detail/note-detail').then((m) => m.NoteDetail) },
   { path: 'sobre-mi', loadComponent: () => import('./pages/about/about').then((m) => m.About) },
-  { path: 'contacto', loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact) },
+  { path: 'contacto', data: { compactFooter: true }, loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact) },
 
   { path: 'java-backend', loadComponent: () => import('./pages/courses/courses').then((m) => m.Courses) },
   // Cada curso tiene su portada y una URL por lección: /curso/modulo/leccion.
@@ -30,5 +30,5 @@ export const routes: Routes = [
   { path: 'microservices', loadComponent: microservices },
   { path: 'microservices/:modulo/:leccion', loadComponent: microservices },
 
-  { path: '**', loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound) },
+  { path: '**', data: { compactFooter: true }, loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound) },
 ];

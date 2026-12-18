@@ -4,7 +4,7 @@
 .ask { max-width: 14ch; color: var(--ink-dim); }
 .mail {
   display: inline-block; margin-top: 24px;
-  font: 300 clamp(1.7rem, 6.4vw, 5rem)/1.1 var(--font-display); letter-spacing: -0.022em;
+  font: 650 clamp(1.7rem, 6.4vw, 5rem)/1.05 var(--font-display); letter-spacing: -0.04em;
   text-decoration: none; overflow-wrap: anywhere; transition: color 0.2s;
 }
 @media (hover: hover) and (pointer: fine) { .mail:hover { color: var(--signal); } }

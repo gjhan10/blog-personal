@@ -36,6 +36,5 @@ export class SocialTiles {
   protected readonly networks: Network[] = [
     { name: 'GitHub', detail: 'Mi código y repositorios', href: SITE.github, icon: 'github', brand: '#24292f' },
     { name: 'LinkedIn', detail: 'Perfil profesional', href: SITE.linkedin, icon: 'linkedin', brand: '#0a66c2' },
-    { name: 'WhatsApp', detail: 'Mensaje directo', href: SITE.whatsapp, icon: 'whatsapp', brand: '#1a9d55' },
   ];
 }

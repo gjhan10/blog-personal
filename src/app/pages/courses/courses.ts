@@ -4,10 +4,11 @@ import { Seo } from '../../core/seo.service';
 import { SITE } from '../../core/site.config';
 import { COURSES, COURSE_TOTALS, courseRoute, courseStats } from '../../data/courses.data';
 import { Flow, FlowStep } from '../../shared/flow/flow';
+import { LearningProgress } from '../../shared/learning-progress/learning-progress';
 
 @Component({
   selector: 'app-courses',
-  imports: [RouterLink, Flow],
+  imports: [RouterLink, Flow, LearningProgress],
   template: `
     <div class="pf-container pf-page">
       <div class="pf-split">
@@ -17,14 +18,15 @@ import { Flow, FlowStep } from '../../shared/flow/flow';
             <div><dt>Rutas</dt><dd>{{ totals.courses }}</dd></div>
             <div><dt>Módulos</dt><dd>{{ totals.modules }}</dd></div>
             <div><dt>Lecciones</dt><dd>{{ totals.lessons }}</dd></div>
-            <div><dt>Acceso</dt><dd>Gratis y sin registro. El progreso se guarda en tu navegador</dd></div>
-            <div><dt>Código ejecutable</dt><dd>En la ruta de Java: salida real de OpenJDK 21 y compilación en línea si modificas el código</dd></div>
+            <div class="long"><dt>Acceso</dt><dd>Gratis y sin registro. El progreso se guarda en tu navegador</dd></div>
+            <div class="long"><dt>Código ejecutable</dt><dd>En la ruta de Java: cada ejemplo muestra la salida que dio al ejecutarlo de verdad, y si lo modificas se compila en línea (hasta Java 22)</dd></div>
           </dl>
           <div class="actions"><a class="pf-btn pf-btn--quiet" routerLink="/proyectos/apuntes-java-backend">Cómo está hecho</a></div>
         </aside>
 
         <div>
           <p class="pf-statement">Cursos de Java backend: del lenguaje a la arquitectura distribuida, con código y evaluaciones.</p>
+          <app-learning-progress />
 
           <section class="pf-section" id="cursos" aria-labelledby="h-rutas">
             <h2 id="h-rutas" class="pf-h">Rutas</h2>
@@ -40,7 +42,13 @@ import { Flow, FlowStep } from '../../shared/flow/flow';
       </div>
     </div>
   `,
-  styles: `.actions { margin-top: 32px; }`,
+  styles: `
+    .actions { margin-top: 32px; }
+    @media (max-width: 999px) {
+      .pf-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pf-facts .long { grid-column: 1 / -1; }
+    }
+  `,
 })
 export class Courses {
   protected readonly totals = COURSE_TOTALS;

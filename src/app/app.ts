@@ -25,10 +25,15 @@ export class App {
     { initialValue: false },
   );
 
-  protected readonly isContact = toSignal(
+  /** En Contacto y en la 404 el gran bloque de contacto del pie sobra: se muestra la versión compacta. */
+  protected readonly compactFooter = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
-      map((e) => (e as NavigationEnd).urlAfterRedirects.split(/[?#]/)[0] === '/contacto'),
+      map(() => {
+        let r = this.router.routerState.snapshot.root;
+        while (r.firstChild) r = r.firstChild;
+        return r.data['compactFooter'] === true;
+      }),
     ),
     { initialValue: false },
   );

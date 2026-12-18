@@ -35,7 +35,7 @@ h3 { margin: 0; font: 600 1.375rem/1.2 var(--font-display); letter-spacing: -0.0
 }
 
 .step.core { padding-top: 34px; padding-bottom: 36px; background: var(--ink); color: var(--canvas); }
-.step.core h3 { font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 300; letter-spacing: -0.02em; }
+.step.core h3 { font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 650; letter-spacing: -0.03em; }
 .step.core .top { margin-bottom: 10px; }
 .step.core .body, .step.core .meta { color: color-mix(in srgb, var(--canvas) 78%, transparent); }
 .step.core .body { font-size: 1.125rem; }

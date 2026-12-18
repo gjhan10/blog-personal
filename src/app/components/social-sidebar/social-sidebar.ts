@@ -55,7 +55,6 @@ interface Item {
 export class SocialSidebar {
   protected readonly items: Item[] = [
     { label: 'Correo', href: `mailto:${SITE.email}`, icon: 'mail', brand: '#d4533b', external: false },
-    { label: 'WhatsApp', href: SITE.whatsapp, icon: 'whatsapp', brand: '#1a9d55', external: true },
     { label: 'LinkedIn', href: SITE.linkedin, icon: 'linkedin', brand: '#0a66c2', external: true },
     { label: 'GitHub', href: SITE.github, icon: 'github', brand: '#24292f', external: true },
   ];

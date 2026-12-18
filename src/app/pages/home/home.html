@@ -1,18 +1,25 @@
 <section class="hero" id="inicio">
   <div class="pf-container">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span> Abierto a oportunidades · {{ site.location }}</p>
     <h1 class="pf-display name">
       <span class="line"><span style="--d: 0ms">Jhan Gutierrez</span></span>
-      <span class="line dim"><span style="--d: 110ms">Desarrollador de software</span></span>
+      <span class="line dim"><span style="--d: 110ms">{{ site.role }}</span></span>
     </h1>
     <div class="hero-foot">
       <p class="pf-lead intro">
-        Soy un apasionado del desarrollo backend con Java y Spring Boot, con experiencia en frontend con Angular y microservicios
-        modernos. Me encanta construir soluciones eficientes y elegantes, y publico lo que aprendo en {{ totals.lessons }} lecciones gratuitas de Java backend.
+        Construyo APIs y microservicios con Java y Spring Boot para el sector bancario, desplegados en Azure. Aquí comparto lo que aprendo
+        en {{ totals.lessons }} lecciones gratuitas de Java backend.
       </p>
+      <ul class="facts" aria-label="En resumen">
+        <li><strong>{{ years }}+ años</strong> en backend Java</li>
+        <li><strong>Spring Boot</strong> y WebFlux</li>
+        <li><strong>Azure</strong> y Kubernetes (AKS)</li>
+        <li><strong>Microservicios</strong> para banca</li>
+      </ul>
       <div class="actions">
         <a class="pf-btn pf-btn--solid" routerLink="/java-backend">Ver los cursos</a>
         <a class="pf-btn pf-btn--quiet" routerLink="/proyectos">Ver proyectos</a>
-        <a class="pf-btn pf-btn--quiet" routerLink="/contacto">Contacto</a>
+        <a class="pf-btn pf-btn--quiet" routerLink="/sobre-mi">Sobre mí</a>
         @if (site.cvPath) {
           <a class="pf-btn pf-btn--quiet" [href]="site.cvPath" target="_blank" rel="noopener noreferrer">Descargar CV</a>
         }

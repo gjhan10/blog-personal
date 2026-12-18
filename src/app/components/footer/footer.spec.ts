@@ -12,5 +12,8 @@ describe('Footer', () => {
     expect(el.innerHTML).toContain(`mailto:${SITE.email}`);
     expect(el.innerHTML).not.toContain('ejemplo.com');
     expect(el.querySelector('footer#contacto')).toBeTruthy();
+    // Nada de teléfono: el pie sale en todas las páginas.
+    expect(el.innerHTML).not.toContain('wa.me');
+    expect(el.innerHTML).not.toMatch(/\+?51\s?9\d{2}/);
   });
 });

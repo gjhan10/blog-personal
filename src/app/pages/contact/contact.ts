@@ -19,7 +19,7 @@ export class Contact {
   constructor() {
     inject(Seo).set({
       title: 'Contacto',
-      description: 'Contacta a Jhan Gutierrez por correo, LinkedIn, GitHub o WhatsApp.',
+      description: 'Contacta a Jhan Gutierrez por correo, LinkedIn o GitHub.',
       path: 'contacto',
     });
     const destroyRef = inject(DestroyRef);

@@ -51,7 +51,7 @@ export const PROJECTS: Project[] = [
     works: [
       'Cinco rutas con índice de lecciones, enlaces directos a cada lección y una evaluación por módulo que muestra la respuesta correcta al fallar.',
       'El progreso se guarda en el navegador y permite continuar donde lo dejaste.',
-      'En la ruta de Java, editor con botón «Ejecutar»: los ejemplos muestran su salida real de OpenJDK 21 y el código modificado se compila y ejecuta en línea.',
+      'En la ruta de Java, editor con botón «Ejecutar»: los ejemplos muestran la salida que dieron al ejecutarlos de verdad (OpenJDK 21, y OpenJDK 26 en las novedades de Java 25 a 27) y el código modificado se compila y ejecuta en línea hasta Java 22.',
       'Resaltado de sintaxis y bloques de salida de ejemplo.',
       'Carga diferida por ruta para no penalizar el resto del sitio.',
     ],

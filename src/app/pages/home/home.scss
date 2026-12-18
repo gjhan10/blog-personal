@@ -1,26 +1,46 @@
 :host { display: block; }
 
 .hero {
-  min-height: calc(100svh - 160px);
-  display: flex;
-  align-items: center;
-  padding-top: calc(var(--header-h) + clamp(40px, 6vw, 88px));
-  padding-bottom: clamp(32px, 5vw, 64px);
+  padding-top: calc(var(--header-h) + clamp(48px, 9vw, 120px));
+  padding-bottom: clamp(48px, 7vw, 96px);
 }
 
-.name { font-size: clamp(2.6rem, 8.6vw, 6rem); line-height: 1.02; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0 0 clamp(20px, 3vw, 32px);
+  padding: 6px 14px 6px 12px; border-radius: 999px; background: var(--raised);
+  font-size: 0.875rem; font-weight: 500; color: var(--ink-body);
+  animation: foot-in 0.6s var(--ease-out) both;
+}
+.dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #22a05a;
+  box-shadow: 0 0 0 0 rgb(34 160 90 / 45%); animation: pulse 2.4s infinite;
+}
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgb(34 160 90 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(34 160 90 / 0%); } }
+
+.name { font-size: clamp(2.6rem, 8vw, 5.6rem); line-height: 1.02; }
 .line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
 .line > span { display: block; transform: translateY(108%); animation: line-in 0.9s var(--ease-out) forwards; animation-delay: var(--d, 0ms); }
 .dim { color: var(--ink-dim); }
 @keyframes line-in { to { transform: none; } }
 
-.hero-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px 48px; margin-top: clamp(32px, 5vw, 64px); animation: foot-in 0.8s 0.35s var(--ease-out) both; }
+.hero-foot { max-width: 760px; margin-top: clamp(28px, 4vw, 44px); animation: foot-in 0.8s 0.35s var(--ease-out) both; }
 @keyframes foot-in { from { opacity: 0; } }
-.intro { flex: 1 1 380px; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.intro { margin: 0; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); color: var(--ink-body); text-wrap: pretty; }
+
+.facts {
+  list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;
+  li { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--raised-3); font-size: 0.9rem; color: var(--ink-dim); }
+  strong { color: var(--ink); font-weight: 600; }
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
 .softspark { padding-bottom: clamp(56px, 8vw, 112px); }
 
-@media (max-width: 860px) {
+@media (prefers-reduced-motion: reduce) {
+  .line > span, .hero-foot, .kicker { animation: none; transform: none; }
+  .dot { animation: none; }
+}
+@media (max-width: 560px) {
   .actions .pf-btn { flex: 1 1 auto; }
 }
