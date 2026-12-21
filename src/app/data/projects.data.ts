@@ -1,4 +1,3 @@
-import { SITE } from '../core/site.config';
 
 export type ProjectStatus = 'Publicado' | 'En progreso' | 'Planificado';
 export type ProjectKind = 'Personal' | 'Educativo' | 'Experimental';
@@ -62,7 +61,6 @@ export const PROJECTS: Project[] = [
     ],
     links: [
       { label: 'Abrir los apuntes', href: '/java-backend' },
-      { label: 'Código en GitHub', href: SITE.repo },
     ],
   },
   {
@@ -88,7 +86,7 @@ export const PROJECTS: Project[] = [
       'Imagen Open Graph propia (hoy no hay una).',
       'Publicar el CV en PDF (el botón se activa al definir la ruta en la configuración).',
     ],
-    links: [{ label: 'Código en GitHub', href: SITE.repo }],
+    links: [{ label: 'Ir al inicio', href: '/' }],
   },
   {
     slug: 'microservicios-pedidos',
