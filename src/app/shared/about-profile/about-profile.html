@@ -10,8 +10,8 @@
       <div><dt>Especialidad</dt><dd>APIs REST y microservicios</dd></div>
       <div><dt>Stack principal</dt><dd>Java 21 y Spring WebFlux</dd></div>
       <div><dt>Nube</dt><dd>Microsoft Azure y Kubernetes (AKS)</dd></div>
-      <div><dt>Sector</dt><dd>Banca y Open Banking</dd></div>
-      <div><dt>Formación</dt><dd>Ingeniería de Sistemas, UNT</dd></div>
+      <div><dt>Sector</dt><dd>Banca</dd></div>
+      <div><dt>Formación</dt><dd>Ingeniería de Sistemas</dd></div>
       <div><dt>Idiomas</dt><dd>Español, inglés intermedio</dd></div>
       <div><dt>Ubicación</dt><dd>{{ site.location }}</dd></div>
     </dl>
@@ -66,21 +66,6 @@
         </a>
       </li>
     </ul>
-
-    <section class="block" aria-labelledby="h-trabajo">
-      <h2 class="h" id="h-trabajo">Trayectoria</h2>
-      <ol class="track">
-        @for (j of jobs; track j.company) {
-          <li [class.now]="$last">
-            <span class="node" aria-hidden="true"></span>
-            <span class="yrs">{{ j.years }}</span>
-            <strong>{{ j.company }}</strong>
-            <span class="role">{{ j.role }}</span>
-            <span class="what">{{ j.what }}</span>
-          </li>
-        }
-      </ol>
-    </section>
 
     <section class="block" aria-labelledby="h-stack">
       <h2 class="h" id="h-stack">Con qué trabajo a diario</h2>

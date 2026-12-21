@@ -98,21 +98,10 @@
 .learn a:hover .go span { transform: translateX(4px); }
 .learn a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: var(--r-media); }
 
-/* ---------- Trayectoria ---------- */
+/* ---------- Bloques ---------- */
 .block { margin-top: clamp(56px, 7vw, 88px); }
 .h { margin: 0 0 24px; font: 600 clamp(1.4rem, 2vw, 1.75rem)/1.2 var(--font-display); letter-spacing: -0.015em; }
 
-.track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.track li { position: relative; display: grid; gap: 4px; align-content: start; padding: 28px 24px 0 0; }
-.track li::before { content: ''; position: absolute; top: 6px; left: 0; right: 0; height: 2px; background: var(--line); }
-.track li.now::before { background: linear-gradient(90deg, var(--signal), color-mix(in srgb, var(--signal) 0%, transparent)); }
-.node { position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--canvas); box-shadow: inset 0 0 0 3px var(--ink-dim); }
-.now .node { box-shadow: inset 0 0 0 3px var(--signal); }
-.now .node::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--signal); animation: ping 2.2s var(--ease-out) infinite; }
-.yrs { font-size: 13px; font-weight: 600; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
-.track strong { font: 600 1.15rem/1.25 var(--font-display); }
-.role { font-size: 14.5px; color: var(--ink-body); }
-.what { margin-top: 6px; font-size: 14.5px; line-height: 1.5; color: var(--ink-dim); max-width: 30ch; text-wrap: pretty; }
 
 /* ---------- Stack ---------- */
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -143,15 +132,10 @@
   .bento > .card { grid-column: span 2; }
   .bento > .stat, .bento > .cover { grid-column: span 1; min-height: 0; }
   .stat .big, .cover .big { font-size: 2.8rem; }
-  .track { grid-template-columns: 1fr; gap: 24px; }
-  .track li { padding: 0 0 0 30px; }
-  .track li::before { top: 14px; bottom: -24px; left: 6px; right: auto; width: 2px; height: auto; }
-  .track li:last-child::before { display: none; }
-  .track li.now::before { background: var(--line); }
 }
 @media (max-width: 420px) { .facts { grid-template-columns: 1fr; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .statement, .card, .bar span, .dot::after, .now .node::after { animation: none; }
+  .statement, .card, .bar span, .dot::after { animation: none; }
   .card:hover { transform: none; }
 }

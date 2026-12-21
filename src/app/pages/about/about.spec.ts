@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { JOBS, yearsOfExperience } from '../../data/skills.data';
+import { yearsOfExperience } from '../../data/skills.data';
 import { About } from './about';
 
 describe('Sobre mí', () => {
@@ -21,8 +21,8 @@ describe('Sobre mí', () => {
   it('se lee como una presentación, no como un CV', () => {
     expect(el.querySelectorAll('.main p').length).toBeLessThanOrEqual(12);
     expect(el.querySelectorAll('.chips li').length).toBeLessThanOrEqual(10);
-    expect(el.querySelectorAll('.track li').length).toBe(JOBS.length);
-    expect(el.querySelector('.track ul')).toBeNull();
+    // Sin línea de trabajos: la página no repite el CV.
+    expect(el.querySelector('.track')).toBeNull();
   });
 
   it('calcula los años desde marzo de 2020', () => {
