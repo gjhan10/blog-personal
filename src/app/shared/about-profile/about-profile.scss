@@ -35,7 +35,6 @@
 .statement {
   margin: 0; max-width: 20em;
   font: 600 clamp(2rem, 4vw, 3.4rem)/1.08 var(--font-display); letter-spacing: -0.03em; text-wrap: balance;
-  animation: settle 0.8s var(--ease-out) both;
 }
 .statement span { color: var(--ink-dim); }
 @keyframes settle { from { transform: translateY(12px); } }
