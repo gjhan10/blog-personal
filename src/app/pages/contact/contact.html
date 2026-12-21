@@ -4,9 +4,8 @@
       <h1 class="pf-side-title">Contacto</h1>
       <dl class="pf-facts">
         <div><dt>Ubicación</dt><dd>{{ site.location }}</dd></div>
-        @if (localTime()) {
-          <div><dt>Hora local</dt><dd>{{ localTime() }} h</dd></div>
-        }
+        <!-- La fila existe desde el prerender (con «—») para que no empuje la página al llegar la hora. -->
+        <div><dt>Hora local</dt><dd>{{ localTime() ? localTime() + ' h' : '—' }}</dd></div>
         <div><dt>Disponibilidad</dt><dd>Abierto a oportunidades</dd></div>
       </dl>
     </aside>
