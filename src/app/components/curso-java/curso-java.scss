@@ -17,8 +17,8 @@
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px) }
-  to   { opacity: 1; transform: none }
+  from { transform: translateY(12px) }
+  to   { transform: none }
 }
 
 code {
@@ -241,7 +241,7 @@ code {
 .play-filename {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
-  color: #5a607a;
+  color: #8f95b2;
   margin-left: 4px;
 }
 
@@ -249,7 +249,7 @@ code {
   margin-left: auto;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
-  color: #4a4f6a;
+  color: #a3a9c6;
   background: #1e2130;
   padding: 2px 8px;
   border-radius: 4px;
@@ -267,7 +267,7 @@ code {
   padding: 18px 0;
   background: #16181f;
   text-align: right;
-  color: #3a3f55;
+  color: #7d839e;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 13.5px;
   line-height: 1.6;
@@ -357,7 +357,7 @@ code {
   align-items: center;
   gap: 5px;
   background: transparent;
-  color: #5a607a;
+  color: #9aa0bc;
   border: 1px solid #2a2d3a;
   padding: 7px 14px;
   border-radius: 8px;
@@ -371,7 +371,7 @@ code {
 
 .play-hint {
   font-size: 11px;
-  color: #3a3f55;
+  color: #858ba6;
   font-family: 'IBM Plex Mono', monospace;
   margin-left: auto;
 }
@@ -395,7 +395,7 @@ code {
   border-bottom: 1px solid #1e2130;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
-  color: #3a3f55;
+  color: #858ba6;
 }
 
 .out-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }

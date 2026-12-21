@@ -17,7 +17,7 @@ type Filter = 'Todos' | ProjectKind;
             <div><dt>Publicados</dt><dd>{{ byStatus('Publicado') }}</dd></div>
             <div><dt>Planificados</dt><dd>{{ byStatus('Planificado') }}</dd></div>
           </dl>
-          <ul class="pf-filter" role="group" aria-label="Filtrar por tipo">
+          <ul class="pf-filter" aria-label="Filtrar por tipo">
             @for (f of filters; track f) {
               <li>
                 <button type="button" [attr.aria-pressed]="active() === f" (click)="active.set(f)">
@@ -31,8 +31,8 @@ type Filter = 'Todos' | ProjectKind;
         <div>
           <p class="pf-statement">Lo que construyo, con su estado real: qué funciona hoy y qué falta.</p>
           <div class="entries" aria-live="polite">
-            @for (p of visible(); track p.slug) {
-              <app-project-entry [project]="p" />
+            @for (p of visible(); track p.slug; let first = $first) {
+              <app-project-entry [project]="p" [priority]="first" />
             } @empty {
               <p class="empty">No hay proyectos de este tipo todavía.</p>
             }

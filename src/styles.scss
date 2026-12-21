@@ -1,5 +1,15 @@
 @use 'icons';
 
+// Arial ajustada a las medidas de Inter: mientras llega la fuente web el texto ocupa lo mismo y no salta (CLS).
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
 :root {
   --bg:          #ffffff;
   --surface:     #ffffff;
@@ -35,8 +45,8 @@
   --wip:         #7a6400;
   --plan:        #7646b0;
 
-  --font-display: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Inter', 'Inter Fallback', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Inter', 'Inter Fallback', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
 
   --header-h: 68px;

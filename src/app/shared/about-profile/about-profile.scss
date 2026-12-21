@@ -38,7 +38,7 @@
   animation: settle 0.8s var(--ease-out) both;
 }
 .statement span { color: var(--ink-dim); }
-@keyframes settle { from { opacity: 0; transform: translateY(12px); } }
+@keyframes settle { from { transform: translateY(12px); } }
 
 /* ---------- Bento ---------- */
 .bento {

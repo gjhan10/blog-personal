@@ -10,6 +10,15 @@ import { Course, CourseModule, courseRoute, findLesson, isEvalTitle, LessonRef, 
 
 export type { CourseModule } from '../data/courses.data';
 
+/** Nombre corto del curso para los títulos de las lecciones en buscadores. */
+const SEO_COURSE_NAME: Record<string, string> = {
+  'curso-java': 'Curso de Java',
+  springboot: 'Curso de Spring Boot',
+  webflux: 'Curso de Spring WebFlux',
+  'design-patterns': 'Patrones de diseño en Java',
+  microservices: 'Curso de microservicios',
+};
+
 /** Identificador estable de una pregunta: el id de la caja o de su grupo de opciones, o su enunciado. */
 export function questionId(box: HTMLElement): string {
   return box.id || box.querySelector<HTMLElement>('.quiz-options')?.id || (box.querySelector('.quiz-q')?.textContent ?? '').trim().slice(0, 80);
@@ -387,7 +396,8 @@ export abstract class CourseBase implements OnInit {
       : `${lesson}: lección del módulo ${mod.title} del curso ${this.title}. ${mod.desc}`;
     const name = this.isCurrentEval ? `Evaluación: ${mod.title}` : lesson;
     this.seo.set({
-      title: `${name} · ${this.title}`,
+      title: `${name} · ${SEO_COURSE_NAME[this.courseId] ?? this.title}`,
+      brand: false,
       description,
       path,
       type: 'article',

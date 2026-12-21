@@ -8,7 +8,7 @@ import { Project } from '../../data/projects.data';
   template: `
     <a class="entry" [routerLink]="['/proyectos', project().slug]">
       <div class="media">
-        <img [src]="project().media" [alt]="project().mediaAlt" loading="lazy" decoding="async" />
+        <img [src]="project().media" [alt]="project().mediaAlt" [attr.loading]="priority() ? 'eager' : 'lazy'" [attr.fetchpriority]="priority() ? 'high' : null" decoding="async" />
       </div>
       <div class="info">
         <div>
@@ -45,4 +45,6 @@ import { Project } from '../../data/projects.data';
 })
 export class ProjectEntry {
   readonly project = input.required<Project>();
+  /** La primera del listado se carga enseguida: es lo más grande que se ve al abrir la página. */
+  readonly priority = input(false);
 }

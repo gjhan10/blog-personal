@@ -17,7 +17,7 @@ import { NoteList } from '../../shared/note-list/note-list';
             <div><dt>Publicadas</dt><dd>{{ total }}</dd></div>
             <div><dt>Última</dt><dd>{{ latest }}</dd></div>
           </dl>
-          <ul class="pf-filter" role="group" aria-label="Filtrar por categoría">
+          <ul class="pf-filter" aria-label="Filtrar por categoría">
             @for (c of categories; track c) {
               <li>
                 <button type="button" [attr.aria-pressed]="active() === c" (click)="active.set(c)">

@@ -7,6 +7,8 @@ export type JsonLd = Record<string, unknown>;
 
 export interface PageMeta {
   title: string;
+  /** Añade « · Nombre» al final del título. Por defecto, sí. */
+  brand?: boolean;
   description: string;
   /** Ruta sin barra inicial, por ejemplo `notas/mi-nota`. Vacía para la portada. */
   path?: string;
@@ -58,8 +60,9 @@ export class Seo {
     };
   }
 
-  set({ title, description, path = '', type = 'website', image = 'og/default.png', jsonLd }: PageMeta): void {
-    const full = title === SITE.name ? title : `${title} · ${SITE.name}`;
+  set({ title, description, path = '', type = 'website', image = 'og/default.png', jsonLd, brand = true }: PageMeta): void {
+    // En las lecciones el nombre del autor alargaría el título más allá de lo que muestra Google (~60 caracteres).
+    const full = title === SITE.name || !brand ? title : `${title} · ${SITE.name}`;
     const url = this.url(path);
     const imageUrl = `${SITE.url}/${image}`;
     this.meta.removeTag("name='robots'");
