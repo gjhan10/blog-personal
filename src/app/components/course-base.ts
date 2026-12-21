@@ -24,7 +24,7 @@ export function questionId(box: HTMLElement): string {
   return box.id || box.querySelector<HTMLElement>('.quiz-options')?.id || (box.querySelector('.quiz-q')?.textContent ?? '').trim().slice(0, 80);
 }
 
-@Directive({ host: { ngSkipHydration: 'true' } })
+@Directive()
 export abstract class CourseBase implements OnInit {
   abstract readonly data: Course;
 
