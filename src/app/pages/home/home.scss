@@ -5,17 +5,6 @@
   padding-bottom: clamp(48px, 7vw, 96px);
 }
 
-.kicker {
-  display: inline-flex; align-items: center; gap: 10px; margin: 0 0 clamp(20px, 3vw, 32px);
-  padding: 6px 14px 6px 12px; border-radius: 999px; background: var(--raised);
-  font-size: 0.875rem; font-weight: 500; color: var(--ink-body);
-  animation: foot-in 0.6s var(--ease-out) both;
-}
-.dot {
-  width: 8px; height: 8px; border-radius: 50%; background: #22a05a;
-  box-shadow: 0 0 0 0 rgb(34 160 90 / 45%); animation: pulse 2.4s infinite;
-}
-@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgb(34 160 90 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(34 160 90 / 0%); } }
 
 .name { font-size: clamp(2.6rem, 8vw, 5.6rem); line-height: 1.02; }
 .line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
@@ -38,8 +27,7 @@
 .softspark { padding-bottom: clamp(56px, 8vw, 112px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .line > span, .hero-foot, .kicker { animation: none; transform: none; }
-  .dot { animation: none; }
+  .line > span, .hero-foot { animation: none; transform: none; }
 }
 @media (max-width: 560px) {
   .actions .pf-btn { flex: 1 1 auto; }
