@@ -1,12 +1,24 @@
 @use 'icons';
 
 // Arial ajustada a las medidas de Inter: mientras llega la fuente web el texto ocupa lo mismo y no salta (CLS).
+// Inter cambia de ancho con el tamaño (eje óptico), así que se ajusta por separado el texto normal (~17 px)
+// y los titulares en negrita (28–56 px), medidos en el navegador.
 @font-face {
   font-family: 'Inter Fallback';
+  font-weight: 100 500;
   src: local('Arial'), local('ArialMT');
-  size-adjust: 107.12%;
-  ascent-override: 90.44%;
-  descent-override: 22.52%;
+  size-adjust: 104.4%;
+  ascent-override: 92.8%;
+  descent-override: 23.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 501 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 95.5%;
+  ascent-override: 101.4%;
+  descent-override: 25.3%;
   line-gap-override: 0%;
 }
 
